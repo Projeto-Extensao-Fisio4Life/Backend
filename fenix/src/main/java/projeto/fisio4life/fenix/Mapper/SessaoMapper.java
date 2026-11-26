@@ -27,7 +27,6 @@ public final class SessaoMapper {
         entity.setServico(servico);
         entity.setData_sessao(dto.getDataSessao());
         entity.setDescricao(dto.getDescricao());
-        entity.setObservacao(dto.getObservacao());
         entity.setStatus_sessao(dto.getStatus_sessao());
         entity.setGera_cobranca(dto.getGera_cobranca());
 
@@ -43,7 +42,6 @@ public final class SessaoMapper {
         dto.setServico(ServicoMapper.toResponseDto(entity.getServico()));
         dto.setDataSessao(entity.getData_sessao());
         dto.setDescricao(entity.getDescricao());
-        dto.setObservacao(entity.getObservacao());
         dto.setStatus_sessao(entity.getStatus_sessao());
         dto.setGera_cobranca(entity.getGera_cobranca());
 

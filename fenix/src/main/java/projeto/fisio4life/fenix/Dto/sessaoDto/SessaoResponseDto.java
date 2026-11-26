@@ -18,8 +18,6 @@ public class SessaoResponseDto {
 
     private String descricao;
 
-    private String observacao;
-
     private StatusSessaoEnum status_sessao;
 
     private Boolean gera_cobranca;
@@ -64,14 +62,6 @@ public class SessaoResponseDto {
 
     public void setDescricao(String descricao) {
         this.descricao = descricao;
-    }
-
-    public String getObservacao() {
-        return observacao;
-    }
-
-    public void setObservacao(String observacao) {
-        this.observacao = observacao;
     }
 
     public StatusSessaoEnum getStatus_sessao() {
