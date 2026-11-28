@@ -20,4 +20,7 @@ public interface AgendaFisioterapeutaRepository extends JpaRepository<AgendaFisi
     @org.springframework.data.jpa.repository.Query("SELECT a FROM AgendaFisioterapeuta a WHERE a.fisioterapeuta.id_fisioterapeuta = :idFisioterapeuta AND a.tipoRegra IN :tipos")
     List<AgendaFisioterapeuta> findByFisioterapeutaId_fisioterapeutaAndTipoRegraIn(Integer idFisioterapeuta, List<TipoRegraAgendaFisioterapeutaEnum> tipos);
 
+    @org.springframework.data.jpa.repository.Query("SELECT DISTINCT a.fisioterapeuta FROM AgendaFisioterapeuta a WHERE a.clinica.id_clinica = :idClinica")
+    java.util.List<projeto.fisio4life.fenix.Entity.Fisioterapeuta> findFisioterapeutasByClinicaId(Integer idClinica);
+
 }

@@ -6,6 +6,7 @@ import org.springframework.data.repository.query.Param;
 import projeto.fisio4life.fenix.Entity.BloqueioAgenda;
 
 import java.time.LocalDateTime;
+import projeto.fisio4life.fenix.Enum.TipoBloqueioEnum;
 
 public interface BloqueioAgendaRepository extends JpaRepository<BloqueioAgenda, Integer> {
 
@@ -23,5 +24,18 @@ public interface BloqueioAgendaRepository extends JpaRepository<BloqueioAgenda, 
                            @Param("dataInicio") LocalDateTime dataInicio,
                            @Param("dataFim") LocalDateTime dataFim,
                            @Param("idAtual") Integer idAtual);
+
+    @Query("""
+        SELECT CASE WHEN COUNT(b) > 0 THEN true ELSE false END
+        FROM BloqueioAgenda b
+        WHERE b.fisioterapeuta.id_fisioterapeuta = :idFisioterapeuta
+          AND b.tipo_bloqueio = :tipoBloqueio
+          AND b.data_inicio < :dataFim
+          AND b.data_fim > :dataInicio
+        """)
+    boolean existeConflitoPorTipo(@Param("idFisioterapeuta") Integer idFisioterapeuta,
+                                  @Param("dataInicio") LocalDateTime dataInicio,
+                                  @Param("dataFim") LocalDateTime dataFim,
+                                  @Param("tipoBloqueio") TipoBloqueioEnum tipoBloqueio);
 
 }
