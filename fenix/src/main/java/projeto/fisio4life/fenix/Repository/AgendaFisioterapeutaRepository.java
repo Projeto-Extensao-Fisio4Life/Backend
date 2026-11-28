@@ -1,0 +1,23 @@
+package projeto.fisio4life.fenix.Repository;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import projeto.fisio4life.fenix.Entity.AgendaFisioterapeuta;
+
+import java.util.List;
+import java.time.LocalDate;
+import projeto.fisio4life.fenix.Enum.TipoRegraAgendaFisioterapeuta;
+
+public interface AgendaFisioterapeutaRepository extends JpaRepository<AgendaFisioterapeuta, Integer> {
+
+    @org.springframework.data.jpa.repository.Query("SELECT a FROM AgendaFisioterapeuta a WHERE a.fisioterapeuta.id_fisioterapeuta = :idFisioterapeuta")
+    List<AgendaFisioterapeuta> findByFisioterapeutaId_fisioterapeuta(Integer idFisioterapeuta);
+
+    List<AgendaFisioterapeuta> findByTipoRegra(TipoRegraAgendaFisioterapeuta tipoRegra);
+
+    @org.springframework.data.jpa.repository.Query("SELECT a FROM AgendaFisioterapeuta a WHERE a.fisioterapeuta.id_fisioterapeuta = :idFisioterapeuta AND a.dataAgenda >= :data")
+    List<AgendaFisioterapeuta> findByFisioterapeutaId_fisioterapeutaAndDataAgendaGreaterThanEqual(Integer idFisioterapeuta, LocalDate data);
+
+    @org.springframework.data.jpa.repository.Query("SELECT a FROM AgendaFisioterapeuta a WHERE a.fisioterapeuta.id_fisioterapeuta = :idFisioterapeuta AND a.tipoRegra IN :tipos")
+    List<AgendaFisioterapeuta> findByFisioterapeutaId_fisioterapeutaAndTipoRegraIn(Integer idFisioterapeuta, List<TipoRegraAgendaFisioterapeuta> tipos);
+
+}
