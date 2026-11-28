@@ -20,10 +20,6 @@ public class SessaoRequestDto {
     @Size(max = 255)
     private String descricao;
 
-    @NotBlank
-    @Size(max = 255)
-    private String observacao;
-
     @NotNull
     private StatusSessaoEnum status_sessao;
 
@@ -42,9 +38,6 @@ public class SessaoRequestDto {
 
     public String getDescricao() { return descricao; }
     public void setDescricao(String valor) { this.descricao = valor; }
-
-    public String getObservacao() { return observacao; }
-    public void setObservacao(String valor) { this.observacao = valor; }
 
     public StatusSessaoEnum getStatus_sessao() {
         return status_sessao;

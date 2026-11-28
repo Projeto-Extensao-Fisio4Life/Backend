@@ -28,9 +28,6 @@ public class Sessao {
     @Column(name = "descricao", nullable = false, length = 255)
     private String descricao;
 
-    @Column(name = "observacao", nullable = false, length = 255)
-    private String observacao;
-
     @Enumerated(EnumType.ORDINAL)
     @Column(name = "status_sessao", nullable = false, columnDefinition = "TINYINT")
     private StatusSessaoEnum status_sessao;
@@ -50,8 +47,6 @@ public class Sessao {
     public void setData_sessao(LocalDateTime valor) { this.data_sessao = valor; }
     public String getDescricao() { return descricao; }
     public void setDescricao(String valor) { this.descricao = valor; }
-    public String getObservacao() { return observacao; }
-    public void setObservacao(String valor) { this.observacao = valor; }
 
     public StatusSessaoEnum getStatus_sessao() {
         return status_sessao;
