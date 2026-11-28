@@ -1,6 +1,6 @@
 package projeto.fisio4life.fenix.Dto.agendaFisioterapeutaDto;
 
-import projeto.fisio4life.fenix.Enum.TipoRegraAgendaFisioterapeuta;
+import projeto.fisio4life.fenix.Enum.TipoRegraAgendaFisioterapeutaEnum;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -11,7 +11,7 @@ public class AgendaFisioterapeutaResponseDto {
     private Integer idFisioterapeuta;
     private Integer idClinica;
     private Integer diaSemana;
-    private TipoRegraAgendaFisioterapeuta tipoRegra;
+    private TipoRegraAgendaFisioterapeutaEnum tipoRegra;
     private LocalDate dataAgenda;
     private String horaInicio;
     private String horaFim;
@@ -51,11 +51,11 @@ public class AgendaFisioterapeutaResponseDto {
         this.diaSemana = diaSemana;
     }
 
-    public TipoRegraAgendaFisioterapeuta getTipoRegra() {
+    public TipoRegraAgendaFisioterapeutaEnum getTipoRegra() {
         return tipoRegra;
     }
 
-    public void setTipoRegra(TipoRegraAgendaFisioterapeuta tipoRegra) {
+    public void setTipoRegra(TipoRegraAgendaFisioterapeutaEnum tipoRegra) {
         this.tipoRegra = tipoRegra;
     }
 

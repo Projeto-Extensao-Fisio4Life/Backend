@@ -1,6 +1,6 @@
 package projeto.fisio4life.fenix.Enum;
 
-public enum TipoRegraAgendaFisioterapeuta {
+public enum TipoRegraAgendaFisioterapeutaEnum {
     SEMANAL,
     SUBSTITUIR,
     ADICIONAR,

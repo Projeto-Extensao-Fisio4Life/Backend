@@ -7,7 +7,7 @@ import org.springframework.web.server.ResponseStatusException;
 import projeto.fisio4life.fenix.Dto.agendaFisioterapeutaDto.AgendaFisioterapeutaResponseDto.AgendamentoImpactado;
 import projeto.fisio4life.fenix.Entity.AgendaFisioterapeuta;
 import projeto.fisio4life.fenix.Entity.Agendamento;
-import projeto.fisio4life.fenix.Enum.TipoRegraAgendaFisioterapeuta;
+import projeto.fisio4life.fenix.Enum.TipoRegraAgendaFisioterapeutaEnum;
 import projeto.fisio4life.fenix.Repository.AgendaFisioterapeutaRepository;
 import projeto.fisio4life.fenix.Repository.AgendamentoRepository;
 import projeto.fisio4life.fenix.Repository.ClinicaRepository;
@@ -87,7 +87,7 @@ public class AgendaFisioterapeutaService {
     }
 
     private void validarConsistenciaTipo(AgendaFisioterapeuta entidade) {
-        TipoRegraAgendaFisioterapeuta tipo = entidade.getTipoRegra();
+        TipoRegraAgendaFisioterapeutaEnum tipo = entidade.getTipoRegra();
         Integer diaSemana = entidade.getDiaSemana();
         LocalDate dataAgenda = entidade.getDataAgenda();
         LocalDate hoje = LocalDate.now();
@@ -118,7 +118,7 @@ public class AgendaFisioterapeutaService {
     }
 
     private void validarSobreposicaoEDeslocamento(AgendaFisioterapeuta entidade, Integer idAtual) {
-        LocalDate dataManipulada = entidade.getTipoRegra() == TipoRegraAgendaFisioterapeuta.SEMANAL ? null : entidade.getDataAgenda();
+        LocalDate dataManipulada = entidade.getTipoRegra() == TipoRegraAgendaFisioterapeutaEnum.SEMANAL ? null : entidade.getDataAgenda();
         List<AgendaFisioterapeuta> agendamentosFisio = repository.findByFisioterapeutaId_fisioterapeuta(entidade.getFisioterapeuta().getId_fisioterapeuta());
 
         int novaHoraInicioMin = horaParaMinutos(entidade.getHoraInicio());
@@ -133,15 +133,15 @@ public class AgendaFisioterapeutaService {
 
             // Valida regra de data
             // Se SEMANAL, checa diaSemana
-            if (entidade.getTipoRegra() == TipoRegraAgendaFisioterapeuta.SEMANAL) {
-                if (ag.getTipoRegra() != TipoRegraAgendaFisioterapeuta.SEMANAL) {
+            if (entidade.getTipoRegra() == TipoRegraAgendaFisioterapeutaEnum.SEMANAL) {
+                if (ag.getTipoRegra() != TipoRegraAgendaFisioterapeutaEnum.SEMANAL) {
                     continue;
                 }
                 if (!ag.getDiaSemana().equals(entidade.getDiaSemana())) {
                     continue;
                 }
             } else {
-                if (ag.getTipoRegra() == TipoRegraAgendaFisioterapeuta.SEMANAL) {
+                if (ag.getTipoRegra() == TipoRegraAgendaFisioterapeutaEnum.SEMANAL) {
                     continue;
                 }
                 if (ag.getDataAgenda() == null || !ag.getDataAgenda().equals(dataManipulada)) {
@@ -176,7 +176,7 @@ public class AgendaFisioterapeutaService {
     }
 
     private void validarExcecaoAdicionar(AgendaFisioterapeuta entidade, Integer idAtual) {
-        if (entidade.getTipoRegra() != TipoRegraAgendaFisioterapeuta.ADICIONAR) {
+        if (entidade.getTipoRegra() != TipoRegraAgendaFisioterapeutaEnum.ADICIONAR) {
             return; // Aplica só para ADICIONAR
         }
         Integer diaSemana = entidade.getDiaSemana();
@@ -187,7 +187,7 @@ public class AgendaFisioterapeutaService {
 
         // Buscar regras SEMANAIS do fisioterapeuta para o dia da semana
         List<AgendaFisioterapeuta> regrasSemanais = repository.findByFisioterapeutaId_fisioterapeutaAndTipoRegraIn(
-                entidade.getFisioterapeuta().getId_fisioterapeuta(), List.of(TipoRegraAgendaFisioterapeuta.SEMANAL));
+                entidade.getFisioterapeuta().getId_fisioterapeuta(), List.of(TipoRegraAgendaFisioterapeutaEnum.SEMANAL));
 
         int novaHoraInicioMin = horaParaMinutos(entidade.getHoraInicio());
         int novaHoraFimMin = horaParaMinutos(entidade.getHoraFim());
@@ -240,10 +240,10 @@ public class AgendaFisioterapeutaService {
 
     // manter verificarConflitos para consultas externas, se necessário
     public List<AgendamentoImpactado> verificarConflitos(AgendaFisioterapeuta entidade, Integer idAtual) {
-        List<TipoRegraAgendaFisioterapeuta> tipos = List.of(
-                TipoRegraAgendaFisioterapeuta.SUBSTITUIR,
-                TipoRegraAgendaFisioterapeuta.ADICIONAR,
-                TipoRegraAgendaFisioterapeuta.FECHAR);
+        List<TipoRegraAgendaFisioterapeutaEnum> tipos = List.of(
+                TipoRegraAgendaFisioterapeutaEnum.SUBSTITUIR,
+                TipoRegraAgendaFisioterapeutaEnum.ADICIONAR,
+                TipoRegraAgendaFisioterapeutaEnum.FECHAR);
         LocalDate hoje = LocalDate.now();
 
         List<Agendamento> agendamentosFuturos = agendamentoRepository.findByFisioterapeutaId_fisioterapeutaAndDataAgendamentoGreaterThanEqual(
@@ -258,7 +258,7 @@ public class AgendaFisioterapeutaService {
             LocalDate dataAgendamento = agendamento.getData_agendamento();
 
             boolean regraAplica = false;
-            if (entidade.getTipoRegra() == TipoRegraAgendaFisioterapeuta.SEMANAL) {
+            if (entidade.getTipoRegra() == TipoRegraAgendaFisioterapeutaEnum.SEMANAL) {
                 if (entidade.getDiaSemana() != null) {
                     int diaSemanaAgendamento = (dataAgendamento.getDayOfWeek().getValue() % 7) + 1; // 1=Domingo ... 7=Sdo
                     if (diaSemanaAgendamento == entidade.getDiaSemana()) {
