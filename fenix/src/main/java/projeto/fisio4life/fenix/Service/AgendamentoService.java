@@ -15,6 +15,7 @@ import projeto.fisio4life.fenix.Repository.AgendaFisioterapeutaRepository;
 import projeto.fisio4life.fenix.Dto.agendamentoDto.DisponibilidadeSlotDto;
 import projeto.fisio4life.fenix.Dto.agendamentoDto.SubstitutoDto;
 import projeto.fisio4life.fenix.Entity.BloqueioAgenda;
+import projeto.fisio4life.fenix.Enum.TipoBloqueioEnum;
 import projeto.fisio4life.fenix.Entity.AgendaFisioterapeuta;
 import projeto.fisio4life.fenix.Enum.TipoRegraAgendaFisioterapeutaEnum;
 
@@ -183,15 +184,14 @@ public class AgendamentoService {
                 DisponibilidadeSlotDto slot = new DisponibilidadeSlotDto();
                 slot.setData(d);
                 slot.setHoraInicio(inicio);
-                slot.setHoraFim(fim);
 
                 boolean disponivel = isSlotAvailable(clinica, fisioterapeuta, paciente, d, inicio, fim, null);
                 slot.setDisponivel(disponivel);
 
-                // ferie check: if any bloqueio FERIAS overlaps set emFerias true
+                // emFerias true somente quando houver bloqueio do tipo FERIAS
                 LocalDateTime dtInicio = LocalDateTime.of(d, inicio);
                 LocalDateTime dtFim = LocalDateTime.of(d, fim);
-                boolean emFerias = bloqueioAgendaRepository.existeConflito(fisioterapeuta.getId_fisioterapeuta(), idClinica, dtInicio, dtFim, null);
+                boolean emFerias = bloqueioAgendaRepository.existeConflitoPorTipo(fisioterapeuta.getId_fisioterapeuta(), dtInicio, dtFim, TipoBloqueioEnum.FERIAS);
                 slot.setEmFerias(emFerias);
 
                 // substitutos: se emFerias=true, listar outros fisioterapeutas da mesma clínica que NÃO estejam em FERIAS no período
@@ -213,7 +213,8 @@ public class AgendamentoService {
                     slot.setSubstitutos(new ArrayList<>());
                 }
 
-                resultado.add(slot);
+                // adicionar somente slots disponíveis
+                if (Boolean.TRUE.equals(disponivel)) resultado.add(slot);
             }
         }
 

@@ -8,7 +8,6 @@ public class DisponibilidadeSlotDto {
 
     private LocalDate data;
     private LocalTime horaInicio;
-    private LocalTime horaFim;
     private Boolean disponivel;
     private Boolean emFerias;
     private List<SubstitutoDto> substitutos;
@@ -20,9 +19,6 @@ public class DisponibilidadeSlotDto {
 
     public LocalTime getHoraInicio() { return horaInicio; }
     public void setHoraInicio(LocalTime horaInicio) { this.horaInicio = horaInicio; }
-
-    public LocalTime getHoraFim() { return horaFim; }
-    public void setHoraFim(LocalTime horaFim) { this.horaFim = horaFim; }
 
     public Boolean getDisponivel() { return disponivel; }
     public void setDisponivel(Boolean disponivel) { this.disponivel = disponivel; }
