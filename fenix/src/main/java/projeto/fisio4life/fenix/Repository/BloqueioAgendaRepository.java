@@ -6,6 +6,8 @@ import org.springframework.data.repository.query.Param;
 import projeto.fisio4life.fenix.Entity.BloqueioAgenda;
 
 import java.time.LocalDateTime;
+import java.util.List;
+
 import projeto.fisio4life.fenix.Enum.TipoBloqueioEnum;
 
 public interface BloqueioAgendaRepository extends JpaRepository<BloqueioAgenda, Integer> {
@@ -37,5 +39,8 @@ public interface BloqueioAgendaRepository extends JpaRepository<BloqueioAgenda, 
                                   @Param("dataInicio") LocalDateTime dataInicio,
                                   @Param("dataFim") LocalDateTime dataFim,
                                   @Param("tipoBloqueio") TipoBloqueioEnum tipoBloqueio);
+
+    @Query("SELECT b FROM BloqueioAgenda b WHERE b.fisioterapeuta.id_fisioterapeuta = :idFisioterapeuta")
+    List<BloqueioAgenda> findByFisioterapeutaId(@Param("idFisioterapeuta") Integer idFisioterapeuta);
 
 }

@@ -40,6 +40,13 @@ public class BloqueioAgendaController {
         return ResponseEntity.ok(dtoList);
     }
 
+    @GetMapping("/fisioterapeuta/{idFisioterapeuta}")
+    public ResponseEntity<List<BloqueioAgendaResponseDto>> listarPorFisioterapeuta(@PathVariable Integer idFisioterapeuta) {
+        List<BloqueioAgenda> lista = service.listarPorFisioterapeuta(idFisioterapeuta);
+        if (lista.isEmpty()) return ResponseEntity.noContent().build();
+        return ResponseEntity.ok(BloqueioAgendaMapper.toResponseDto(lista));
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<BloqueioAgendaResponseDto> buscarPorId(@PathVariable Integer id) {
         BloqueioAgenda entidade = service.buscarPorId(id);

@@ -1,16 +1,27 @@
 package projeto.fisio4life.fenix.Dto.bloqueioAgenda;
 
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import projeto.fisio4life.fenix.Enum.TipoBloqueioEnum;
 
 import java.time.LocalDateTime;
 
 public class BloqueioAgendaRequestDto {
 
+    @NotNull
     private Integer idFisioterapeuta;
+
     private Integer idClinica; // nullable -> quando nulo, bloqueio global
+    @NotNull
     private LocalDateTime dataInicio;
+
+    @NotNull
     private LocalDateTime dataFim;
+
+    @NotNull
     private Boolean diaInteiro;
+
+    @NotNull
     private TipoBloqueioEnum tipoBloqueio;
 
     public Integer getIdFisioterapeuta() {
