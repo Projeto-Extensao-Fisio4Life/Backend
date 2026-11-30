@@ -40,7 +40,7 @@ public class ExercicioService {
         Exercicio existente = buscarPorId(id);
         validar(entity, id);
         existente.setCategoria(entity.getCategoria());
-existente.setNome(entity.getNome());
+        existente.setNome(entity.getNome());
         return exercicioRepository.save(existente);
     }
 

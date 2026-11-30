@@ -46,11 +46,11 @@ this.servicoRepository = servicoRepository;
         Pagamento existente = buscarPorId(id);
         validar(entity, id);
         existente.setValor(entity.getValor());
-existente.setForma_pagamento(entity.getForma_pagamento());
-existente.setStatus_pagamento(entity.getStatus_pagamento());
-existente.setData_concluida(entity.getData_concluida());
-existente.setPaciente(entity.getPaciente());
-existente.setServico(entity.getServico());
+        existente.setForma_pagamento(entity.getForma_pagamento());
+        existente.setStatus_pagamento(entity.getStatus_pagamento());
+        existente.setData_concluida(entity.getData_concluida());
+        existente.setPaciente(entity.getPaciente());
+        existente.setServico(entity.getServico());
         return pagamentoRepository.save(existente);
     }
 
