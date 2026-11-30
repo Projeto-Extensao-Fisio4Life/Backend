@@ -1,7 +1,7 @@
 package projeto.fisio4life.fenix.Entity;
 
 import jakarta.persistence.*;
-import projeto.fisio4life.fenix.Enum.TipoRegraAgendaFisioterapeuta;
+import projeto.fisio4life.fenix.Enum.TipoRegraAgendaFisioterapeutaEnum;
 
 import java.time.LocalDate;
 
@@ -27,7 +27,7 @@ public class AgendaFisioterapeuta {
 
     @Column(name = "tipo_regra", nullable = false)
     @Enumerated(EnumType.STRING)
-    private TipoRegraAgendaFisioterapeuta tipoRegra;
+    private TipoRegraAgendaFisioterapeutaEnum tipoRegra;
 
     @Column(name = "data_agenda")
     private LocalDate dataAgenda; // nullable para regras semanais
@@ -70,11 +70,11 @@ public class AgendaFisioterapeuta {
         this.diaSemana = diaSemana;
     }
 
-    public TipoRegraAgendaFisioterapeuta getTipoRegra() {
+    public TipoRegraAgendaFisioterapeutaEnum getTipoRegra() {
         return tipoRegra;
     }
 
-    public void setTipoRegra(TipoRegraAgendaFisioterapeuta tipoRegra) {
+    public void setTipoRegra(TipoRegraAgendaFisioterapeutaEnum tipoRegra) {
         this.tipoRegra = tipoRegra;
     }
 
