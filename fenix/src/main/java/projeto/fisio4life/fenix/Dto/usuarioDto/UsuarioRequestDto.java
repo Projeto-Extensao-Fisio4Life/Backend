@@ -36,12 +36,11 @@ public class UsuarioRequestDto {
     @Size(min = 13, max = 14)
     private String celular;
 
-    @Size(min = 13, max = 14)
+    @Size(min = 12, max = 13, message = "O telefone deve possuir entre 12 e 13 dígitos.")
     private String telefone;
 
-    @NotBlank
-    @Size(min = 8, max = 255)
-    private String tipoUsuario;
+    @NotNull
+    private TipoUsuarioEnum tipoUsuario;
 
     @NotNull
     private StatusUsuarioEnum statusUsuario;
@@ -104,11 +103,11 @@ public class UsuarioRequestDto {
         this.telefone = telefone;
     }
 
-    public String getTipoUsuario() {
+    public TipoUsuarioEnum getTipoUsuario() {
         return tipoUsuario;
     }
 
-    public void setTipoUsuario(String tipoUsuario) {
+    public void setTipoUsuario(TipoUsuarioEnum tipoUsuario) {
         this.tipoUsuario = tipoUsuario;
     }
 

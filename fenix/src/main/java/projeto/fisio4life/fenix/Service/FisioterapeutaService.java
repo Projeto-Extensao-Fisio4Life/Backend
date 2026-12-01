@@ -1,11 +1,20 @@
+
 package projeto.fisio4life.fenix.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
+
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+
+import projeto.fisio4life.fenix.Entity.Endereco;
 import projeto.fisio4life.fenix.Entity.Fisioterapeuta;
+import projeto.fisio4life.fenix.Entity.Usuario;
+import projeto.fisio4life.fenix.Repository.EnderecoRepository;
 import projeto.fisio4life.fenix.Repository.FisioterapeutaRepository;
 import projeto.fisio4life.fenix.Repository.UsuarioRepository;
 
@@ -13,76 +22,190 @@ import projeto.fisio4life.fenix.Repository.UsuarioRepository;
 public class FisioterapeutaService {
 
     private final FisioterapeutaRepository fisioterapeutaRepository;
-private final UsuarioRepository usuarioRepository;
+    private final UsuarioRepository usuarioRepository;
+    private final EnderecoRepository enderecoRepository;
+    private final PasswordEncoder passwordEncoder;
 
-    public FisioterapeutaService(FisioterapeutaRepository fisioterapeutaRepository, UsuarioRepository usuarioRepository) {
+    public FisioterapeutaService(FisioterapeutaRepository fisioterapeutaRepository, UsuarioRepository usuarioRepository, EnderecoRepository enderecoRepository, PasswordEncoder passwordEncoder) {
         this.fisioterapeutaRepository = fisioterapeutaRepository;
-this.usuarioRepository = usuarioRepository;
+        this.usuarioRepository = usuarioRepository;
+        this.enderecoRepository = enderecoRepository;
+        this.passwordEncoder = passwordEncoder;
     }
 
+    // CADASTRAR
     @Transactional
     public Fisioterapeuta salvar(Fisioterapeuta entity) {
-        validar(entity, null);
+
+        if (entity == null || entity.getUsuario() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Os dados do fisioterapeuta e do usuário são obrigatórios."
+            );
+        }
+
+        if (entity.getUsuario().getEndereco() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "O endereço do usuário é obrigatório."
+            );
+        }
+
+        validarDadosFisioterapeuta(entity, null);
+
+        Endereco endereco = enderecoRepository.save(
+                entity.getUsuario().getEndereco()
+        );
+
+        entity.getUsuario().setEndereco(endereco);
+        entity.getUsuario().setSenha(passwordEncoder.encode(entity.getUsuario().getSenha()));
+        LocalDateTime data_cadastro = LocalDateTime.now();
+        entity.getUsuario().setData_cadastro(data_cadastro);
+        Usuario usuario = usuarioRepository.save(entity.getUsuario());
+
+        entity.setUsuario(usuario);
 
         return fisioterapeutaRepository.save(entity);
     }
 
+    // BUSCAR POR ID
     @Transactional(readOnly = true)
     public Fisioterapeuta buscarPorId(Integer id) {
-        return fisioterapeutaRepository.findById(id).orElseThrow(() ->
-                new ResponseStatusException(HttpStatus.NOT_FOUND, "Fisioterapeuta não encontrado."));
+
+        return fisioterapeutaRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Fisioterapeuta não encontrado."
+                ));
     }
 
+    // LISTAR TODOS
     @Transactional(readOnly = true)
     public List<Fisioterapeuta> listarTodos() {
+
         return fisioterapeutaRepository.findAll();
     }
 
+    // ATUALIZAR
     @Transactional
     public Fisioterapeuta atualizar(Integer id, Fisioterapeuta entity) {
+
+        if (entity == null || entity.getUsuario() == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Os dados do fisioterapeuta e do usuário são obrigatórios."
+            );
+        }
+
+        // Buscar fisioterapeuta existente
         Fisioterapeuta existente = buscarPorId(id);
-        validar(entity, id);
+
+        // Validar os dados do fisioterapeuta
+        validarDadosFisioterapeuta(entity, id);
+
+        // Buscar usuário diretamente no método
+        Integer idUsuario = entity.getUsuario().getId_usuario();
+
+        if (idUsuario == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "idUsuario é obrigatório para atualização."
+            );
+        }
+
+        Usuario usuario = usuarioRepository.findById(idUsuario)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Usuário não encontrado."
+                ));
+
+        // Verificar se o usuário já pertence a outro fisioterapeuta
+        if (fisioterapeutaRepository.existeOutroFisioterapeutaParaUsuario(
+                idUsuario, id)) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "O usuário já está vinculado a outro fisioterapeuta."
+            );
+        }
+
+        // Atualizar os dados
         existente.setCrefito(entity.getCrefito());
         existente.setEspecialidade(entity.getEspecialidade());
         existente.setCnpj(entity.getCnpj());
-        existente.setUsuario(entity.getUsuario());
+        existente.setUsuario(usuario);
+
         return fisioterapeutaRepository.save(existente);
     }
 
+    // EXCLUIR
     @Transactional
     public void excluir(Integer id) {
+
         Fisioterapeuta existente = buscarPorId(id);
+
         try {
             fisioterapeutaRepository.delete(existente);
             fisioterapeutaRepository.flush();
-        } catch (org.springframework.dao.DataIntegrityViolationException ex) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT,
-                    "Não é possível excluir Fisioterapeuta: existem registros relacionados.", ex);
+
+        } catch (DataIntegrityViolationException ex) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Não é possível excluir o fisioterapeuta: existem registros relacionados.",
+                    ex
+            );
         }
     }
 
-    private void validar(Fisioterapeuta entity, Integer idAtual) {
-        if (entity == null)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Fisioterapeuta não pode ser nulo.");
-        if (entity.getUsuario() == null || entity.getUsuario().getId_usuario() == null)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "idUsuario é obrigatório.");
-        entity.setUsuario(usuarioRepository.findById(entity.getUsuario().getId_usuario()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Usuário não encontrado.")));
-        if (entity.getCrefito() == null || entity.getCrefito().isBlank() || entity.getCrefito().length() > 10)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "CREFITO é obrigatório e deve ter até 10 caracteres.");
-        if (entity.getCnpj() == null || !entity.getCnpj().matches("\\d{14}"))
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "CNPJ deve conter exatamente 14 dígitos.");
-        if (fisioterapeutaRepository.existeCrefitoEmOutro(entity.getCrefito(), idAtual))
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "CREFITO já cadastrado.");
-        if (fisioterapeutaRepository.existeCnpjEmOutro(entity.getCnpj(), idAtual))
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "CNPJ já cadastrado para outro fisioterapeuta.");
-        if (fisioterapeutaRepository.existeOutroFisioterapeutaParaUsuario(entity.getUsuario().getId_usuario(), idAtual))
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "O usuário já está vinculado a outro fisioterapeuta.");
+    // VALIDAR DADOS DO FISIOTERAPEUTA
+    private void validarDadosFisioterapeuta(
+            Fisioterapeuta entity,
+            Integer idAtual) {
+
+        validarTexto(entity.getCrefito(), "CREFITO", 10);
+        validarTexto(entity.getEspecialidade(), "Especialidade", 45);
+
+        if (entity.getCnpj() == null ||
+                !entity.getCnpj().matches("\\d{14}")) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "CNPJ deve conter exatamente 14 dígitos."
+            );
+        }
+
+        // Verificar CREFITO duplicado
+        if (fisioterapeutaRepository.existeCrefitoEmOutro(
+                entity.getCrefito(), idAtual)) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "CREFITO já cadastrado."
+            );
+        }
+
+        // Verificar CNPJ duplicado
+        if (fisioterapeutaRepository.existeCnpjEmOutro(
+                entity.getCnpj(), idAtual)) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "CNPJ já cadastrado para outro fisioterapeuta."
+            );
+        }
     }
 
+    // VALIDAR TEXTO
     private void validarTexto(String valor, String campo, int max) {
-        if (valor == null || valor.isBlank() || valor.length() > max)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    campo + " é obrigatório e deve ter até " + max + " caracteres.");
-    }
 
+        if (valor == null || valor.isBlank() || valor.length() > max) {
+
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    campo + " é obrigatório e deve ter até "
+                            + max + " caracteres."
+            );
+        }
+    }
 }
