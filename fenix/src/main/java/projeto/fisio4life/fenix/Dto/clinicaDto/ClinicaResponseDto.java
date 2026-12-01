@@ -1,6 +1,7 @@
 package projeto.fisio4life.fenix.Dto.clinicaDto;
 
 import jakarta.persistence.*;
+import projeto.fisio4life.fenix.Dto.enderecoDto.EnderecoResponseDto;
 import projeto.fisio4life.fenix.Entity.Endereco;
 
 import java.math.BigDecimal;
@@ -12,7 +13,7 @@ public class ClinicaResponseDto {
 
     private Integer idClinica;
 
-    private Integer idEndereco;
+    private EnderecoResponseDto endereco;
 
     private String nome;
 
@@ -27,7 +28,6 @@ public class ClinicaResponseDto {
 
     public ClinicaResponseDto() {}
 
-
     public Integer getIdClinica() {
         return idClinica;
     }
@@ -36,12 +36,12 @@ public class ClinicaResponseDto {
         this.idClinica = idClinica;
     }
 
-    public Integer getIdEndereco() {
-        return idEndereco;
+    public EnderecoResponseDto getEndereco() {
+        return endereco;
     }
 
-    public void setIdEndereco(Integer idEndereco) {
-        this.idEndereco = idEndereco;
+    public void setEndereco(EnderecoResponseDto endereco) {
+        this.endereco = endereco;
     }
 
     public String getNome() {
