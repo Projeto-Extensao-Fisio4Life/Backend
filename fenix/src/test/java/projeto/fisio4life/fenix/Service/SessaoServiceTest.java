@@ -73,7 +73,6 @@ class SessaoServiceTest {
         sessao.setServico(servicoPadrao);
         sessao.setData_sessao(LocalDateTime.of(2026, 11, 25, 14, 0));
         sessao.setDescricao("Fisioterapia motora");
-        sessao.setObservacao("Boa evolução");
         sessao.setStatus_sessao(StatusSessaoEnum.REALIZADA);
         sessao.setGera_cobranca(true);
         return sessao;
@@ -255,7 +254,6 @@ class SessaoServiceTest {
             Sessao existente = criarSessaoTeste();
             Sessao novosDados = criarSessaoTeste();
             novosDados.setDescricao("Nova descrição");
-            novosDados.setObservacao("Nova observação");
             novosDados.setStatus_sessao(StatusSessaoEnum.CANCELADA);
             novosDados.setGera_cobranca(false);
             Mockito.when(sessaoRepository.findById(1)).thenReturn(Optional.of(existente));
@@ -263,7 +261,6 @@ class SessaoServiceTest {
             Sessao resultado = sessaoService.atualizar(1, novosDados);
             Assertions.assertAll(
                     () -> Assertions.assertEquals("Nova descrição", resultado.getDescricao()),
-                    () -> Assertions.assertEquals("Nova observação", resultado.getObservacao()),
                     () -> Assertions.assertEquals(StatusSessaoEnum.CANCELADA, resultado.getStatus_sessao()),
                     () -> Assertions.assertFalse(resultado.getGera_cobranca())
             );

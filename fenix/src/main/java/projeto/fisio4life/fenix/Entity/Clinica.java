@@ -30,6 +30,9 @@ public class Clinica {
     @Column(name = "email", nullable = false, length = 45)
     private String email;
 
+    @Column(name = "capacidade_simultanea", nullable = false)
+    private Integer capacidadeSimultanea = 6;
+
 
     public Clinica() {}
 
@@ -88,5 +91,13 @@ public class Clinica {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public Integer getCapacidadeSimultanea() {
+        return capacidadeSimultanea;
+    }
+
+    public void setCapacidadeSimultanea(Integer capacidadeSimultanea) {
+        this.capacidadeSimultanea = capacidadeSimultanea;
     }
 }

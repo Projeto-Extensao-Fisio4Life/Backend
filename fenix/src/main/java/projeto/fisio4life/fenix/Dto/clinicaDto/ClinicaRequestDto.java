@@ -24,10 +24,10 @@ public class ClinicaRequestDto {
     private String email;
 
     @NotBlank
-    @Size(min = 14, max = 14)
+    @Size(min = 10, max = 14)
     private String celular;
 
-    @Size(min = 14, max = 14)
+    @Size(min = 10, max = 14)
     private String telefone;
 
 

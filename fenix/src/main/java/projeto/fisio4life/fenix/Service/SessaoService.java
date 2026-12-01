@@ -51,7 +51,6 @@ public class SessaoService {
         validar(entity, id);
         existente.setData_sessao(entity.getData_sessao());
         existente.setDescricao(entity.getDescricao());
-        existente.setObservacao(entity.getObservacao());
         existente.setAgendamento(entity.getAgendamento());
         existente.setServico(entity.getServico());
         existente.setStatus_sessao(entity.getStatus_sessao());
