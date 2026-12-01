@@ -16,11 +16,7 @@ public final class ClinicaMapper {
 
         Clinica entity = new Clinica();
 
-        if (dto.getIdEndereco() != null) {
-            Endereco ref = new Endereco();
-            ref.setId_endereco(dto.getIdEndereco());
-            entity.setEndereco(ref);
-        }
+        entity.setEndereco(EnderecoMapper.toEntity(dto.getEndereco()));
         entity.setNome(dto.getNome());
         entity.setCnpj(dto.getCnpj());
         entity.setEmail(dto.getEmail());
@@ -40,7 +36,7 @@ public final class ClinicaMapper {
         dto.setCelular(entity.getCelular());
         dto.setTelefone(entity.getTelefone());
 
-        if (entity.getEndereco() != null) dto.setIdEndereco(entity.getEndereco().getId_endereco());
+        dto.setEndereco(EnderecoMapper.toResponseDto(entity.getEndereco()));
         dto.setNome(entity.getNome());
         dto.setCnpj(entity.getCnpj());
 
