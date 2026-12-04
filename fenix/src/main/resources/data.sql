@@ -271,36 +271,3 @@ CREATE TABLE IF NOT EXISTS exercicio_passado (
     CONSTRAINT fk_exercicio_passado_exercicio FOREIGN KEY (fk_exercicio) REFERENCES exercicio (id_exercicio),
     CONSTRAINT fk_exercicio_passado_evolucao FOREIGN KEY (fk_evolucao) REFERENCES evolucao (id_evolucao)
     );
-
--- -----------------------------------------------------
--- Carga inicial de dados (DML)
--- -----------------------------------------------------
-
--- 1. Endereço (Fisioterapeuta)
-INSERT INTO endereco (logradouro, numero, bairro, cidade, estado, cep)
-VALUES ('Rua das Flores', 150, 'Centro', 'Osasco', 'SP', '06010-000');
-
--- 2. Usuário (Fisioterapeuta)
-INSERT INTO usuario (fk_endereco, nome, data_nascimento, email, celular, telefone, senha, tipo_usuario, status_usuario)
-VALUES (1, 'Mariana Oliveira Santos', '1990-05-15', 'fisioterapeuta@exemplo.com', '1198765432', '1133334444', '12345678910', 'FISIOTERAPEUTA', 1);
-
--- 3. Fisioterapeuta
-INSERT INTO fisioterapeuta (fk_usuario, crefito, especialidade, cnpj)
-VALUES (1, '123456-F', 'Ortopedia', '12345678000195');
-
--- 4. Endereço (Paciente)
-INSERT INTO endereco (logradouro, numero, bairro, cidade, estado, cep)
-VALUES ('Rua das Palmeiras', 250, 'Centro', 'Osasco', 'SP', '06010-000');
-
--- 5. Usuário (Paciente)
-INSERT INTO usuario (fk_endereco, nome, data_nascimento, email, celular, telefone, senha, tipo_usuario, status_usuario)
-VALUES (2, 'João Pedro da Silva', '1995-08-20', 'paciente@exemplo.com', '11987654321', '1133335555', '12345678910', 'PACIENTE', 1);
-
--- 6. Paciente
-INSERT INTO paciente (fk_usuario, cpf, permite_atendimento_grupo)
-VALUES (2, '12345678901', 1);
-
--- 7. Usuário (Dono de Clínica)
-INSERT INTO usuario (fk_endereco, nome, data_nascimento, email, celular, telefone, senha, tipo_usuario, status_usuario)
-VALUES (1, 'Paulo Oliveira Santos', '1990-05-15', 'paulo@exemplo.com', '11999998888', NULL, '12345678910', 'DONO_CLINICA', 1);
-
