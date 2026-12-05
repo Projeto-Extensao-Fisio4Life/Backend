@@ -138,8 +138,8 @@ public class BloqueioAgendaService {
                 AgendamentoImpactado impacto = new AgendamentoImpactado();
                 impacto.setIdAgendamento(ag.getId_agendamento());
                 impacto.setData(ag.getData_agendamento().toString());
-                impacto.setHoraInicio(ag.getHora_inicio().toString());
-                impacto.setHoraFim(ag.getHora_fim().toString());
+                impacto.setHoraInicio(ag.getHora_inicio());
+                impacto.setHoraFim(ag.getHora_fim());
                 impacto.setNomePaciente(ag.getPaciente().getUsuario().getNome());
                 alertas.add(impacto);
             }

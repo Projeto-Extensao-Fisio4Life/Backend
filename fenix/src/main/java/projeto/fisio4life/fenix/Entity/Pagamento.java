@@ -2,6 +2,7 @@ package projeto.fisio4life.fenix.Entity;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "pagamento")
@@ -29,8 +30,8 @@ public class Pagamento {
     @Column(name = "status_pagamento", nullable = true, columnDefinition = "TINYINT")
     private Byte status_pagamento;
 
-    @Column(name = "data_concluida", nullable = true, length = 45)
-    private String data_concluida;
+    @Column(name = "data_concluida", nullable = true)
+    private LocalDateTime data_concluida;
 
     public Pagamento() {}
     public Integer getId_pagamento() { return id_pagamento; }
@@ -45,6 +46,6 @@ public class Pagamento {
     public void setForma_pagamento(String valor) { this.forma_pagamento = valor; }
     public Byte getStatus_pagamento() { return status_pagamento; }
     public void setStatus_pagamento(Byte valor) { this.status_pagamento = valor; }
-    public String getData_concluida() { return data_concluida; }
-    public void setData_concluida(String valor) { this.data_concluida = valor; }
+    public LocalDateTime getData_concluida() { return data_concluida; }
+    public void setData_concluida(LocalDateTime valor) { this.data_concluida = valor; }
 }

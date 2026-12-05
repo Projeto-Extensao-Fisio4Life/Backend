@@ -44,17 +44,12 @@ public class AgendaFisioterapeutaService {
         return repository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "AgendaFisioterapeuta não encontrada"));
     }
 
-    private int horaParaMinutos(String hora) {
-        String[] partes = hora.split(":");
-        int h = Integer.parseInt(partes[0]);
-        int m = Integer.parseInt(partes[1]);
-        return h * 60 + m;
+    private int horaParaMinutos(java.time.LocalTime hora) {
+        return hora.getHour() * 60 + hora.getMinute();
     }
 
-    private boolean validoMinuto(String hora) {
-        // Deve terminar em :00 ou :30
-        String[] partes = hora.split(":");
-        int m = Integer.parseInt(partes[1]);
+    private boolean validoMinuto(java.time.LocalTime hora) {
+        int m = hora.getMinute();
         return m == 0 || m == 30;
     }
 
@@ -72,8 +67,8 @@ public class AgendaFisioterapeutaService {
     }
 
     private void validarHorarios(AgendaFisioterapeuta entidade) {
-        String inicio = entidade.getHoraInicio();
-        String fim = entidade.getHoraFim();
+        java.time.LocalTime inicio = entidade.getHoraInicio();
+        java.time.LocalTime fim = entidade.getHoraFim();
         if (horaParaMinutos(inicio) >= horaParaMinutos(fim)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Hora início deve ser anterior à hora fim");
         }
@@ -246,8 +241,8 @@ public class AgendaFisioterapeutaService {
 
             if (!regraAplica) continue;
 
-            int horaInicioAg = horaParaMinutos(agendamento.getHora_inicio().toString());
-            int horaFimAg = horaParaMinutos(agendamento.getHora_fim().toString());
+            int horaInicioAg = horaParaMinutos(agendamento.getHora_inicio());
+            int horaFimAg = horaParaMinutos(agendamento.getHora_fim());
 
             boolean conflito = false;
 
@@ -267,8 +262,8 @@ public class AgendaFisioterapeutaService {
                 AgendamentoImpactado impacto = new AgendamentoImpactado();
                 impacto.setIdAgendamento(agendamento.getId_agendamento());
                 impacto.setData(dataAgendamento.toString());
-                impacto.setHoraInicio(agendamento.getHora_inicio().toString());
-                impacto.setHoraFim(agendamento.getHora_fim().toString());
+                impacto.setHoraInicio(agendamento.getHora_inicio());
+                impacto.setHoraFim(agendamento.getHora_fim());
                 if (agendamento.getPaciente() != null) {
                     impacto.setNomePaciente(agendamento.getPaciente().getUsuario().getNome());
                 } else {

@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import projeto.fisio4life.fenix.Enum.TipoRegraAgendaFisioterapeutaEnum;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 
 @Entity
 @Table(name = "agenda_fisioterapeuta")
@@ -33,10 +34,10 @@ public class AgendaFisioterapeuta {
     private LocalDate dataAgenda; // nullable para regras semanais
 
     @Column(name = "hora_inicio", nullable = false)
-    private String horaInicio;
+    private LocalTime horaInicio;
 
     @Column(name = "hora_fim", nullable = false)
-    private String horaFim;
+    private LocalTime horaFim;
 
     public Integer getId_agenda_fisioterapeuta() {
         return id_agenda_fisioterapeuta;
@@ -86,19 +87,19 @@ public class AgendaFisioterapeuta {
         this.dataAgenda = dataAgenda;
     }
 
-    public String getHoraInicio() {
+    public LocalTime getHoraInicio() {
         return horaInicio;
     }
 
-    public void setHoraInicio(String horaInicio) {
+    public void setHoraInicio(LocalTime horaInicio) {
         this.horaInicio = horaInicio;
     }
 
-    public String getHoraFim() {
+    public LocalTime getHoraFim() {
         return horaFim;
     }
 
-    public void setHoraFim(String horaFim) {
+    public void setHoraFim(LocalTime horaFim) {
         this.horaFim = horaFim;
     }
 }

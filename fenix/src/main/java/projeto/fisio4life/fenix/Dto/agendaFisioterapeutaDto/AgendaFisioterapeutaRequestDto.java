@@ -4,6 +4,7 @@ import jakarta.validation.constraints.NotNull;
 import projeto.fisio4life.fenix.Enum.TipoRegraAgendaFisioterapeutaEnum;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 
 public class AgendaFisioterapeutaRequestDto {
 
@@ -21,10 +22,10 @@ public class AgendaFisioterapeutaRequestDto {
     private LocalDate dataAgenda;
 
     @NotNull
-    private String horaInicio;
+    private LocalTime horaInicio;
 
     @NotNull
-    private String horaFim;
+    private LocalTime horaFim;
 
     public Integer getIdFisioterapeuta() {
         return idFisioterapeuta;
@@ -66,19 +67,19 @@ public class AgendaFisioterapeutaRequestDto {
         this.dataAgenda = dataAgenda;
     }
 
-    public String getHoraInicio() {
+    public LocalTime getHoraInicio() {
         return horaInicio;
     }
 
-    public void setHoraInicio(String horaInicio) {
+    public void setHoraInicio(LocalTime horaInicio) {
         this.horaInicio = horaInicio;
     }
 
-    public String getHoraFim() {
+    public LocalTime getHoraFim() {
         return horaFim;
     }
 
-    public void setHoraFim(String horaFim) {
+    public void setHoraFim(LocalTime horaFim) {
         this.horaFim = horaFim;
     }
 }

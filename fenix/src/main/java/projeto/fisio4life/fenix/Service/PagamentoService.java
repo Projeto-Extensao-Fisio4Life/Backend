@@ -79,8 +79,7 @@ existente.setServico(entity.getServico());
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Valor do pagamento não pode ser negativo.");
         if (entity.getForma_pagamento() != null && entity.getForma_pagamento().length() > 45)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Forma de pagamento deve ter até 45 caracteres.");
-        if (entity.getData_concluida() != null && entity.getData_concluida().length() > 45)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Data concluída deve ter até 45 caracteres.");
+        // data_concluida is LocalDateTime; no length validation required
     }
 
     private void validarTexto(String valor, String campo, int max) {

@@ -2,7 +2,9 @@ package projeto.fisio4life.fenix.Dto.bloqueioAgenda;
 
 import projeto.fisio4life.fenix.Enum.TipoBloqueioEnum;
 
+
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 
 public class BloqueioAgendaResponseDto {
@@ -84,8 +86,8 @@ public class BloqueioAgendaResponseDto {
     public static class AgendamentoImpactado {
         private Integer idAgendamento;
         private String data;
-        private String horaInicio;
-        private String horaFim;
+        private LocalTime horaInicio;
+        private LocalTime horaFim;
         private String nomePaciente;
 
         public Integer getIdAgendamento() {
@@ -104,19 +106,19 @@ public class BloqueioAgendaResponseDto {
             this.data = data;
         }
 
-        public String getHoraInicio() {
+        public LocalTime getHoraInicio() {
             return horaInicio;
         }
 
-        public void setHoraInicio(String horaInicio) {
+        public void setHoraInicio(LocalTime horaInicio) {
             this.horaInicio = horaInicio;
         }
 
-        public String getHoraFim() {
+        public LocalTime getHoraFim() {
             return horaFim;
         }
 
-        public void setHoraFim(String horaFim) {
+        public void setHoraFim(LocalTime horaFim) {
             this.horaFim = horaFim;
         }
 

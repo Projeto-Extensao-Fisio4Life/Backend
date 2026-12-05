@@ -19,7 +19,7 @@ public class PagamentoResponseDto {
 
     private Integer statusPagamento;
 
-    private String dataConcluida;
+    private LocalDateTime dataConcluida;
 
     public PagamentoResponseDto() {}
 
@@ -41,7 +41,7 @@ public class PagamentoResponseDto {
     public Integer getStatusPagamento() { return statusPagamento; }
     public void setStatusPagamento(Integer valor) { this.statusPagamento = valor; }
 
-    public String getDataConcluida() { return dataConcluida; }
-    public void setDataConcluida(String valor) { this.dataConcluida = valor; }
+    public LocalDateTime getDataConcluida() { return dataConcluida; }
+    public void setDataConcluida(LocalDateTime valor) { this.dataConcluida = valor; }
 
 }
