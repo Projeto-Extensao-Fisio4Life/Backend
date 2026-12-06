@@ -18,19 +18,19 @@ public final class SessaoMapper {
         Sessao entity = new Sessao();
 
         Agendamento agendamento = new Agendamento();
-        agendamento.setId_agendamento(dto.getIdAgendamento());
+        agendamento.setId(dto.getIdAgendamento());
 
         entity.setAgendamento(agendamento);
 
         ServicoContratado sc = new ServicoContratado();
-        sc.setId_servico_contratado(dto.getIdServicoContratado());
-        entity.setServico_contratado(sc);
+        sc.setId(dto.getIdServicoContratado());
+        entity.setServicoContratado(sc);
 
         entity.setDescricao(dto.getDescricao());
-        entity.setData_sessao(dto.getDataSessao());
-        entity.setStatus_sessao(dto.getStatus_sessao());
-        entity.setTipo_sessao(dto.getTipo_sessao());
-        entity.setGera_cobranca(dto.getGera_cobranca());
+        entity.setDataSessao(dto.getDataSessao());
+        entity.setStatusSessao(dto.getStatus_sessao());
+        entity.setTipoSessao(dto.getTipo_sessao());
+        entity.setGeraCobranca(dto.getGera_cobranca());
 
         entity.setPago(dto.getPago() != null ? dto.getPago() : false);
 
@@ -41,16 +41,16 @@ public final class SessaoMapper {
         if (entity == null) return null;
 
         SessaoResponseDto dto = new SessaoResponseDto();
-        dto.setIdSessao(entity.getId_sessao());
+        dto.setIdSessao(entity.getId());
         dto.setAgendamento(AgendamentoMapper.toResponseDto(entity.getAgendamento()));
-        if (entity.getServico_contratado() != null) {
-            dto.setIdServicoContratado(entity.getServico_contratado().getId_servico_contratado());
+        if (entity.getServicoContratado() != null) {
+            dto.setIdServicoContratado(entity.getServicoContratado().getId());
         }
         dto.setDescricao(entity.getDescricao());
-        dto.setDataSessao(entity.getData_sessao());
-        dto.setStatus_sessao(entity.getStatus_sessao());
-        dto.setTipo_sessao(entity.getTipo_sessao());
-        dto.setGera_cobranca(entity.getGera_cobranca());
+        dto.setDataSessao(entity.getDataSessao());
+        dto.setStatus_sessao(entity.getStatusSessao());
+        dto.setTipo_sessao(entity.getTipoSessao());
+        dto.setGera_cobranca(entity.getGeraCobranca());
         dto.setPago(entity.getPago());
 
         return dto;

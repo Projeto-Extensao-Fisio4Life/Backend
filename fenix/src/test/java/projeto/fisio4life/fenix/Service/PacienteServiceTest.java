@@ -36,16 +36,16 @@ class PacienteServiceTest {
 
     private Paciente criarPacienteTeste() {
         Usuario usuario = new Usuario();
-        usuario.setId_usuario(1);
+        usuario.setId(1);
         usuario.setNome("João Pedro da Silva");
-        usuario.setTipo_usuario(TipoUsuarioEnum.PACIENTE);
-        usuario.setStatus_usuario(StatusUsuarioEnum.ATIVO);
+        usuario.setTipoUsuario(TipoUsuarioEnum.PACIENTE);
+        usuario.setStatusUsuario(StatusUsuarioEnum.ATIVO);
 
         Paciente paciente = new Paciente();
-        paciente.setId_paciente(1);
+        paciente.setId(1);
         paciente.setUsuario(usuario);
         paciente.setCpf("12345678901");
-        paciente.setPermite_atendimento_grupo(true);
+        paciente.setPermiteAtendimentoGrupo(true);
         return paciente;
     }
 
@@ -75,7 +75,7 @@ class PacienteServiceTest {
 
             // Then
             Assertions.assertNotNull(resultado);
-            Assertions.assertEquals(1, resultado.getId_paciente());
+            Assertions.assertEquals(1, resultado.getId());
             Mockito.verify(usuarioService, Mockito.times(1)).salvar(usuario);
             Mockito.verify(pacienteRepository, Mockito.times(1)).save(paciente);
         }
@@ -123,7 +123,7 @@ class PacienteServiceTest {
 
             // Then
             Assertions.assertNotNull(resultado);
-            Assertions.assertEquals(1, resultado.getId_paciente());
+            Assertions.assertEquals(1, resultado.getId());
         }
 
         @Test
@@ -198,7 +198,7 @@ class PacienteServiceTest {
 
             Paciente novosDados = new Paciente();
             novosDados.setCpf("98765432100");
-            novosDados.setPermite_atendimento_grupo(false);
+            novosDados.setPermiteAtendimentoGrupo(false);
             novosDados.setUsuario(novosDadosUsuario);
 
             Mockito.when(pacienteRepository.findById(id))
@@ -217,7 +217,7 @@ class PacienteServiceTest {
             Assertions.assertNotNull(resultado);
             Assertions.assertAll(
                     () -> Assertions.assertEquals("98765432100", resultado.getCpf()),
-                    () -> Assertions.assertFalse(resultado.getPermite_atendimento_grupo())
+                    () -> Assertions.assertFalse(resultado.getPermiteAtendimentoGrupo())
             );
             Mockito.verify(usuarioService, Mockito.times(1)).atualizar(1, novosDadosUsuario);
             Mockito.verify(pacienteRepository, Mockito.times(1)).save(existente);

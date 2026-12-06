@@ -19,15 +19,15 @@ public final class EvolucaoMapper {
 
         if (dto.getIdSessao() != null) {
             Sessao ref = new Sessao();
-            ref.setId_sessao(dto.getIdSessao());
+            ref.setId(dto.getIdSessao());
             entity.setSessao(ref);
         }
         if (dto.getIdProntuario() != null) {
             Prontuario ref = new Prontuario();
-            ref.setId_prontuario(dto.getIdProntuario());
+            ref.setId(dto.getIdProntuario());
             entity.setProntuario(ref);
         }
-        entity.setData_evolucao(dto.getDataEvolucao());
+        entity.setDataEvolucao(dto.getDataEvolucao());
         entity.setConduta(dto.getConduta());
         entity.setAvaliacao(dto.getAvaliacao());
         entity.setObservacao(dto.getObservacao());
@@ -39,10 +39,10 @@ public final class EvolucaoMapper {
         if (entity == null) return null;
 
         EvolucaoResponseDto dto = new EvolucaoResponseDto();
-        dto.setIdEvolucao(entity.getId_evolucao());
-        if (entity.getSessao() != null) dto.setIdSessao(entity.getSessao().getId_sessao());
-        if (entity.getProntuario() != null) dto.setIdProntuario(entity.getProntuario().getId_prontuario());
-        dto.setDataEvolucao(entity.getData_evolucao());
+        dto.setIdEvolucao(entity.getIdEvolucao());
+        if (entity.getSessao() != null) dto.setIdSessao(entity.getSessao().getId());
+        if (entity.getProntuario() != null) dto.setIdProntuario(entity.getProntuario().getId());
+        dto.setDataEvolucao(entity.getDataEvolucao());
         dto.setConduta(entity.getConduta());
         dto.setAvaliacao(entity.getAvaliacao());
         dto.setObservacao(entity.getObservacao());

@@ -25,7 +25,7 @@ public final class EscalaMapper {
         if (entity == null) return null;
 
         EscalaResponseDto dto = new EscalaResponseDto();
-        dto.setIdEscala(entity.getId_escala());
+        dto.setIdEscala(entity.getId());
         dto.setNome(entity.getNome());
         dto.setDescricao(entity.getDescricao());
 

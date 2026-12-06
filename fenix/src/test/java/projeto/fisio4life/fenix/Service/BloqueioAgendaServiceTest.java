@@ -49,19 +49,19 @@ class BloqueioAgendaServiceTest {
 
     private BloqueioAgenda criarBloqueioTeste() {
         Fisioterapeuta fisioterapeuta = new Fisioterapeuta();
-        fisioterapeuta.setId_fisioterapeuta(1);
+        fisioterapeuta.setId(1);
 
         Clinica clinica = new Clinica();
-        clinica.setId_clinica(1);
+        clinica.setId(1);
 
         BloqueioAgenda bloqueio = new BloqueioAgenda();
-        bloqueio.setId_bloqueio(1);
+        bloqueio.setId(1);
         bloqueio.setFisioterapeuta(fisioterapeuta);
         bloqueio.setClinica(clinica);
-        bloqueio.setData_inicio(LocalDateTime.of(2026, 12, 10, 8, 0));
-        bloqueio.setData_fim(LocalDateTime.of(2026, 12, 10, 12, 0));
-        bloqueio.setDia_inteiro(false);
-        bloqueio.setTipo_bloqueio(TipoBloqueioEnum.COMPROMISSO);
+        bloqueio.setDataInicio(LocalDateTime.of(2026, 12, 10, 8, 0));
+        bloqueio.setDataFim(LocalDateTime.of(2026, 12, 10, 12, 0));
+        bloqueio.setDiaInteiro(false);
+        bloqueio.setTipoBloqueio(TipoBloqueioEnum.COMPROMISSO);
         return bloqueio;
     }
 
@@ -143,7 +143,7 @@ class BloqueioAgendaServiceTest {
             Integer id = 1;
 
             BloqueioAgenda bloqueioAgenda = new BloqueioAgenda();
-            bloqueioAgenda.setId_bloqueio(id);
+            bloqueioAgenda.setId(id);
 
             Optional<BloqueioAgenda> bloqueioAgendaOptional = Optional.of(bloqueioAgenda);
 
@@ -154,7 +154,7 @@ class BloqueioAgendaServiceTest {
             BloqueioAgenda resultado = bloqueioAgendaService.buscarPorId(id);
 
             // Then
-            Assertions.assertEquals(id, resultado.getId_bloqueio());
+            Assertions.assertEquals(id, resultado.getId());
             Mockito.verify(bloqueioAgendaRepository, Mockito.times(1)).findById(id);
         }
 
@@ -194,7 +194,7 @@ class BloqueioAgendaServiceTest {
                     .thenReturn(Optional.of(bloqueioAgenda.getClinica()));
 
             Mockito.when(bloqueioAgendaRepository.existeConflito(
-                            1, 1, bloqueioAgenda.getData_inicio(), bloqueioAgenda.getData_fim(), null))
+                            1, 1, bloqueioAgenda.getDataInicio(), bloqueioAgenda.getDataFim(), null))
                     .thenReturn(false);
 
             Mockito.when(bloqueioAgendaRepository.save(Mockito.any(BloqueioAgenda.class)))
@@ -206,11 +206,11 @@ class BloqueioAgendaServiceTest {
             // Then
             Assertions.assertNotNull(resultado);
             Assertions.assertAll(
-                    () -> Assertions.assertEquals(1, resultado.getId_bloqueio()),
-                    () -> Assertions.assertEquals(1, resultado.getFisioterapeuta().getId_fisioterapeuta()),
-                    () -> Assertions.assertEquals(1, resultado.getClinica().getId_clinica()),
-                    () -> Assertions.assertEquals(TipoBloqueioEnum.COMPROMISSO, resultado.getTipo_bloqueio()),
-                    () -> Assertions.assertFalse(resultado.getDia_inteiro())
+                    () -> Assertions.assertEquals(1, resultado.getId()),
+                    () -> Assertions.assertEquals(1, resultado.getFisioterapeuta().getId()),
+                    () -> Assertions.assertEquals(1, resultado.getClinica().getId()),
+                    () -> Assertions.assertEquals(TipoBloqueioEnum.COMPROMISSO, resultado.getTipoBloqueio()),
+                    () -> Assertions.assertFalse(resultado.getDiaInteiro())
             );
             Mockito.verify(bloqueioAgendaRepository, Mockito.times(1)).save(bloqueioAgenda);
         }
@@ -220,12 +220,12 @@ class BloqueioAgendaServiceTest {
         void deveForcarClinicaNulaQuandoTipoForFerias() {
             // Given
             BloqueioAgenda bloqueioFerias = criarBloqueioTeste();
-            bloqueioFerias.setTipo_bloqueio(TipoBloqueioEnum.FERIAS);
+            bloqueioFerias.setTipoBloqueio(TipoBloqueioEnum.FERIAS);
 
             Mockito.when(fisioterapeutaRepository.findById(1))
                     .thenReturn(Optional.of(bloqueioFerias.getFisioterapeuta()));
             Mockito.when(bloqueioAgendaRepository.existeConflito(
-                            1, null, bloqueioFerias.getData_inicio(), bloqueioFerias.getData_fim(), null))
+                            1, null, bloqueioFerias.getDataInicio(), bloqueioFerias.getDataFim(), null))
                     .thenReturn(false);
             Mockito.when(bloqueioAgendaRepository.save(Mockito.any(BloqueioAgenda.class)))
                     .thenAnswer(invocation -> invocation.getArgument(0));
@@ -235,7 +235,7 @@ class BloqueioAgendaServiceTest {
 
             // Then
             Assertions.assertNull(resultado.getClinica());
-            Assertions.assertEquals(TipoBloqueioEnum.FERIAS, resultado.getTipo_bloqueio());
+            Assertions.assertEquals(TipoBloqueioEnum.FERIAS, resultado.getTipoBloqueio());
         }
 
         @Test
@@ -243,9 +243,9 @@ class BloqueioAgendaServiceTest {
         void deveNormalizarHorariosQuandoDiaInteiroForTrue() {
             // Given
             BloqueioAgenda bloqueioDiaInteiro = criarBloqueioTeste();
-            bloqueioDiaInteiro.setDia_inteiro(true);
-            bloqueioDiaInteiro.setData_inicio(LocalDateTime.of(2026, 12, 10, 9, 30));
-            bloqueioDiaInteiro.setData_fim(LocalDateTime.of(2026, 12, 10, 15, 0));
+            bloqueioDiaInteiro.setDiaInteiro(true);
+            bloqueioDiaInteiro.setDataInicio(LocalDateTime.of(2026, 12, 10, 9, 30));
+            bloqueioDiaInteiro.setDataFim(LocalDateTime.of(2026, 12, 10, 15, 0));
 
             LocalDateTime inicioEsperado = LocalDateTime.of(2026, 12, 10, 0, 0, 0);
             LocalDateTime fimEsperado = LocalDateTime.of(2026, 12, 10, 23, 59, 59);
@@ -264,8 +264,8 @@ class BloqueioAgendaServiceTest {
             BloqueioAgenda resultado = bloqueioAgendaService.salvar(bloqueioDiaInteiro);
 
             // Then
-            Assertions.assertEquals(inicioEsperado, resultado.getData_inicio());
-            Assertions.assertEquals(fimEsperado, resultado.getData_fim());
+            Assertions.assertEquals(inicioEsperado, resultado.getDataInicio());
+            Assertions.assertEquals(fimEsperado, resultado.getDataFim());
         }
 
         @Test
@@ -310,7 +310,7 @@ class BloqueioAgendaServiceTest {
         void deveLancarExceptionQuandoDataFimAnteriorOuIgualDataInicio() {
             // Given
             BloqueioAgenda bloqueio = criarBloqueioTeste();
-            bloqueio.setData_fim(bloqueio.getData_inicio());
+            bloqueio.setDataFim(bloqueio.getDataInicio());
 
             Mockito.when(fisioterapeutaRepository.findById(1)).thenReturn(Optional.of(bloqueio.getFisioterapeuta()));
             Mockito.when(clinicaRepository.findById(1)).thenReturn(Optional.of(bloqueio.getClinica()));
@@ -334,7 +334,7 @@ class BloqueioAgendaServiceTest {
             Mockito.when(fisioterapeutaRepository.findById(1)).thenReturn(Optional.of(bloqueio.getFisioterapeuta()));
             Mockito.when(clinicaRepository.findById(1)).thenReturn(Optional.of(bloqueio.getClinica()));
             Mockito.when(bloqueioAgendaRepository.existeConflito(
-                            1, 1, bloqueio.getData_inicio(), bloqueio.getData_fim(), null))
+                            1, 1, bloqueio.getDataInicio(), bloqueio.getDataFim(), null))
                     .thenReturn(true);
 
             // When
@@ -359,13 +359,13 @@ class BloqueioAgendaServiceTest {
             // Given
             BloqueioAgenda existente = criarBloqueioTeste();
             BloqueioAgenda atualizado = criarBloqueioTeste();
-            atualizado.setTipo_bloqueio(TipoBloqueioEnum.FOLGA);
+            atualizado.setTipoBloqueio(TipoBloqueioEnum.FOLGA);
 
             Mockito.when(bloqueioAgendaRepository.findById(1)).thenReturn(Optional.of(existente));
             Mockito.when(fisioterapeutaRepository.findById(1)).thenReturn(Optional.of(atualizado.getFisioterapeuta()));
             Mockito.when(clinicaRepository.findById(1)).thenReturn(Optional.of(atualizado.getClinica()));
             Mockito.when(bloqueioAgendaRepository.existeConflito(
-                            1, 1, atualizado.getData_inicio(), atualizado.getData_fim(), 1))
+                            1, 1, atualizado.getDataInicio(), atualizado.getDataFim(), 1))
                     .thenReturn(false);
             Mockito.when(bloqueioAgendaRepository.save(atualizado)).thenReturn(atualizado);
 
@@ -373,7 +373,7 @@ class BloqueioAgendaServiceTest {
             BloqueioAgenda resultado = bloqueioAgendaService.atualizar(1, atualizado);
 
             // Then
-            Assertions.assertEquals(TipoBloqueioEnum.FOLGA, resultado.getTipo_bloqueio());
+            Assertions.assertEquals(TipoBloqueioEnum.FOLGA, resultado.getTipoBloqueio());
             Mockito.verify(bloqueioAgendaRepository, Mockito.times(1)).save(atualizado);
         }
 
@@ -406,7 +406,7 @@ class BloqueioAgendaServiceTest {
             Mockito.when(fisioterapeutaRepository.findById(1)).thenReturn(Optional.of(atualizado.getFisioterapeuta()));
             Mockito.when(clinicaRepository.findById(1)).thenReturn(Optional.of(atualizado.getClinica()));
             Mockito.when(bloqueioAgendaRepository.existeConflito(
-                            1, 1, atualizado.getData_inicio(), atualizado.getData_fim(), 1))
+                            1, 1, atualizado.getDataInicio(), atualizado.getDataFim(), 1))
                     .thenReturn(true);
 
             // When
@@ -462,7 +462,7 @@ class BloqueioAgendaServiceTest {
 
         private Agendamento criarAgendamentoFuturo(Integer idClinica, LocalTime inicio, LocalTime fim) {
             Clinica clinica = new Clinica();
-            clinica.setId_clinica(idClinica);
+            clinica.setId(idClinica);
 
             Usuario usuario = new Usuario();
             usuario.setNome("Maria Silva");
@@ -471,10 +471,10 @@ class BloqueioAgendaServiceTest {
             paciente.setUsuario(usuario);
 
             Agendamento agendamento = new Agendamento();
-            agendamento.setId_agendamento(10);
-            agendamento.setData_agendamento(LocalDate.of(2026, 12, 10));
-            agendamento.setHora_inicio(inicio);
-            agendamento.setHora_fim(fim);
+            agendamento.setId(10);
+            agendamento.setDataAgendamento(LocalDate.of(2026, 12, 10));
+            agendamento.setHoraInicio(inicio);
+            agendamento.setHoraFim(fim);
             agendamento.setClinica(clinica);
             agendamento.setPaciente(paciente);
             return agendamento;
@@ -489,7 +489,7 @@ class BloqueioAgendaServiceTest {
             Agendamento agNaClinica2 = criarAgendamentoFuturo(2, LocalTime.of(9, 0), LocalTime.of(10, 0));
 
             Mockito.when(agendamentoRepository.findByFisioterapeutaId_fisioterapeutaAndDataAgendamentoGreaterThanEqual(
-                            1, bloqueio.getData_inicio().toLocalDate()))
+                            1, bloqueio.getDataInicio().toLocalDate()))
                     .thenReturn(List.of(agNaClinica1, agNaClinica2));
 
             // When
@@ -512,8 +512,8 @@ class BloqueioAgendaServiceTest {
             Agendamento agAntesDoBloqueio = criarAgendamentoFuturo(1, LocalTime.of(6, 0), LocalTime.of(7, 0));
 
 
-            Mockito.when(agendamentoRepository.findByFisioterapeutaId_fisioterapeutaAndDataAgendamentoGreaterThanEqual(
-                            1, bloqueioGlobal.getData_inicio().toLocalDate()))
+        Mockito.when(agendamentoRepository.findByFisioterapeutaId_fisioterapeutaAndDataAgendamentoGreaterThanEqual(
+                            1, bloqueioGlobal.getDataInicio().toLocalDate()))
                     .thenReturn(List.of(agOutraClinica, agSemSobreposicao, agAntesDoBloqueio));
 
             // When

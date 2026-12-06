@@ -52,14 +52,14 @@ public class ServicoContratadoService {
         servicoContratado.setServico(servico);
         servicoContratado.setPaciente(paciente);
 
-        if (servicoContratado.getSessoes_contratadas() == null) {
-            servicoContratado.setSessoes_contratadas(servico.getQuantidade_sessoes());
+        if (servicoContratado.getSessoesContratadas() == null) {
+            servicoContratado.setSessoesContratadas(servico.getQuantidadeSessoes());
         }
-        servicoContratado.setSessoes_utilizadas(0);
-        if (servicoContratado.getData_hora() == null) {
-            servicoContratado.setData_hora(LocalDateTime.now());
+        servicoContratado.setSessoesUtilizadas(0);
+        if (servicoContratado.getDataHora() == null) {
+            servicoContratado.setDataHora(LocalDateTime.now());
         }
-        servicoContratado.setStatus_servico(StatusServicoContratadoEnum.EM_ANDAMENTO);
+        servicoContratado.setStatusServico(StatusServicoContratadoEnum.EM_ANDAMENTO);
 
         validar(servicoContratado);
         return repository.save(servicoContratado);
@@ -68,33 +68,33 @@ public class ServicoContratadoService {
     @Transactional
     public ServicoContratado atualizar(Integer id, ServicoContratado servicoContratado) {
         ServicoContratado existente = buscarPorId(id);
-        if (servicoContratado.getSessoes_utilizadas() > servicoContratado.getSessoes_contratadas()) {
+        if (servicoContratado.getSessoesUtilizadas() > servicoContratado.getSessoesContratadas()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Sessoes utilizadas não pode ser maior que sessões contratadas.");
         }
-        existente.setSessoes_contratadas(servicoContratado.getSessoes_contratadas());
+        existente.setSessoesContratadas(servicoContratado.getSessoesContratadas());
         existente.setObservacao(servicoContratado.getObservacao());
-        existente.setStatus_servico(servicoContratado.getStatus_servico());
+        existente.setStatusServico(servicoContratado.getStatusServico());
         return existente;
     }
 
     private Servico resolverServico(ServicoContratado sc) {
-        if (sc.getServico() == null || sc.getServico().getId_servico() == null) {
+        if (sc.getServico() == null || sc.getServico().getId() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Serviço do catálogo é obrigatório.");
         }
-        return servicoRepository.findById(sc.getServico().getId_servico())
+        return servicoRepository.findById(sc.getServico().getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Serviço do catálogo não encontrado."));
     }
 
     private Paciente resolverPaciente(ServicoContratado sc) {
-        if (sc.getPaciente() == null || sc.getPaciente().getId_paciente() == null) {
+        if (sc.getPaciente() == null || sc.getPaciente().getId() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Paciente é obrigatório.");
         }
-        return pacienteRepository.findById(sc.getPaciente().getId_paciente())
+        return pacienteRepository.findById(sc.getPaciente().getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Paciente não encontrado."));
     }
 
     private void validar(ServicoContratado sc) {
-        if (sc.getSessoes_contratadas() == null || sc.getSessoes_contratadas() < 1) {
+        if (sc.getSessoesContratadas() == null || sc.getSessoesContratadas() < 1) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Sessoes contratadas deve ser >= 1.");
         }
     }

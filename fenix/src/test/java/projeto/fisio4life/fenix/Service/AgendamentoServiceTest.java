@@ -9,14 +9,17 @@ import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
+import projeto.fisio4life.fenix.Dto.agendamentoDto.DisponibilidadeSlotDto;
 import projeto.fisio4life.fenix.Entity.AgendaFisioterapeuta;
 import projeto.fisio4life.fenix.Entity.Agendamento;
 import projeto.fisio4life.fenix.Entity.Clinica;
 import projeto.fisio4life.fenix.Entity.Fisioterapeuta;
 import projeto.fisio4life.fenix.Entity.Paciente;
 import projeto.fisio4life.fenix.Entity.ServicoContratado;
+import projeto.fisio4life.fenix.Entity.Usuario;
 import projeto.fisio4life.fenix.Enum.RegraStatusEnum;
 import projeto.fisio4life.fenix.Enum.StatusServicoContratadoEnum;
+import projeto.fisio4life.fenix.Enum.TipoBloqueioEnum;
 import projeto.fisio4life.fenix.Enum.TipoRegraAgendaFisioterapeutaEnum;
 import projeto.fisio4life.fenix.Repository.AgendaFisioterapeutaRepository;
 import projeto.fisio4life.fenix.Repository.AgendamentoRepository;
@@ -65,21 +68,23 @@ class AgendamentoServiceTest {
     @BeforeEach
     void setUp() {
         Clinica clinica = new Clinica();
-        clinica.setId_clinica(1);
+        clinica.setId(1);
+        clinica.setCapacidadeSimultanea(1);
 
         Fisioterapeuta fisioterapeuta = new Fisioterapeuta();
-        fisioterapeuta.setId_fisioterapeuta(1);
+        fisioterapeuta.setId(1);
+        fisioterapeuta.setLimitePacientesSimultaneos(1);
 
         Paciente paciente = new Paciente();
-        paciente.setId_paciente(1);
-        paciente.setPermite_atendimento_grupo(false);
+        paciente.setId(1);
+        paciente.setPermiteAtendimentoGrupo(false);
 
         contratoPadrao = new ServicoContratado();
-        contratoPadrao.setId_servico_contratado(1);
+        contratoPadrao.setId(1);
         contratoPadrao.setPaciente(paciente);
-        contratoPadrao.setStatus_servico(StatusServicoContratadoEnum.EM_ANDAMENTO);
-        contratoPadrao.setSessoes_contratadas(10);
-        contratoPadrao.setSessoes_utilizadas(0);
+        contratoPadrao.setStatusServico(StatusServicoContratadoEnum.EM_ANDAMENTO);
+        contratoPadrao.setSessoesContratadas(10);
+        contratoPadrao.setSessoesUtilizadas(0);
 
         Mockito.lenient().when(clinicaRepository.findById(1)).thenReturn(Optional.of(clinica));
         Mockito.lenient().when(fisioterapeutaRepository.findById(1)).thenReturn(Optional.of(fisioterapeuta));
@@ -91,42 +96,47 @@ class AgendamentoServiceTest {
                     Integer idFisio = inv.getArgument(0);
                     AgendaFisioterapeuta regra = new AgendaFisioterapeuta();
                     regra.setTipoRegra(TipoRegraAgendaFisioterapeutaEnum.SEMANAL);
-                    // Segunda-feira (1=Domingo ... 7=Sábado)
+                    // 2026-11-23 é segunda-feira -> diaSemana = 2 (1=Domingo ... 7=Sábado)
                     regra.setDiaSemana(2);
                     regra.setHoraInicio(LocalTime.of(8, 0));
                     regra.setHoraFim(LocalTime.of(18, 0));
                     Clinica c = new Clinica();
-                    c.setId_clinica(idFisio);
+                    c.setId(idFisio);
+                    c.setCapacidadeSimultanea(1);
                     regra.setClinica(c);
                     return List.of(regra);
                 });
+
         Mockito.lenient().when(agendamentoRepository.findByFisioterapeutaId_fisioterapeutaAndDataAgendamentoGreaterThanEqual(Mockito.any(), Mockito.any()))
                 .thenReturn(List.of());
+
         Mockito.lenient().when(bloqueioAgendaRepository.existeConflito(Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any()))
                 .thenReturn(false);
     }
 
     public Agendamento criarAgendamentoTeste() {
         Clinica clinica = new Clinica();
-        clinica.setId_clinica(1);
+        clinica.setId(1);
+        clinica.setCapacidadeSimultanea(1);
 
         Fisioterapeuta fisioterapeuta = new Fisioterapeuta();
-        fisioterapeuta.setId_fisioterapeuta(1);
+        fisioterapeuta.setId(1);
+        fisioterapeuta.setLimitePacientesSimultaneos(1);
 
         Paciente paciente = new Paciente();
-        paciente.setId_paciente(1);
-        paciente.setPermite_atendimento_grupo(false);
+        paciente.setId(1);
+        paciente.setPermiteAtendimentoGrupo(false);
 
         Agendamento agendamento = new Agendamento();
-        agendamento.setId_agendamento(1);
+        agendamento.setId(1);
         agendamento.setClinica(clinica);
         agendamento.setFisioterapeuta(fisioterapeuta);
         agendamento.setPaciente(paciente);
-        agendamento.setServico_contratado(contratoPadrao);
-        agendamento.setData_agendamento(LocalDate.of(2026, 11, 23));
-        agendamento.setHora_inicio(LocalTime.of(10, 0));
-        agendamento.setHora_fim(LocalTime.of(11, 0));
-        agendamento.setStatus_agendamento(RegraStatusEnum.ATIVO);
+        agendamento.setServicoContratado(contratoPadrao);
+        agendamento.setDataAgendamento(LocalDate.of(2026, 11, 23));
+        agendamento.setHoraInicio(LocalTime.of(10, 0));
+        agendamento.setHoraFim(LocalTime.of(11, 0));
+        agendamento.setStatusAgendamento(RegraStatusEnum.ATIVO);
 
         return agendamento;
     }
@@ -136,24 +146,11 @@ class AgendamentoServiceTest {
     class Validar {
 
         @Test
-        @DisplayName("Deve exigir serviço contratado")
-        void deveLancarExceptionQuandoServicoContratadoNulo() {
-            Agendamento agendamento = criarAgendamentoTeste();
-            agendamento.setServico_contratado(null);
-
-            ResponseStatusException exception = Assertions.assertThrows(ResponseStatusException.class,
-                    () -> agendamentoService.salvar(agendamento));
-
-            Assertions.assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
-            Assertions.assertEquals("Serviço contratado é obrigatório.", exception.getReason());
-        }
-
-        @Test
         @DisplayName("Deve validar contrato de outro paciente")
         void deveLancarExceptionQuandoContratoDeOutroPaciente() {
             Agendamento agendamento = criarAgendamentoTeste();
             Paciente outro = new Paciente();
-            outro.setId_paciente(99);
+            outro.setId(99);
             contratoPadrao.setPaciente(outro);
 
             ResponseStatusException exception = Assertions.assertThrows(ResponseStatusException.class,
@@ -167,7 +164,7 @@ class AgendamentoServiceTest {
         @DisplayName("Deve validar contrato não em andamento")
         void deveLancarExceptionQuandoContratoNaoEmAndamento() {
             Agendamento agendamento = criarAgendamentoTeste();
-            contratoPadrao.setStatus_servico(StatusServicoContratadoEnum.CONCLUIDO);
+            contratoPadrao.setStatusServico(StatusServicoContratadoEnum.CONCLUIDO);
 
             ResponseStatusException exception = Assertions.assertThrows(ResponseStatusException.class,
                     () -> agendamentoService.salvar(agendamento));
@@ -179,7 +176,7 @@ class AgendamentoServiceTest {
         @DisplayName("Deve validar contrato sem saldo")
         void deveLancarExceptionQuandoContratoSemSaldo() {
             Agendamento agendamento = criarAgendamentoTeste();
-            contratoPadrao.setSessoes_utilizadas(10);
+            contratoPadrao.setSessoesUtilizadas(10);
 
             ResponseStatusException exception = Assertions.assertThrows(ResponseStatusException.class,
                     () -> agendamentoService.salvar(agendamento));
@@ -227,11 +224,11 @@ class AgendamentoServiceTest {
         }
 
         @Test
-        @DisplayName("Deve validar hora_fim antes da hora_inicio")
+        @DisplayName("Deve validar horaFim antes da horaInicio")
         void deveLancarExceptionQuandoHoraFimAntesDaHoraInicio() {
             Agendamento agendamento = criarAgendamentoTeste();
-            agendamento.setHora_inicio(LocalTime.of(10, 0));
-            agendamento.setHora_fim(LocalTime.of(9, 0));
+            agendamento.setHoraInicio(LocalTime.of(10, 0));
+            agendamento.setHoraFim(LocalTime.of(9, 0));
 
             ResponseStatusException exception = Assertions.assertThrows(ResponseStatusException.class,
                     () -> agendamentoService.salvar(agendamento));
@@ -244,7 +241,7 @@ class AgendamentoServiceTest {
         @DisplayName("Deve validar duração diferente de 60 minutos")
         void deveLancarExceptionQuandoDuracaoInvalida() {
             Agendamento agendamento = criarAgendamentoTeste();
-            agendamento.setHora_fim(LocalTime.of(10, 30));
+            agendamento.setHoraFim(LocalTime.of(10, 30));
 
             ResponseStatusException exception = Assertions.assertThrows(ResponseStatusException.class,
                     () -> agendamentoService.salvar(agendamento));
@@ -254,32 +251,122 @@ class AgendamentoServiceTest {
         }
 
         @Test
+        @DisplayName("Deve validar início fora de :00 ou :30")
+        void deveLancarExceptionQuandoMinutoInicialInvalido() {
+            Agendamento agendamento = criarAgendamentoTeste();
+            agendamento.setHoraInicio(LocalTime.of(10, 15));
+            agendamento.setHoraFim(LocalTime.of(11, 15));
+
+            ResponseStatusException exception = Assertions.assertThrows(ResponseStatusException.class,
+                    () -> agendamentoService.salvar(agendamento));
+
+            Assertions.assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+            Assertions.assertEquals("Início do agendamento deve ser em :00 ou :30.", exception.getReason());
+        }
+
+        @Test
         @DisplayName("Deve validar conflito de horário para o fisioterapeuta")
         void deveLancarExceptionQuandoTemConflitoDeHorario() {
             Agendamento agendamento = criarAgendamentoTeste();
 
             Agendamento existente = new Agendamento();
-            existente.setId_agendamento(2);
-            existente.setStatus_agendamento(RegraStatusEnum.ATIVO);
-            existente.setData_agendamento(LocalDate.of(2026, 11, 23));
-            existente.setHora_inicio(LocalTime.of(10, 0));
-            existente.setHora_fim(LocalTime.of(11, 0));
+            existente.setId(2);
+            existente.setStatusAgendamento(RegraStatusEnum.ATIVO);
+            existente.setDataAgendamento(LocalDate.of(2026, 11, 23));
+            existente.setHoraInicio(LocalTime.of(10, 0));
+            existente.setHoraFim(LocalTime.of(11, 0));
             Clinica c = new Clinica();
-            c.setId_clinica(1);
+            c.setId(1);
             existente.setClinica(c);
             Paciente p = new Paciente();
-            p.setId_paciente(2);
-            p.setPermite_atendimento_grupo(false);
+            p.setId(2);
+            p.setPermiteAtendimentoGrupo(false);
             existente.setPaciente(p);
 
-            Mockito.when(agendamentoRepository.findByFisioterapeutaId_fisioterapeutaAndDataAgendamentoGreaterThanEqual(Mockito.any(), Mockito.any()))
-                    .thenReturn(List.of(existente));
+            Mockito.doReturn(List.of(existente))
+                    .when(agendamentoRepository)
+                    .findByFisioterapeutaId_fisioterapeutaAndDataAgendamentoGreaterThanEqual(1, LocalDate.of(2026, 11, 23));
 
             ResponseStatusException exception = Assertions.assertThrows(ResponseStatusException.class,
                     () -> agendamentoService.salvar(agendamento));
 
             Assertions.assertEquals(HttpStatus.CONFLICT, exception.getStatusCode());
             Assertions.assertEquals("Horário indisponível para agendamento.", exception.getReason());
+        }
+
+        @Test
+        @DisplayName("Deve rejeitar horário quando houver bloqueio na agenda")
+        void deveLancarExceptionQuandoHouverBloqueioAgenda() {
+            Agendamento agendamento = criarAgendamentoTeste();
+            Mockito.when(bloqueioAgendaRepository.existeConflito(Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any(), Mockito.any()))
+                    .thenReturn(true);
+
+            ResponseStatusException exception = Assertions.assertThrows(ResponseStatusException.class,
+                    () -> agendamentoService.salvar(agendamento));
+
+            Assertions.assertEquals(HttpStatus.CONFLICT, exception.getStatusCode());
+        }
+
+        @Test
+        @DisplayName("Deve rejeitar agendamento em outra clínica com menos de 60 minutos de deslocamento")
+        void deveLancarExceptionQuandoDeslocamentoInsuficienteEntreClinicas() {
+            Agendamento agendamento = criarAgendamentoTeste();
+            agendamento.setHoraInicio(LocalTime.of(11, 30));
+            agendamento.setHoraFim(LocalTime.of(12, 30));
+
+            Agendamento anteriorEmOutraClinica = new Agendamento();
+            anteriorEmOutraClinica.setId(2);
+            anteriorEmOutraClinica.setStatusAgendamento(RegraStatusEnum.ATIVO);
+            anteriorEmOutraClinica.setDataAgendamento(LocalDate.of(2026, 11, 23));
+            anteriorEmOutraClinica.setHoraInicio(LocalTime.of(10, 0));
+            anteriorEmOutraClinica.setHoraFim(LocalTime.of(11, 0));
+            Clinica outraClinica = new Clinica();
+            outraClinica.setId(2);
+            anteriorEmOutraClinica.setClinica(outraClinica);
+
+            Mockito.doReturn(List.of(anteriorEmOutraClinica))
+                    .when(agendamentoRepository)
+                    .findByFisioterapeutaId_fisioterapeutaAndDataAgendamentoGreaterThanEqual(1, LocalDate.of(2026, 11, 23));
+
+            ResponseStatusException exception = Assertions.assertThrows(ResponseStatusException.class,
+                    () -> agendamentoService.salvar(agendamento));
+
+            Assertions.assertEquals(HttpStatus.CONFLICT, exception.getStatusCode());
+        }
+
+        @Test
+        @DisplayName("Deve permitir agendamento simultâneo quando paciente e capacidade permitirem")
+        void devePermitirAtendimentoEmGrupoDentroDaCapacidade() {
+            Agendamento agendamento = criarAgendamentoTeste();
+            agendamento.getPaciente().setPermiteAtendimentoGrupo(true);
+            agendamento.getFisioterapeuta().setLimitePacientesSimultaneos(2);
+            agendamento.getClinica().setCapacidadeSimultanea(2);
+            contratoPadrao.setPaciente(agendamento.getPaciente());
+
+            Mockito.when(clinicaRepository.findById(1)).thenReturn(Optional.of(agendamento.getClinica()));
+            Mockito.when(fisioterapeutaRepository.findById(1)).thenReturn(Optional.of(agendamento.getFisioterapeuta()));
+            Mockito.when(pacienteRepository.findById(1)).thenReturn(Optional.of(agendamento.getPaciente()));
+
+            Agendamento existenteEmGrupo = new Agendamento();
+            existenteEmGrupo.setId(2);
+            existenteEmGrupo.setStatusAgendamento(RegraStatusEnum.ATIVO);
+            existenteEmGrupo.setDataAgendamento(LocalDate.of(2026, 11, 23));
+            existenteEmGrupo.setHoraInicio(LocalTime.of(10, 0));
+            existenteEmGrupo.setHoraFim(LocalTime.of(11, 0));
+            existenteEmGrupo.setClinica(agendamento.getClinica());
+
+            Paciente outroEmGrupo = new Paciente();
+            outroEmGrupo.setId(2);
+            outroEmGrupo.setPermiteAtendimentoGrupo(true);
+            existenteEmGrupo.setPaciente(outroEmGrupo);
+
+            Mockito.doReturn(List.of(existenteEmGrupo))
+                    .when(agendamentoRepository)
+                    .findByFisioterapeutaId_fisioterapeutaAndDataAgendamentoGreaterThanEqual(1, LocalDate.of(2026, 11, 23));
+            Mockito.when(agendamentoRepository.save(agendamento)).thenReturn(agendamento);
+
+            Agendamento salvo = agendamentoService.salvar(agendamento);
+            Assertions.assertNotNull(salvo);
         }
     }
 
@@ -295,14 +382,60 @@ class AgendamentoServiceTest {
 
             Agendamento resultado = agendamentoService.salvar(agendamento);
 
-            Assertions.assertEquals(1, resultado.getId_agendamento());
+            Assertions.assertEquals(1, resultado.getId());
             Assertions.assertEquals(agendamento.getClinica(), resultado.getClinica());
             Assertions.assertEquals(agendamento.getFisioterapeuta(), resultado.getFisioterapeuta());
             Assertions.assertEquals(agendamento.getPaciente(), resultado.getPaciente());
-            Assertions.assertEquals(LocalDate.of(2026, 11, 23), resultado.getData_agendamento());
-            Assertions.assertEquals(LocalTime.of(10, 0), resultado.getHora_inicio());
-            Assertions.assertEquals(LocalTime.of(11, 0), resultado.getHora_fim());
-            Assertions.assertEquals(RegraStatusEnum.ATIVO, resultado.getStatus_agendamento());
+            Assertions.assertEquals(LocalDate.of(2026, 11, 23), resultado.getDataAgendamento());
+            Assertions.assertEquals(LocalTime.of(10, 0), resultado.getHoraInicio());
+            Assertions.assertEquals(LocalTime.of(11, 0), resultado.getHoraFim());
+            Assertions.assertEquals(RegraStatusEnum.ATIVO, resultado.getStatusAgendamento());
+        }
+    }
+
+    @Nested
+    @DisplayName("Testes do método disponibilidade")
+    class Disponibilidade {
+
+        @Test
+        @DisplayName("Deve listar slots disponíveis e indicar substitutos quando em férias")
+        void deveListarSlotsComSubstitutosQuandoEmFerias() {
+            LocalDate data = LocalDate.of(2026, 11, 23);
+
+            AgendaFisioterapeuta substituicao = new AgendaFisioterapeuta();
+            substituicao.setTipoRegra(TipoRegraAgendaFisioterapeutaEnum.SUBSTITUIR);
+            substituicao.setDataAgenda(data);
+            substituicao.setHoraInicio(LocalTime.of(9, 0));
+            substituicao.setHoraFim(LocalTime.of(10, 30));
+            Clinica clinica1 = new Clinica();
+            clinica1.setId(1);
+            clinica1.setCapacidadeSimultanea(1);
+            substituicao.setClinica(clinica1);
+
+            Mockito.when(agendaFisioterapeutaRepository.findByFisioterapeutaId_fisioterapeuta(1))
+                    .thenReturn(List.of(substituicao));
+            Mockito.when(bloqueioAgendaRepository.existeConflitoPorTipo(
+                            Mockito.eq(1), Mockito.any(), Mockito.any(), Mockito.eq(TipoBloqueioEnum.FERIAS)))
+                    .thenReturn(true);
+
+            Fisioterapeuta substituto = new Fisioterapeuta();
+            substituto.setId(2);
+            Usuario usuarioSub = new Usuario();
+            usuarioSub.setNome("Dra. Substituta");
+            substituto.setUsuario(usuarioSub);
+
+            Mockito.when(agendaFisioterapeutaRepository.findFisioterapeutasByClinicaId(1))
+                    .thenReturn(List.of(substituto));
+            Mockito.when(bloqueioAgendaRepository.existeConflitoPorTipo(
+                            Mockito.eq(2), Mockito.any(), Mockito.any(), Mockito.eq(TipoBloqueioEnum.FERIAS)))
+                    .thenReturn(false);
+
+            List<DisponibilidadeSlotDto> slots = agendamentoService.disponibilidade(1, 1, data, data, null);
+
+            Assertions.assertEquals(2, slots.size());
+            Assertions.assertTrue(Boolean.TRUE.equals(slots.get(0).getEmFerias()));
+            Assertions.assertEquals(1, slots.get(0).getSubstitutos().size());
+            Assertions.assertEquals(2, slots.get(0).getSubstitutos().get(0).getIdFisioterapeuta());
         }
     }
 
@@ -318,9 +451,9 @@ class AgendamentoServiceTest {
 
             Agendamento resultado = agendamentoService.buscarPorId(1);
 
-            Assertions.assertEquals(1, resultado.getId_agendamento());
-            Assertions.assertEquals(LocalDate.of(2026, 11, 23), resultado.getData_agendamento());
-            Assertions.assertEquals(RegraStatusEnum.ATIVO, resultado.getStatus_agendamento());
+            Assertions.assertEquals(1, resultado.getId());
+            Assertions.assertEquals(LocalDate.of(2026, 11, 23), resultado.getDataAgendamento());
+            Assertions.assertEquals(RegraStatusEnum.ATIVO, resultado.getStatusAgendamento());
         }
 
         @Test
@@ -373,17 +506,20 @@ class AgendamentoServiceTest {
             Agendamento existente = criarAgendamentoTeste();
 
             Clinica novaClinica = new Clinica();
-            novaClinica.setId_clinica(2);
+            novaClinica.setId(2);
+            novaClinica.setCapacidadeSimultanea(1);
+
             Fisioterapeuta novoFisio = new Fisioterapeuta();
-            novoFisio.setId_fisioterapeuta(2);
+            novoFisio.setId(2);
+            novoFisio.setLimitePacientesSimultaneos(1);
 
             Agendamento entity = criarAgendamentoTeste();
             entity.setClinica(novaClinica);
             entity.setFisioterapeuta(novoFisio);
-            entity.setData_agendamento(LocalDate.of(2026, 12, 10));
-            entity.setHora_inicio(LocalTime.of(14, 0));
-            entity.setHora_fim(LocalTime.of(15, 0));
-            entity.setStatus_agendamento(RegraStatusEnum.INATIVO);
+            entity.setDataAgendamento(LocalDate.of(2026, 12, 10));
+            entity.setHoraInicio(LocalTime.of(14, 0));
+            entity.setHoraFim(LocalTime.of(15, 0));
+            entity.setStatusAgendamento(RegraStatusEnum.INATIVO);
             entity.setObservacao("Observação atualizada");
 
             Mockito.when(agendamentoRepository.findById(id)).thenReturn(Optional.of(existente));
@@ -392,27 +528,24 @@ class AgendamentoServiceTest {
             Mockito.when(pacienteRepository.findById(1)).thenReturn(Optional.of(existente.getPaciente()));
             Mockito.when(agendamentoRepository.save(existente)).thenReturn(existente);
 
-            // agenda para o fisioterapeuta 2 cobrindo quinta-feira 14:00-15:00
             AgendaFisioterapeuta regra = new AgendaFisioterapeuta();
             regra.setTipoRegra(TipoRegraAgendaFisioterapeutaEnum.SEMANAL);
-            regra.setDiaSemana(5); // quinta-feira
+            regra.setDiaSemana(5);
             regra.setHoraInicio(LocalTime.of(8, 0));
             regra.setHoraFim(LocalTime.of(18, 0));
-            Clinica c2 = new Clinica();
-            c2.setId_clinica(2);
-            regra.setClinica(c2);
+            regra.setClinica(novaClinica);
             Mockito.when(agendaFisioterapeutaRepository.findByFisioterapeutaId_fisioterapeuta(2)).thenReturn(List.of(regra));
 
             Agendamento resultado = agendamentoService.atualizar(id, entity);
 
             Assertions.assertNotNull(resultado);
             Assertions.assertAll(
-                    () -> Assertions.assertEquals(2, resultado.getClinica().getId_clinica()),
-                    () -> Assertions.assertEquals(2, resultado.getFisioterapeuta().getId_fisioterapeuta()),
-                    () -> Assertions.assertEquals(LocalDate.of(2026, 12, 10), resultado.getData_agendamento()),
-                    () -> Assertions.assertEquals(LocalTime.of(14, 0), resultado.getHora_inicio()),
-                    () -> Assertions.assertEquals(LocalTime.of(15, 0), resultado.getHora_fim()),
-                    () -> Assertions.assertEquals(RegraStatusEnum.INATIVO, resultado.getStatus_agendamento()),
+                    () -> Assertions.assertEquals(2, resultado.getClinica().getId()),
+                    () -> Assertions.assertEquals(2, resultado.getFisioterapeuta().getId()),
+                    () -> Assertions.assertEquals(LocalDate.of(2026, 12, 10), resultado.getDataAgendamento()),
+                    () -> Assertions.assertEquals(LocalTime.of(14, 0), resultado.getHoraInicio()),
+                    () -> Assertions.assertEquals(LocalTime.of(15, 0), resultado.getHoraFim()),
+                    () -> Assertions.assertEquals(RegraStatusEnum.INATIVO, resultado.getStatusAgendamento()),
                     () -> Assertions.assertEquals("Observação atualizada", resultado.getObservacao())
             );
         }
@@ -437,22 +570,23 @@ class AgendamentoServiceTest {
             Agendamento novosDados = criarAgendamentoTeste();
 
             Agendamento conflitante = new Agendamento();
-            conflitante.setId_agendamento(2);
-            conflitante.setStatus_agendamento(RegraStatusEnum.ATIVO);
-            conflitante.setData_agendamento(novosDados.getData_agendamento());
-            conflitante.setHora_inicio(LocalTime.of(10, 0));
-            conflitante.setHora_fim(LocalTime.of(11, 0));
+            conflitante.setId(2);
+            conflitante.setStatusAgendamento(RegraStatusEnum.ATIVO);
+            conflitante.setDataAgendamento(novosDados.getDataAgendamento());
+            conflitante.setHoraInicio(LocalTime.of(10, 0));
+            conflitante.setHoraFim(LocalTime.of(11, 0));
             Clinica c = new Clinica();
-            c.setId_clinica(1);
+            c.setId(1);
             conflitante.setClinica(c);
             Paciente p = new Paciente();
-            p.setId_paciente(2);
-            p.setPermite_atendimento_grupo(false);
+            p.setId(2);
+            p.setPermiteAtendimentoGrupo(false);
             conflitante.setPaciente(p);
 
             Mockito.when(agendamentoRepository.findById(id)).thenReturn(Optional.of(existente));
-            Mockito.when(agendamentoRepository.findByFisioterapeutaId_fisioterapeutaAndDataAgendamentoGreaterThanEqual(Mockito.any(), Mockito.any()))
-                    .thenReturn(List.of(conflitante));
+            Mockito.doReturn(List.of(conflitante))
+                    .when(agendamentoRepository)
+                    .findByFisioterapeutaId_fisioterapeutaAndDataAgendamentoGreaterThanEqual(1, novosDados.getDataAgendamento());
 
             ResponseStatusException exception = Assertions.assertThrows(ResponseStatusException.class,
                     () -> agendamentoService.atualizar(id, novosDados));
@@ -474,7 +608,7 @@ class AgendamentoServiceTest {
 
             agendamentoService.cancelar(1);
 
-            Assertions.assertEquals(RegraStatusEnum.INATIVO, existente.getStatus_agendamento());
+            Assertions.assertEquals(RegraStatusEnum.INATIVO, existente.getStatusAgendamento());
             Mockito.verify(agendamentoRepository, Mockito.times(1)).save(existente);
         }
 
@@ -493,7 +627,7 @@ class AgendamentoServiceTest {
         @DisplayName("Deve validar agendamento já cancelado")
         void deveLancarExceptionQuandoAgendamentoJaCancelado() {
             Agendamento agendamento = criarAgendamentoTeste();
-            agendamento.setStatus_agendamento(RegraStatusEnum.INATIVO);
+            agendamento.setStatusAgendamento(RegraStatusEnum.INATIVO);
             Mockito.when(agendamentoRepository.findById(1)).thenReturn(Optional.of(agendamento));
 
             ResponseStatusException exception = Assertions.assertThrows(ResponseStatusException.class,

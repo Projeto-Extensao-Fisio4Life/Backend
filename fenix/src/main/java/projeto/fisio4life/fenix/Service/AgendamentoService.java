@@ -85,15 +85,15 @@ public class AgendamentoService {
     public Agendamento atualizar(Integer id, Agendamento entity) {
         Agendamento existente = buscarPorId(id);
         validar(entity, id);
-        existente.setData_agendamento(entity.getData_agendamento());
-        existente.setHora_inicio(entity.getHora_inicio());
-        existente.setHora_fim(entity.getHora_fim());
-        existente.setStatus_agendamento(entity.getStatus_agendamento());
+        existente.setDataAgendamento(entity.getDataAgendamento());
+        existente.setHoraInicio(entity.getHoraInicio());
+        existente.setHoraFim(entity.getHoraFim());
+        existente.setStatusAgendamento(entity.getStatusAgendamento());
         existente.setObservacao(entity.getObservacao());
         existente.setClinica(entity.getClinica());
         existente.setFisioterapeuta(entity.getFisioterapeuta());
         existente.setPaciente(entity.getPaciente());
-        existente.setServico_contratado(entity.getServico_contratado());
+        existente.setServicoContratado(entity.getServicoContratado());
         return agendamentoRepository.save(existente);
     }
 
@@ -101,84 +101,76 @@ public class AgendamentoService {
     public void cancelar(Integer id) {
         Agendamento existente = buscarPorId(id);
 
-        if (existente.getStatus_agendamento().equals(RegraStatusEnum.INATIVO)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Agendamento já está cancelado.");
+        if (existente.getStatusAgendamento().equals(RegraStatusEnum.INATIVO)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Agendamento já está cancelado.");
+        }
 
-        existente.setStatus_agendamento(RegraStatusEnum.INATIVO);
+        existente.setStatusAgendamento(RegraStatusEnum.INATIVO);
         agendamentoRepository.save(existente);
     }
-
-//    @Transactional
-//    public void excluir(Integer id) {
-//        Agendamento existente = buscarPorId(id);
-//        try {
-//            agendamentoRepository.delete(existente);
-//            agendamentoRepository.flush();
-//        } catch (org.springframework.dao.DataIntegrityViolationException ex) {
-//            throw new ResponseStatusException(HttpStatus.CONFLICT,
-//                    "Não é possível excluir Agendamento: existem registros relacionados.", ex);
-//        }
-//    }
 
     private void validar(Agendamento entity, Integer idAtual) {
         // 1) contrato: carrega e bloqueia primeiro (ordem de lock: contrato -> clínica -> fisioterapeuta)
         ServicoContratado contrato = validarContrato(entity);
 
         // 2) clínica
-        Clinica clinica = clinicaRepository.findById(entity.getClinica().getId_clinica())
+        Clinica clinica = clinicaRepository.findById(entity.getClinica().getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Clínica não encontrada."));
         if (em != null) {
-            em.find(Clinica.class, clinica.getId_clinica(), LockModeType.PESSIMISTIC_WRITE);
+            em.find(Clinica.class, clinica.getId(), LockModeType.PESSIMISTIC_WRITE);
         }
 
         // 3) fisioterapeuta
-        Fisioterapeuta fisioterapeuta = fisioterapeutaRepository.findById(entity.getFisioterapeuta().getId_fisioterapeuta())
+        Fisioterapeuta fisioterapeuta = fisioterapeutaRepository.findById(entity.getFisioterapeuta().getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Fisioterapeuta não encontrado."));
         if (em != null) {
-            em.find(Fisioterapeuta.class, fisioterapeuta.getId_fisioterapeuta(), LockModeType.PESSIMISTIC_WRITE);
+            em.find(Fisioterapeuta.class, fisioterapeuta.getId(), LockModeType.PESSIMISTIC_WRITE);
         }
 
         // 4) paciente
-        Paciente paciente = pacienteRepository.findById(entity.getPaciente().getId_paciente())
+        Paciente paciente = pacienteRepository.findById(entity.getPaciente().getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Paciente não encontrado."));
 
         entity.setClinica(clinica);
         entity.setFisioterapeuta(fisioterapeuta);
         entity.setPaciente(paciente);
-        entity.setServico_contratado(contrato);
+        entity.setServicoContratado(contrato);
 
-        // basic time checks: duration must be 60 minutes and start at :00 or :30
-        if (!entity.getHora_fim().isAfter(entity.getHora_inicio()))
+        // regras temporais do slot (60 min, início em :00 ou :30)
+        if (!entity.getHoraFim().isAfter(entity.getHoraInicio())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A hora final deve ser posterior à inicial.");
+        }
 
-        long minutes = Duration.between(entity.getHora_inicio(), entity.getHora_fim()).toMinutes();
-        if (minutes != 60) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Duração do atendimento deve ser de 60 minutos.");
-        int minute = entity.getHora_inicio().getMinute();
-        if (minute != 0 && minute != 30) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Início do agendamento deve ser em :00 ou :30.");
+        long minutes = Duration.between(entity.getHoraInicio(), entity.getHoraFim()).toMinutes();
+        if (minutes != 60) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Duração do atendimento deve ser de 60 minutos.");
+        }
 
-        // check availability using engine
-        boolean disponivel = isSlotAvailable(clinica, fisioterapeuta, paciente, entity.getData_agendamento(), entity.getHora_inicio(), entity.getHora_fim(), idAtual);
-        if (!disponivel) throw new ResponseStatusException(HttpStatus.CONFLICT, "Horário indisponível para agendamento.");
+        int minute = entity.getHoraInicio().getMinute();
+        if (minute != 0 && minute != 30) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Início do agendamento deve ser em :00 ou :30.");
+        }
+
+        boolean disponivel = isSlotAvailable(
+                clinica, fisioterapeuta, paciente,
+                entity.getDataAgendamento(), entity.getHoraInicio(), entity.getHoraFim(), idAtual);
+        if (!disponivel) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Horário indisponível para agendamento.");
+        }
     }
 
     private ServicoContratado validarContrato(Agendamento entity) {
-        if (entity.getServico_contratado() == null || entity.getServico_contratado().getId_servico_contratado() == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Serviço contratado é obrigatório.");
-        }
-        if (entity.getPaciente() == null || entity.getPaciente().getId_paciente() == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Paciente é obrigatório.");
-        }
-
         ServicoContratado contrato = servicoContratadoService.buscarParaAtualizacao(
-                entity.getServico_contratado().getId_servico_contratado());
+                entity.getServicoContratado().getId());
 
         if (contrato.getPaciente() == null
-                || !contrato.getPaciente().getId_paciente().equals(entity.getPaciente().getId_paciente())) {
+                || !contrato.getPaciente().getId().equals(entity.getPaciente().getId())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "O serviço contratado não pertence ao paciente informado.");
         }
-        if (contrato.getStatus_servico() != StatusServicoContratadoEnum.EM_ANDAMENTO) {
+        if (contrato.getStatusServico() != StatusServicoContratadoEnum.EM_ANDAMENTO) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "O serviço contratado não está em andamento.");
         }
-        if (contrato.getSessoes_utilizadas() >= contrato.getSessoes_contratadas()) {
+        if (contrato.getSessoesUtilizadas() >= contrato.getSessoesContratadas()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "O serviço contratado não possui saldo de sessões.");
         }
         return contrato;
@@ -192,41 +184,38 @@ public class AgendamentoService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Fisioterapeuta não encontrado."));
         Paciente paciente = idPaciente == null ? null : pacienteRepository.findById(idPaciente).orElse(null);
 
-        List<AgendaFisioterapeuta> regras = agendaFisioterapeutaRepository.findByFisioterapeutaId_fisioterapeuta(idFisioterapeuta);
-        List<Agendamento> agendamentos = agendamentoRepository.findByFisioterapeutaId_fisioterapeutaAndDataAgendamentoGreaterThanEqual(idFisioterapeuta, dataInicio)
-                .stream().filter(a -> a.getData_agendamento().compareTo(dataFim) <= 0).collect(Collectors.toList());
-
         List<DisponibilidadeSlotDto> resultado = new ArrayList<>();
 
         for (LocalDate d = dataInicio; !d.isAfter(dataFim); d = d.plusDays(1)) {
-            for (int m = 0; m < 24*60; m += 30) {
-                LocalTime inicio = LocalTime.of(m/60, m%60);
+            for (int m = 0; m < 24 * 60; m += 30) {
+                LocalTime inicio = LocalTime.of(m / 60, m % 60);
                 LocalTime fim = inicio.plusMinutes(60);
                 if (fim.isBefore(inicio)) continue;
+
+                boolean disponivel = isSlotAvailable(clinica, fisioterapeuta, paciente, d, inicio, fim, null);
+                if (!Boolean.TRUE.equals(disponivel)) continue;
 
                 DisponibilidadeSlotDto slot = new DisponibilidadeSlotDto();
                 slot.setData(d);
                 slot.setHoraInicio(inicio);
+                slot.setDisponivel(true);
 
-                boolean disponivel = isSlotAvailable(clinica, fisioterapeuta, paciente, d, inicio, fim, null);
-                slot.setDisponivel(disponivel);
-
-                // emFerias true somente quando houver bloqueio do tipo FERIAS
                 LocalDateTime dtInicio = LocalDateTime.of(d, inicio);
                 LocalDateTime dtFim = LocalDateTime.of(d, fim);
-                boolean emFerias = bloqueioAgendaRepository.existeConflitoPorTipo(fisioterapeuta.getId_fisioterapeuta(), dtInicio, dtFim, TipoBloqueioEnum.FERIAS);
+                boolean emFerias = bloqueioAgendaRepository.existeConflitoPorTipo(
+                        fisioterapeuta.getId(), dtInicio, dtFim, TipoBloqueioEnum.FERIAS);
                 slot.setEmFerias(emFerias);
 
-                // substitutos: se emFerias=true, listar outros fisioterapeutas da mesma clínica que NÃO estejam em FERIAS no período
                 if (emFerias) {
                     List<Fisioterapeuta> candidatos = agendaFisioterapeutaRepository.findFisioterapeutasByClinicaId(idClinica);
                     List<SubstitutoDto> subs = new ArrayList<>();
                     for (Fisioterapeuta cand : candidatos) {
-                        if (cand.getId_fisioterapeuta().equals(fisioterapeuta.getId_fisioterapeuta())) continue;
-                        boolean temFerias = bloqueioAgendaRepository.existeConflitoPorTipo(cand.getId_fisioterapeuta(), dtInicio, dtFim, TipoBloqueioEnum.FERIAS);
+                        if (cand.getId().equals(fisioterapeuta.getId())) continue;
+                        boolean temFerias = bloqueioAgendaRepository.existeConflitoPorTipo(
+                                cand.getId(), dtInicio, dtFim, TipoBloqueioEnum.FERIAS);
                         if (!temFerias) {
                             SubstitutoDto s = new SubstitutoDto();
-                            s.setIdFisioterapeuta(cand.getId_fisioterapeuta());
+                            s.setIdFisioterapeuta(cand.getId());
                             s.setNomeUsuario(cand.getUsuario() == null ? null : cand.getUsuario().getNome());
                             subs.add(s);
                         }
@@ -236,8 +225,7 @@ public class AgendamentoService {
                     slot.setSubstitutos(new ArrayList<>());
                 }
 
-                // adicionar somente slots disponíveis
-                if (Boolean.TRUE.equals(disponivel)) resultado.add(slot);
+                resultado.add(slot);
             }
         }
 
@@ -251,10 +239,9 @@ public class AgendamentoService {
                                     LocalTime horaInicio,
                                     LocalTime horaFim,
                                     Integer idAtual) {
-        // 1) check agenda semanal / exceções
-        List<AgendaFisioterapeuta> regras = agendaFisioterapeutaRepository.findByFisioterapeutaId_fisioterapeuta(fisioterapeuta.getId_fisioterapeuta());
+        List<AgendaFisioterapeuta> regras = agendaFisioterapeutaRepository.findByFisioterapeutaId_fisioterapeuta(fisioterapeuta.getId());
 
-        int diaSemana = data.getDayOfWeek().getValue() % 7 + 1; // Java: MONDAY=1..SUNDAY=7; projeto usa 1=Domingo..7=Sábado
+        int diaSemana = data.getDayOfWeek().getValue() % 7 + 1;
         boolean temSubstituirNaData = regras.stream().anyMatch(r ->
                 r.getTipoRegra() == TipoRegraAgendaFisioterapeutaEnum.SUBSTITUIR
                         && data.equals(r.getDataAgenda()));
@@ -262,10 +249,9 @@ public class AgendamentoService {
         boolean covered = false;
         for (AgendaFisioterapeuta r : regras) {
             if (r.getTipoRegra() == TipoRegraAgendaFisioterapeutaEnum.SEMANAL) {
-                // SUBSTITUIR da data substitui integralmente a grade semanal daquele dia
                 if (temSubstituirNaData) continue;
                 if (r.getDiaSemana() != null && r.getDiaSemana().equals(diaSemana)
-                        && r.getClinica().getId_clinica().equals(clinica.getId_clinica())) {
+                        && r.getClinica().getId().equals(clinica.getId())) {
                     LocalTime ini = r.getHoraInicio();
                     LocalTime fim = r.getHoraFim();
                     if (!horaInicio.isBefore(ini) && !horaFim.isAfter(fim)) covered = true;
@@ -274,46 +260,45 @@ public class AgendamentoService {
                     && r.getDataAgenda() != null && r.getDataAgenda().isEqual(data)) {
                 LocalTime ini = r.getHoraInicio();
                 LocalTime fim = r.getHoraFim();
-                if (r.getClinica().getId_clinica().equals(clinica.getId_clinica())) {
+                if (r.getClinica().getId().equals(clinica.getId())) {
                     if (!horaInicio.isBefore(ini) && !horaFim.isAfter(fim)) covered = true;
                 } else {
-                    // substituição em outra clínica fecha a janela sobreposta nesta clínica
                     if (!(horaFim.isBefore(ini) || horaInicio.isAfter(fim))) return false;
                 }
             }
         }
         if (!covered) return false;
 
-        // 2) check bloqueios
         LocalDateTime dtInicio = LocalDateTime.of(data, horaInicio);
         LocalDateTime dtFim = LocalDateTime.of(data, horaFim);
-        if (bloqueioAgendaRepository.existeConflito(fisioterapeuta.getId_fisioterapeuta(), clinica.getId_clinica(), dtInicio, dtFim, null)) return false;
+        if (bloqueioAgendaRepository.existeConflito(fisioterapeuta.getId(), clinica.getId(), dtInicio, dtFim, null)) {
+            return false;
+        }
 
-        // 3) check agendamentos existentes for capacity and deslocamento
-        List<Agendamento> agendamentos = agendamentoRepository.findByFisioterapeutaId_fisioterapeutaAndDataAgendamentoGreaterThanEqual(fisioterapeuta.getId_fisioterapeuta(), data)
-                .stream().filter(a -> a.getData_agendamento().isEqual(data)).collect(Collectors.toList());
+        List<Agendamento> agendamentos = agendamentoRepository.findByFisioterapeutaId_fisioterapeutaAndDataAgendamentoGreaterThanEqual(fisioterapeuta.getId(), data)
+                .stream().filter(a -> a.getDataAgendamento().isEqual(data)).collect(Collectors.toList());
 
         int overlapping = 0;
         boolean existeIndividual = false;
         for (Agendamento a : agendamentos) {
-            if (idAtual != null && a.getId_agendamento().equals(idAtual)) continue;
-            if (a.getStatus_agendamento() == RegraStatusEnum.INATIVO) continue;
-            if (a.getHora_inicio().isBefore(horaFim) && a.getHora_fim().isAfter(horaInicio)) {
+            if (idAtual != null && a.getId().equals(idAtual)) continue;
+            if (a.getStatusAgendamento() == RegraStatusEnum.INATIVO) continue;
+            if (a.getHoraInicio().isBefore(horaFim) && a.getHoraFim().isAfter(horaInicio)) {
                 overlapping++;
-                if (a.getPaciente() != null && Boolean.FALSE.equals(a.getPaciente().getPermite_atendimento_grupo())) existeIndividual = true;
+                if (a.getPaciente() != null && Boolean.FALSE.equals(a.getPaciente().getPermiteAtendimentoGrupo())) {
+                    existeIndividual = true;
+                }
             }
 
-            // deslocamento entre clinicas: janela minima de 60 min entre atendimentos em clinicas diferentes
-            if (!a.getClinica().getId_clinica().equals(clinica.getId_clinica())) {
-                long gap1 = Duration.between(a.getHora_fim(), horaInicio).toMinutes();
-                long gap2 = Duration.between(horaFim, a.getHora_inicio()).toMinutes();
-                if (gap1 > -100000 && gap1 < 60 && a.getHora_fim().isBefore(horaInicio)) return false;
-                if (gap2 > -100000 && gap2 < 60 && horaFim.isBefore(a.getHora_inicio())) return false;
+            if (!a.getClinica().getId().equals(clinica.getId())) {
+                long gap1 = Duration.between(a.getHoraFim(), horaInicio).toMinutes();
+                long gap2 = Duration.between(horaFim, a.getHoraInicio()).toMinutes();
+                if (gap1 > -100000 && gap1 < 60 && a.getHoraFim().isBefore(horaInicio)) return false;
+                if (gap2 > -100000 && gap2 < 60 && horaFim.isBefore(a.getHoraInicio())) return false;
             }
         }
 
-        if (Boolean.FALSE.equals(paciente == null ? null : paciente.getPermite_atendimento_grupo()) || existeIndividual) {
-            // exclusive
+        if (Boolean.FALSE.equals(paciente == null ? null : paciente.getPermiteAtendimentoGrupo()) || existeIndividual) {
             return overlapping == 0;
         } else {
             int limFisio = fisioterapeuta.getLimitePacientesSimultaneos() == null ? 1 : fisioterapeuta.getLimitePacientesSimultaneos();
@@ -322,5 +307,4 @@ public class AgendamentoService {
             return overlapping < cap;
         }
     }
-
 }

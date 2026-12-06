@@ -9,7 +9,7 @@ public class Fisioterapeuta {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_fisioterapeuta", nullable = false)
-    private Integer id_fisioterapeuta;
+    private Integer id;
 
     @OneToOne
     @JoinColumn(name = "fk_usuario", nullable = false, unique = true)
@@ -28,8 +28,8 @@ public class Fisioterapeuta {
     private Integer limitePacientesSimultaneos = 2;
 
     public Fisioterapeuta() {}
-    public Integer getId_fisioterapeuta() { return id_fisioterapeuta; }
-    public void setId_fisioterapeuta(Integer valor) { this.id_fisioterapeuta = valor; }
+    public Integer getId() { return id; }
+    public void setId(Integer valor) { this.id = valor; }
     public Usuario getUsuario() { return usuario; }
     public void setUsuario(Usuario valor) { this.usuario = valor; }
     public String getCrefito() { return crefito; }

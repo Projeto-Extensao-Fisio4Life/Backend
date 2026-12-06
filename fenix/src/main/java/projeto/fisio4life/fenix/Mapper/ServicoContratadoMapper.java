@@ -19,15 +19,15 @@ public class ServicoContratadoMapper {
     public static ServicoContratado toEntity(ServicoContratadoRequestDto dto) {
         ServicoContratado entity = new ServicoContratado();
         Paciente paciente = new Paciente();
-        paciente.setId_paciente(dto.getIdPaciente());
+        paciente.setId(dto.getIdPaciente());
         entity.setPaciente(paciente);
         Servico servico = new Servico();
-        servico.setId_servico(dto.getIdServico());
+        servico.setId(dto.getIdServico());
         entity.setServico(servico);
-        entity.setSessoes_contratadas(dto.getSessoesContratadas());
-        entity.setSessoes_utilizadas(0); // iniciar com 0
-        entity.setData_hora(dto.getDataHora() != null ? dto.getDataHora() : LocalDateTime.now());
-        entity.setStatus_servico(StatusServicoContratadoEnum.fromString(dto.getStatusServico()));
+        entity.setSessoesContratadas(dto.getSessoesContratadas());
+        entity.setSessoesUtilizadas(0); // iniciar com 0
+        entity.setDataHora(dto.getDataHora() != null ? dto.getDataHora() : LocalDateTime.now());
+        entity.setStatusServico(StatusServicoContratadoEnum.fromString(dto.getStatusServico()));
         entity.setObservacao(dto.getObservacao());
 
         return entity;
@@ -35,13 +35,13 @@ public class ServicoContratadoMapper {
 
     public static ServicoContratadoResponseDto toResponseDto(ServicoContratado entity) {
         ServicoContratadoResponseDto dto = new ServicoContratadoResponseDto();
-        dto.setIdServicoContratado(entity.getId_servico_contratado());
-        dto.setIdPaciente(entity.getPaciente().getId_paciente());
-        dto.setIdServico(entity.getServico().getId_servico());
-        dto.setSessoesContratadas(entity.getSessoes_contratadas());
-        dto.setSessoesUtilizadas(entity.getSessoes_utilizadas());
-        dto.setDataHora(entity.getData_hora());
-        dto.setStatusServico(entity.getStatus_servico());
+        dto.setIdServicoContratado(entity.getId());
+        dto.setIdPaciente(entity.getPaciente().getId());
+        dto.setIdServico(entity.getServico().getId());
+        dto.setSessoesContratadas(entity.getSessoesContratadas());
+        dto.setSessoesUtilizadas(entity.getSessoesUtilizadas());
+        dto.setDataHora(entity.getDataHora());
+        dto.setStatusServico(entity.getStatusServico());
         dto.setObservacao(entity.getObservacao());
         return dto;
     }

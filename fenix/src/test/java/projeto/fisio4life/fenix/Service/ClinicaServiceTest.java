@@ -14,13 +14,9 @@ import projeto.fisio4life.fenix.Entity.Clinica;
 import projeto.fisio4life.fenix.Entity.Endereco;
 import projeto.fisio4life.fenix.Repository.ClinicaRepository;
 import projeto.fisio4life.fenix.Repository.EnderecoRepository;
-import projeto.fisio4life.fenix.Repository.PacienteRepository;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(MockitoExtension.class)
 class ClinicaServiceTest {
@@ -36,7 +32,7 @@ class ClinicaServiceTest {
 
     private Clinica criarClinicaTeste(){
         Clinica clinica = new Clinica();
-        clinica.setId_clinica(1);
+        clinica.setId(1);
         clinica.setNome("Clinica moema");
         clinica.setCnpj("11222333000191");
         clinica.setCelular("11975814532");
@@ -44,7 +40,7 @@ class ClinicaServiceTest {
         clinica.setEmail("clinicaMoema@gmail.com");
 
         Endereco endereco = new Endereco();
-        endereco.setId_endereco(1);
+        endereco.setId(1);
         endereco.setLogradouro("Rua das Flores");
         endereco.setNumero(123);
         endereco.setBairro("Centro");
@@ -69,9 +65,9 @@ class ClinicaServiceTest {
 
             Mockito.when(clinicaRepository.existeCnpjEmOutra(clinca.getCnpj(), null)).thenReturn(false);
 
-            Mockito.when(clinicaRepository.existeOutraClinicaNoEndereco(clinca.getEndereco().getId_endereco(), null)).thenReturn(false);
+            Mockito.when(clinicaRepository.existeOutraClinicaNoEndereco(clinca.getEndereco().getId(), null)).thenReturn(false);
 
-            Mockito.when(enderecoRepository.findById(clinca.getEndereco().getId_endereco())).thenReturn(Optional.of(clinca.getEndereco()));
+            Mockito.when(enderecoRepository.findById(clinca.getEndereco().getId())).thenReturn(Optional.of(clinca.getEndereco()));
 
             Mockito.when(clinicaRepository.save(clinca)).thenReturn(clinca);
             // When
@@ -79,7 +75,7 @@ class ClinicaServiceTest {
 
             // Then
 
-            Assertions.assertEquals(1, resultado.getId_clinica());
+            Assertions.assertEquals(1, resultado.getId());
             Mockito.verify(clinicaRepository, Mockito.times(1)).save(clinca);
 
         }
@@ -103,7 +99,7 @@ class ClinicaServiceTest {
 
             // Then
             Assertions.assertNotNull(resultado);
-            Assertions.assertEquals(1, resultado.getId_clinica());
+            Assertions.assertEquals(1, resultado.getId());
         }
 
         @Test
@@ -164,7 +160,7 @@ class ClinicaServiceTest {
             Clinica existente = criarClinicaTeste();
 
             Clinica novosDadosClinica = new Clinica();
-            novosDadosClinica.setId_clinica(id);
+            novosDadosClinica.setId(id);
             novosDadosClinica.setNome("Clinica Santo Amaro");
             novosDadosClinica.setCnpj("11222333000191");
             novosDadosClinica.setCelular("11975814532");
@@ -173,7 +169,7 @@ class ClinicaServiceTest {
 
 
             Endereco enderecoNovo = new Endereco();
-            enderecoNovo.setId_endereco(2);
+            enderecoNovo.setId(2);
             enderecoNovo.setLogradouro("Avenida Santo Amaro");
             enderecoNovo.setNumero(11);
             enderecoNovo.setBairro("Zona Sul");
@@ -187,9 +183,9 @@ class ClinicaServiceTest {
 
             Mockito.when(clinicaRepository.existeCnpjEmOutra(novosDadosClinica.getCnpj(), id)).thenReturn(false);
 
-            Mockito.when(clinicaRepository.existeOutraClinicaNoEndereco(novosDadosClinica.getEndereco().getId_endereco(), id)).thenReturn(false);
+            Mockito.when(clinicaRepository.existeOutraClinicaNoEndereco(novosDadosClinica.getEndereco().getId(), id)).thenReturn(false);
 
-            Mockito.when(enderecoRepository.findById(novosDadosClinica.getEndereco().getId_endereco())).thenReturn(Optional.of(novosDadosClinica.getEndereco()));
+            Mockito.when(enderecoRepository.findById(novosDadosClinica.getEndereco().getId())).thenReturn(Optional.of(novosDadosClinica.getEndereco()));
             Mockito.when(clinicaRepository.save(Mockito.any(Clinica.class))).thenAnswer(i -> i.getArgument(0));
 
 
@@ -198,7 +194,7 @@ class ClinicaServiceTest {
 
             // Then
             Assertions.assertNotNull(resultado);
-            Assertions.assertEquals(1, resultado.getId_clinica());
+            Assertions.assertEquals(1, resultado.getId());
             Assertions.assertEquals(novosDadosClinica.getNome(), resultado.getNome());
             Assertions.assertEquals(novosDadosClinica.getEndereco(), resultado.getEndereco());
             Mockito.verify(clinicaRepository, Mockito.times(1)).save(Mockito.any(Clinica.class));

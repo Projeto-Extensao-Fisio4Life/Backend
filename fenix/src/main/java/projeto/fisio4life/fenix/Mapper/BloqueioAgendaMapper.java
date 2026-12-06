@@ -18,21 +18,21 @@ public final class BloqueioAgendaMapper {
         BloqueioAgenda entity = new BloqueioAgenda();
 
         Fisioterapeuta fisioterapeuta = new Fisioterapeuta();
-        fisioterapeuta.setId_fisioterapeuta(dto.getIdFisioterapeuta());
+        fisioterapeuta.setId(dto.getIdFisioterapeuta());
         entity.setFisioterapeuta(fisioterapeuta);
 
         if (dto.getIdClinica() != null) {
             Clinica clinica = new Clinica();
-            clinica.setId_clinica(dto.getIdClinica());
+            clinica.setId(dto.getIdClinica());
             entity.setClinica(clinica);
         } else {
             entity.setClinica(null);
         }
 
-        entity.setData_inicio(dto.getDataInicio());
-        entity.setData_fim(dto.getDataFim());
-        entity.setDia_inteiro(dto.getDiaInteiro());
-        entity.setTipo_bloqueio(dto.getTipoBloqueio());
+        entity.setDataInicio(dto.getDataInicio());
+        entity.setDataFim(dto.getDataFim());
+        entity.setDiaInteiro(dto.getDiaInteiro());
+        entity.setTipoBloqueio(dto.getTipoBloqueio());
 
         return entity;
     }
@@ -42,13 +42,13 @@ public final class BloqueioAgendaMapper {
 
         BloqueioAgendaResponseDto dto = new BloqueioAgendaResponseDto();
 
-        dto.setIdBloqueio(entity.getId_bloqueio());
-        dto.setIdFisioterapeuta(entity.getFisioterapeuta().getId_fisioterapeuta());
-        dto.setIdClinica(entity.getClinica() != null ? entity.getClinica().getId_clinica() : null);
-        dto.setDataInicio(entity.getData_inicio());
-        dto.setDataFim(entity.getData_fim());
-        dto.setDiaInteiro(entity.getDia_inteiro());
-        dto.setTipoBloqueio(entity.getTipo_bloqueio());
+        dto.setIdBloqueio(entity.getId());
+        dto.setIdFisioterapeuta(entity.getFisioterapeuta().getId());
+        dto.setIdClinica(entity.getClinica() != null ? entity.getClinica().getId() : null);
+        dto.setDataInicio(entity.getDataInicio());
+        dto.setDataFim(entity.getDataFim());
+        dto.setDiaInteiro(entity.getDiaInteiro());
+        dto.setTipoBloqueio(entity.getTipoBloqueio());
 
         return dto;
     }

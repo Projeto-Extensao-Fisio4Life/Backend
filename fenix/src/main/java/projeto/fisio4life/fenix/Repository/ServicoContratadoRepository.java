@@ -14,10 +14,10 @@ import java.util.Optional;
 @Repository
 public interface ServicoContratadoRepository extends JpaRepository<ServicoContratado, Integer> {
 
-    @Query("SELECT sc FROM ServicoContratado sc WHERE sc.paciente.id_paciente = :idPaciente ORDER BY sc.data_hora DESC")
+    @Query("SELECT sc FROM ServicoContratado sc WHERE sc.paciente.id = :idPaciente ORDER BY sc.dataHora DESC")
     List<ServicoContratado> findByPacienteId_pacienteOrderByDataHoraDesc(@Param("idPaciente") Integer idPaciente);
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
-    @Query("SELECT sc FROM ServicoContratado sc WHERE sc.id_servico_contratado = :id")
+    @Query("SELECT sc FROM ServicoContratado sc WHERE sc.id = :id")
     Optional<ServicoContratado> findByIdForUpdate(@Param("id") Integer id);
 }

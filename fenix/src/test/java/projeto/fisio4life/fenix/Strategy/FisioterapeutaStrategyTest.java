@@ -53,10 +53,10 @@ class FisioterapeutaStrategyTest {
         AuthRequestDto dto = new AuthRequestDto(email, senha);
 
         Endereco endereco = new Endereco();
-        endereco.setId_endereco(1);
+        endereco.setId(1);
 
         Usuario usuario = new Usuario();
-        usuario.setId_usuario(1);
+        usuario.setId(1);
         usuario.setEndereco(endereco);
         usuario.setNome("Fisioterapeuta Teste");
         usuario.setEmail(email);

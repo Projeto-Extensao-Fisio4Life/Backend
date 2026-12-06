@@ -36,14 +36,14 @@ class ServicoContratadoServiceTest {
 
     private ServicoContratado novoContrato(Integer idServico, Integer idPaciente, Integer sessoes) {
         Servico servico = new Servico();
-        servico.setId_servico(idServico);
+        servico.setId(idServico);
         Paciente paciente = new Paciente();
-        paciente.setId_paciente(idPaciente);
+        paciente.setId(idPaciente);
 
         ServicoContratado sc = new ServicoContratado();
         sc.setServico(servico);
         sc.setPaciente(paciente);
-        sc.setSessoes_contratadas(sessoes);
+        sc.setSessoesContratadas(sessoes);
         return sc;
     }
 
@@ -52,12 +52,12 @@ class ServicoContratadoServiceTest {
         ServicoContratado sc = novoContrato(5, 2, 10);
 
         Servico servico = new Servico();
-        servico.setId_servico(5);
-        servico.setQuantidade_sessoes(10);
+        servico.setId(5);
+        servico.setQuantidadeSessoes(10);
         Mockito.when(servicoRepository.findById(5)).thenReturn(Optional.of(servico));
 
         Paciente paciente = new Paciente();
-        paciente.setId_paciente(2);
+        paciente.setId(2);
         Mockito.when(pacienteRepository.findById(2)).thenReturn(Optional.of(paciente));
 
         Mockito.when(repository.save(Mockito.any())).thenAnswer(i -> i.getArgument(0));
@@ -65,10 +65,10 @@ class ServicoContratadoServiceTest {
         ServicoContratado salvo = servicoContratadoService.salvar(sc);
 
         Assertions.assertNotNull(salvo);
-        Assertions.assertEquals(10, salvo.getSessoes_contratadas());
-        Assertions.assertEquals(0, salvo.getSessoes_utilizadas());
-        Assertions.assertEquals(StatusServicoContratadoEnum.EM_ANDAMENTO, salvo.getStatus_servico());
-        Assertions.assertNotNull(salvo.getData_hora());
+        Assertions.assertEquals(10, salvo.getSessoesContratadas());
+        Assertions.assertEquals(0, salvo.getSessoesUtilizadas());
+        Assertions.assertEquals(StatusServicoContratadoEnum.EM_ANDAMENTO, salvo.getStatusServico());
+        Assertions.assertNotNull(salvo.getDataHora());
     }
 
     @Test
@@ -87,7 +87,7 @@ class ServicoContratadoServiceTest {
         ServicoContratado sc = novoContrato(5, 99, 10);
 
         Servico servico = new Servico();
-        servico.setId_servico(5);
+        servico.setId(5);
         Mockito.when(servicoRepository.findById(5)).thenReturn(Optional.of(servico));
         Mockito.when(pacienteRepository.findById(99)).thenReturn(Optional.empty());
 
@@ -102,10 +102,10 @@ class ServicoContratadoServiceTest {
         ServicoContratado sc = novoContrato(5, 2, 0);
 
         Servico servico = new Servico();
-        servico.setId_servico(5);
+        servico.setId(5);
         Mockito.when(servicoRepository.findById(5)).thenReturn(Optional.of(servico));
         Paciente paciente = new Paciente();
-        paciente.setId_paciente(2);
+        paciente.setId(2);
         Mockito.when(pacienteRepository.findById(2)).thenReturn(Optional.of(paciente));
 
         ResponseStatusException ex = Assertions.assertThrows(ResponseStatusException.class,
@@ -117,12 +117,12 @@ class ServicoContratadoServiceTest {
     @Test
     void deveBuscarParaAtualizacaoQuandoExistir() {
         ServicoContratado sc = new ServicoContratado();
-        sc.setId_servico_contratado(1);
+        sc.setId(1);
         Mockito.when(repository.findByIdForUpdate(1)).thenReturn(Optional.of(sc));
 
         ServicoContratado resultado = servicoContratadoService.buscarParaAtualizacao(1);
 
-        Assertions.assertEquals(1, resultado.getId_servico_contratado());
+        Assertions.assertEquals(1, resultado.getId());
     }
 
     @Test

@@ -9,15 +9,11 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.mockito.junit.jupiter.MockitoSettings;
 import org.springframework.web.server.ResponseStatusException;
 import projeto.fisio4life.fenix.Entity.Escala;
-import projeto.fisio4life.fenix.Entity.EscalaPerguntas;
 import projeto.fisio4life.fenix.Repository.EscalaRepository;
 
 import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(MockitoExtension.class)
 class EscalaServiceTest {
@@ -30,7 +26,7 @@ class EscalaServiceTest {
 
     private Escala criarEscalaTeste(){
         Escala escala = new Escala();
-        escala.setId_escala(1);
+        escala.setId(1);
         escala.setNome("Escala para Pedro Henrique");
         escala.setDescricao("escala voltada para ao pedro henrique");
 
@@ -54,7 +50,7 @@ class EscalaServiceTest {
 
             // Then
             Mockito.verify(escalaRepository, Mockito.times(1)).save(escala);
-            Assertions.assertEquals(1, resultado.getId_escala());
+            Assertions.assertEquals(1, resultado.getId());
 
         }
 
@@ -76,7 +72,7 @@ class EscalaServiceTest {
             Escala resultado = escalaService.buscarPorId(1);
 
             // Then
-            Assertions.assertEquals(1, resultado.getId_escala());
+            Assertions.assertEquals(1, resultado.getId());
 
         }
 
@@ -105,7 +101,7 @@ class EscalaServiceTest {
             Escala existente = criarEscalaTeste();
 
             Escala escala = new Escala();
-            escala.setId_escala(1);
+            escala.setId(1);
             escala.setNome("Escala pós-operatorio joelho");
             escala.setDescricao("Escala para o pós-operatorio do Matheus Valle");
 
@@ -116,7 +112,7 @@ class EscalaServiceTest {
 
             Assertions.assertNotNull(resultado);
             Mockito.verify(escalaRepository, Mockito.times(1)).save(existente);
-            Assertions.assertEquals(1, resultado.getId_escala());
+            Assertions.assertEquals(1, resultado.getId());
 
         }
 

@@ -53,26 +53,26 @@ class SessaoServiceTest {
     @BeforeEach
     void setUp() {
         Paciente paciente = new Paciente();
-        paciente.setId_paciente(10);
+        paciente.setId(10);
 
         agendamentoPadrao = new Agendamento();
-        agendamentoPadrao.setId_agendamento(1);
+        agendamentoPadrao.setId(1);
         agendamentoPadrao.setPaciente(paciente);
-        agendamentoPadrao.setStatus_agendamento(RegraStatusEnum.ATIVO);
-        agendamentoPadrao.setData_agendamento(LocalDate.of(2026, 11, 25));
+        agendamentoPadrao.setStatusAgendamento(RegraStatusEnum.ATIVO);
+        agendamentoPadrao.setDataAgendamento(LocalDate.of(2026, 11, 25));
 
         servicoPadrao = new Servico();
-        servicoPadrao.setId_servico(1);
-        servicoPadrao.setStatus_servico(RegraStatusEnum.ATIVO);
-        servicoPadrao.setQuantidade_sessoes(10);
+        servicoPadrao.setId(1);
+        servicoPadrao.setStatusServico(RegraStatusEnum.ATIVO);
+        servicoPadrao.setQuantidadeSessoes(10);
 
         contratoPadrao = new ServicoContratado();
-        contratoPadrao.setId_servico_contratado(1);
+        contratoPadrao.setId(1);
         contratoPadrao.setPaciente(paciente);
         contratoPadrao.setServico(servicoPadrao);
-        contratoPadrao.setStatus_servico(StatusServicoContratadoEnum.EM_ANDAMENTO);
-        contratoPadrao.setSessoes_contratadas(10);
-        contratoPadrao.setSessoes_utilizadas(0);
+        contratoPadrao.setStatusServico(StatusServicoContratadoEnum.EM_ANDAMENTO);
+        contratoPadrao.setSessoesContratadas(10);
+        contratoPadrao.setSessoesUtilizadas(0);
 
         Mockito.lenient().when(agendamentoRepository.findById(1)).thenReturn(Optional.of(agendamentoPadrao));
         Mockito.lenient().when(servicoContratadoRepository.findByIdForUpdate(Mockito.any())).thenReturn(Optional.of(contratoPadrao));
@@ -81,14 +81,14 @@ class SessaoServiceTest {
 
     private Sessao criarSessaoTeste() {
         Sessao sessao = new Sessao();
-        sessao.setId_sessao(1);
+        sessao.setId(1);
         sessao.setAgendamento(agendamentoPadrao);
-        sessao.setServico_contratado(contratoPadrao);
-        sessao.setData_sessao(LocalDateTime.of(2026, 11, 25, 14, 0));
+        sessao.setServicoContratado(contratoPadrao);
+        sessao.setDataSessao(LocalDateTime.of(2026, 11, 25, 14, 0));
         sessao.setDescricao("Fisioterapia motora");
-        sessao.setTipo_sessao(TipoSessaoEnum.TRATAMENTO);
-        sessao.setStatus_sessao(StatusSessaoEnum.REALIZADA);
-        sessao.setGera_cobranca(true);
+        sessao.setTipoSessao(TipoSessaoEnum.TRATAMENTO);
+        sessao.setStatusSessao(StatusSessaoEnum.REALIZADA);
+        sessao.setGeraCobranca(true);
         return sessao;
     }
 
@@ -105,9 +105,9 @@ class SessaoServiceTest {
             Sessao resultado = sessaoService.salvar(sessao);
 
             Assertions.assertNotNull(resultado);
-            Assertions.assertEquals(StatusSessaoEnum.REALIZADA, resultado.getStatus_sessao());
-            Assertions.assertTrue(resultado.getGera_cobranca());
-            Assertions.assertEquals(1, contratoPadrao.getSessoes_utilizadas());
+            Assertions.assertEquals(StatusSessaoEnum.REALIZADA, resultado.getStatusSessao());
+            Assertions.assertTrue(resultado.getGeraCobranca());
+            Assertions.assertEquals(1, contratoPadrao.getSessoesUtilizadas());
             Mockito.verify(sessaoRepository, Mockito.times(1)).save(sessao);
         }
 
@@ -141,7 +141,7 @@ class SessaoServiceTest {
         @DisplayName("Deve lançar BAD_REQUEST quando agendamento estiver cancelado")
         void deveLancarBadRequestQuandoAgendamentoCancelado() {
             Sessao sessao = criarSessaoTeste();
-            agendamentoPadrao.setStatus_agendamento(RegraStatusEnum.INATIVO);
+            agendamentoPadrao.setStatusAgendamento(RegraStatusEnum.INATIVO);
 
             ResponseStatusException ex = Assertions.assertThrows(ResponseStatusException.class,
                     () -> sessaoService.salvar(sessao));
@@ -155,7 +155,7 @@ class SessaoServiceTest {
         void deveLancarBadRequestQuandoContratoDeOutroPaciente() {
             Sessao sessao = criarSessaoTeste();
             Paciente outro = new Paciente();
-            outro.setId_paciente(99);
+            outro.setId(99);
             contratoPadrao.setPaciente(outro);
 
             ResponseStatusException ex = Assertions.assertThrows(ResponseStatusException.class,
@@ -168,7 +168,7 @@ class SessaoServiceTest {
         @DisplayName("Deve lançar CONFLICT quando contrato não estiver em andamento")
         void deveLancarConflictQuandoContratoNaoEmAndamento() {
             Sessao sessao = criarSessaoTeste();
-            contratoPadrao.setStatus_servico(StatusServicoContratadoEnum.CONCLUIDO);
+            contratoPadrao.setStatusServico(StatusServicoContratadoEnum.CONCLUIDO);
 
             ResponseStatusException ex = Assertions.assertThrows(ResponseStatusException.class,
                     () -> sessaoService.salvar(sessao));
@@ -181,7 +181,7 @@ class SessaoServiceTest {
         @DisplayName("Deve lançar CONFLICT quando serviço não estiver ativo")
         void deveLancarConflictQuandoServicoInativo() {
             Sessao sessao = criarSessaoTeste();
-            servicoPadrao.setStatus_servico(RegraStatusEnum.INATIVO);
+            servicoPadrao.setStatusServico(RegraStatusEnum.INATIVO);
 
             ResponseStatusException ex = Assertions.assertThrows(ResponseStatusException.class,
                     () -> sessaoService.salvar(sessao));
@@ -194,7 +194,7 @@ class SessaoServiceTest {
         @DisplayName("Deve lançar BAD_REQUEST quando data da sessão divergir da data do agendamento")
         void deveLancarBadRequestQuandoDataDiferenteDoAgendamento() {
             Sessao sessao = criarSessaoTeste();
-            sessao.setData_sessao(LocalDateTime.of(2026, 11, 26, 14, 0));
+            sessao.setDataSessao(LocalDateTime.of(2026, 11, 26, 14, 0));
 
             ResponseStatusException ex = Assertions.assertThrows(ResponseStatusException.class,
                     () -> sessaoService.salvar(sessao));
@@ -220,7 +220,7 @@ class SessaoServiceTest {
         @DisplayName("Deve lançar CONFLICT quando contrato não possuir saldo de sessões")
         void deveLancarConflictQuandoAtingirLimiteSessoes() {
             Sessao sessao = criarSessaoTeste();
-            contratoPadrao.setSessoes_utilizadas(10);
+            contratoPadrao.setSessoesUtilizadas(10);
 
             ResponseStatusException ex = Assertions.assertThrows(ResponseStatusException.class,
                     () -> sessaoService.salvar(sessao));
@@ -230,29 +230,29 @@ class SessaoServiceTest {
         }
 
         @Test
-        @DisplayName("Deve cobrar falta quando gera_cobranca é true")
+        @DisplayName("Deve cobrar falta quando geraCobranca é true")
         void deveCobrarFaltaQuandoSolicitado() {
             Sessao sessao = criarSessaoTeste();
-            sessao.setStatus_sessao(StatusSessaoEnum.FALTA);
-            sessao.setGera_cobranca(true);
+            sessao.setStatusSessao(StatusSessaoEnum.FALTA);
+            sessao.setGeraCobranca(true);
             Mockito.when(sessaoRepository.save(sessao)).thenReturn(sessao);
 
             sessaoService.salvar(sessao);
 
-            Assertions.assertEquals(1, contratoPadrao.getSessoes_utilizadas());
+            Assertions.assertEquals(1, contratoPadrao.getSessoesUtilizadas());
         }
 
         @Test
-        @DisplayName("Não deve cobrar falta quando gera_cobranca é false")
+        @DisplayName("Não deve cobrar falta quando geraCobranca é false")
         void naoDeveCobrarFaltaQuandoNaoSolicitado() {
             Sessao sessao = criarSessaoTeste();
-            sessao.setStatus_sessao(StatusSessaoEnum.FALTA);
-            sessao.setGera_cobranca(false);
+            sessao.setStatusSessao(StatusSessaoEnum.FALTA);
+            sessao.setGeraCobranca(false);
             Mockito.when(sessaoRepository.save(sessao)).thenReturn(sessao);
 
             sessaoService.salvar(sessao);
 
-            Assertions.assertEquals(0, contratoPadrao.getSessoes_utilizadas());
+            Assertions.assertEquals(0, contratoPadrao.getSessoesUtilizadas());
         }
     }
 
@@ -268,7 +268,7 @@ class SessaoServiceTest {
 
             Sessao resultado = sessaoService.buscarPorId(1);
 
-            Assertions.assertEquals(1, resultado.getId_sessao());
+            Assertions.assertEquals(1, resultado.getId());
         }
 
         @Test
@@ -295,11 +295,11 @@ class SessaoServiceTest {
         void deveListarPorServicoComSucesso() {
             Sessao s1 = criarSessaoTeste();
             Servico outroServico = new Servico();
-            outroServico.setId_servico(2);
+            outroServico.setId(2);
             ServicoContratado outroContrato = new ServicoContratado();
             outroContrato.setServico(outroServico);
             Sessao s2 = criarSessaoTeste();
-            s2.setServico_contratado(outroContrato);
+            s2.setServicoContratado(outroContrato);
 
             Mockito.when(servicoRepository.findById(1)).thenReturn(Optional.of(servicoPadrao));
             Mockito.when(sessaoRepository.findAll()).thenReturn(List.of(s1, s2));
@@ -326,15 +326,15 @@ class SessaoServiceTest {
             Sessao existente = criarSessaoTeste();
             Sessao novosDados = criarSessaoTeste();
             novosDados.setDescricao("Nova descrição");
-            novosDados.setStatus_sessao(StatusSessaoEnum.CANCELADA);
-            novosDados.setGera_cobranca(false);
+            novosDados.setStatusSessao(StatusSessaoEnum.CANCELADA);
+            novosDados.setGeraCobranca(false);
             Mockito.when(sessaoRepository.findById(1)).thenReturn(Optional.of(existente));
             Mockito.when(sessaoRepository.save(existente)).thenReturn(existente);
             Sessao resultado = sessaoService.atualizar(1, novosDados);
             Assertions.assertAll(
                     () -> Assertions.assertEquals("Nova descrição", resultado.getDescricao()),
-                    () -> Assertions.assertEquals(StatusSessaoEnum.CANCELADA, resultado.getStatus_sessao()),
-                    () -> Assertions.assertFalse(resultado.getGera_cobranca())
+                    () -> Assertions.assertEquals(StatusSessaoEnum.CANCELADA, resultado.getStatusSessao()),
+                    () -> Assertions.assertFalse(resultado.getGeraCobranca())
             );
         }
 

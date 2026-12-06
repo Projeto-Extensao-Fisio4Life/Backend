@@ -104,9 +104,9 @@ class AgendaFisioterapeutaServiceTest {
 
         private AgendaFisioterapeuta baseAgenda() {
             var fisioterapeuta = new Fisioterapeuta();
-            fisioterapeuta.setId_fisioterapeuta(1);
+            fisioterapeuta.setId(1);
             var clinica = new Clinica();
-            clinica.setId_clinica(1);
+            clinica.setId(1);
 
             var agenda = new AgendaFisioterapeuta();
             agenda.setFisioterapeuta(fisioterapeuta);
@@ -149,10 +149,10 @@ class AgendaFisioterapeutaServiceTest {
             nova.setHoraFim(LocalTime.of(9,30));
 
             Clinica outraClinica = new Clinica();
-            outraClinica.setId_clinica(2);
+            outraClinica.setId(2);
 
             AgendaFisioterapeuta existente = baseAgenda();
-            existente.setId_agenda_fisioterapeuta(10);
+            existente.setId(10);
             existente.setTipoRegra(TipoRegraAgendaFisioterapeutaEnum.SUBSTITUIR);
             existente.setDataAgenda(dataFutura);
             existente.setHoraInicio(LocalTime.of(8,0));
@@ -315,7 +315,7 @@ class AgendaFisioterapeutaServiceTest {
             nova.setHoraFim(LocalTime.of(9,30));
 
             AgendaFisioterapeuta existente = baseAgenda();
-            existente.setId_agenda_fisioterapeuta(3);
+            existente.setId(3);
             existente.setTipoRegra(TipoRegraAgendaFisioterapeutaEnum.SUBSTITUIR);
             existente.setDataAgenda(dataFutura);
             existente.setHoraInicio(LocalTime.of(8,0));
@@ -353,11 +353,11 @@ class AgendaFisioterapeutaServiceTest {
         void deveAtualizarQuandoSemConflitosIgnorandoProprioRegistro() {
             // Given
             var existente = new AgendaFisioterapeuta();
-            existente.setId_agenda_fisioterapeuta(50);
+            existente.setId(50);
             existente.setFisioterapeuta(new Fisioterapeuta());
-            existente.getFisioterapeuta().setId_fisioterapeuta(1);
+            existente.getFisioterapeuta().setId(1);
             existente.setClinica(new Clinica());
-            existente.getClinica().setId_clinica(1);
+            existente.getClinica().setId(1);
             existente.setTipoRegra(TipoRegraAgendaFisioterapeutaEnum.SUBSTITUIR);
             existente.setDataAgenda(LocalDate.now().plusDays(2));
             existente.setHoraInicio(LocalTime.of(8,0));
@@ -393,7 +393,7 @@ class AgendaFisioterapeutaServiceTest {
         void deveDeletarQuandoExistir() {
             // Given
             var entidade = new AgendaFisioterapeuta();
-            entidade.setId_agenda_fisioterapeuta(1);
+            entidade.setId(1);
             when(repository.findById(1)).thenReturn(Optional.of(entidade));
             doNothing().when(repository).delete(entidade);
 
@@ -424,9 +424,9 @@ class AgendaFisioterapeutaServiceTest {
 
         private AgendaFisioterapeuta baseAgenda(TipoRegraAgendaFisioterapeutaEnum tipo) {
             var fisioterapeuta = new Fisioterapeuta();
-            fisioterapeuta.setId_fisioterapeuta(1);
+            fisioterapeuta.setId(1);
             var clinica = new Clinica();
-            clinica.setId_clinica(1);
+            clinica.setId(1);
 
             var agenda = new AgendaFisioterapeuta();
             agenda.setFisioterapeuta(fisioterapeuta);
@@ -439,17 +439,17 @@ class AgendaFisioterapeutaServiceTest {
 
         private Agendamento criarAgendamento(LocalDate data, String horaInicio, String horaFim, int idClinica) {
             var agendamento = new Agendamento();
-            agendamento.setId_agendamento(1);
-            agendamento.setData_agendamento(data);
-            agendamento.setHora_inicio(LocalTime.of(Integer.parseInt(horaInicio.split(":")[0]), Integer.parseInt(horaInicio.split(":")[1])));
-            agendamento.setHora_fim(LocalTime.of(Integer.parseInt(horaFim.split(":")[0]), Integer.parseInt(horaFim.split(":")[1])));
+            agendamento.setId(1);
+            agendamento.setDataAgendamento(data);
+            agendamento.setHoraInicio(LocalTime.of(Integer.parseInt(horaInicio.split(":")[0]), Integer.parseInt(horaInicio.split(":")[1])));
+            agendamento.setHoraFim(LocalTime.of(Integer.parseInt(horaFim.split(":")[0]), Integer.parseInt(horaFim.split(":")[1])));
 
             var clinica = new Clinica();
-            clinica.setId_clinica(idClinica);
+            clinica.setId(idClinica);
             agendamento.setClinica(clinica);
 
             var fisioterapeuta = new Fisioterapeuta();
-            fisioterapeuta.setId_fisioterapeuta(1);
+            fisioterapeuta.setId(1);
             agendamento.setFisioterapeuta(fisioterapeuta);
 
             return agendamento;
@@ -470,7 +470,7 @@ class AgendaFisioterapeutaServiceTest {
             // Then
             assertFalse(conflitos.isEmpty());
             assertEquals(1, conflitos.size());
-            assertEquals(agendamento.getId_agendamento(), conflitos.get(0).getIdAgendamento());
+            assertEquals(agendamento.getId(), conflitos.get(0).getIdAgendamento());
         }
 
         @Test

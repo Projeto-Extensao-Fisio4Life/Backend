@@ -23,7 +23,7 @@ public class ClinicaService {
     @Transactional
     public Clinica salvar(Clinica entity) {
         validar(entity, null);
-        if (entity.getEndereco().getId_endereco() == null) {
+        if (entity.getEndereco().getId() == null) {
             entity.setEndereco(enderecoRepository.save(entity.getEndereco()));
         }
 
@@ -45,7 +45,7 @@ public class ClinicaService {
     public Clinica atualizar(Integer id, Clinica entity) {
         Clinica existente = buscarPorId(id);
         validar(entity, id);
-        if (entity.getEndereco().getId_endereco() == null) {
+        if (entity.getEndereco().getId() == null) {
             entity.setEndereco(enderecoRepository.save(entity.getEndereco()));
         }
         existente.setNome(entity.getNome());
@@ -75,8 +75,8 @@ public class ClinicaService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Clinica não pode ser nulo.");
         if (entity.getEndereco() == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Endereço é obrigatório.");
-        if (entity.getEndereco().getId_endereco() != null) {
-            entity.setEndereco(enderecoRepository.findById(entity.getEndereco().getId_endereco())
+        if (entity.getEndereco().getId() != null) {
+            entity.setEndereco(enderecoRepository.findById(entity.getEndereco().getId())
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Endereço não encontrado.")));
         }
         if (entity.getNome() == null || entity.getNome().isBlank() || entity.getNome().length() > 255)
@@ -85,8 +85,8 @@ public class ClinicaService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "CNPJ deve conter exatamente 14 dígitos.");
         if (clinicaRepository.existeCnpjEmOutra(entity.getCnpj(), idAtual))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "CNPJ já cadastrado para outra clínica.");
-        if (entity.getEndereco().getId_endereco() != null
-                && clinicaRepository.existeOutraClinicaNoEndereco(entity.getEndereco().getId_endereco(), idAtual))
+        if (entity.getEndereco().getId() != null
+                && clinicaRepository.existeOutraClinicaNoEndereco(entity.getEndereco().getId(), idAtual))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "O endereço já está vinculado a outra clínica.");
     }
 

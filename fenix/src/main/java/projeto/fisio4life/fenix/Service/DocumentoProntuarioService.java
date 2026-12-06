@@ -42,11 +42,11 @@ this.prontuarioRepository = prontuarioRepository;
     public DocumentoProntuario atualizar(Integer id, DocumentoProntuario entity) {
         DocumentoProntuario existente = buscarPorId(id);
         validar(entity, id);
-        existente.setNome_arquivo(entity.getNome_arquivo());
-existente.setTipo_documento(entity.getTipo_documento());
-existente.setS3_key(entity.getS3_key());
-existente.setUrl_documento(entity.getUrl_documento());
-existente.setData_upload(entity.getData_upload());
+        existente.setNomeArquivo(entity.getNomeArquivo());
+existente.setTipoDocumento(entity.getTipoDocumento());
+existente.setS3Key(entity.getS3Key());
+existente.setUrlDocumento(entity.getUrlDocumento());
+existente.setDataUpload(entity.getDataUpload());
 existente.setProntuario(entity.getProntuario());
         return documentoProntuarioRepository.save(existente);
     }
@@ -66,18 +66,18 @@ existente.setProntuario(entity.getProntuario());
     private void validar(DocumentoProntuario entity, Integer idAtual) {
         if (entity == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "DocumentoProntuario não pode ser nulo.");
-        if (entity.getProntuario() == null || entity.getProntuario().getId_prontuario() == null)
+        if (entity.getProntuario() == null || entity.getProntuario().getId() == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "idProntuario é obrigatório.");
-        entity.setProntuario(prontuarioRepository.findById(entity.getProntuario().getId_prontuario()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Prontuário não encontrado.")));
-        if (entity.getNome_arquivo() == null || entity.getNome_arquivo().isBlank() || entity.getNome_arquivo().length() > 45)
+        entity.setProntuario(prontuarioRepository.findById(entity.getProntuario().getId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Prontuário não encontrado.")));
+        if (entity.getNomeArquivo() == null || entity.getNomeArquivo().isBlank() || entity.getNomeArquivo().length() > 45)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nome do arquivo é obrigatório e deve ter até 45 caracteres.");
-        if (entity.getTipo_documento() == null || entity.getTipo_documento().isBlank() || entity.getTipo_documento().length() > 45)
+        if (entity.getTipoDocumento() == null || entity.getTipoDocumento().isBlank() || entity.getTipoDocumento().length() > 45)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tipo do documento é obrigatório e deve ter até 45 caracteres.");
-        if (entity.getS3_key() == null || entity.getS3_key().isBlank() || entity.getS3_key().length() > 45)
+        if (entity.getS3Key() == null || entity.getS3Key().isBlank() || entity.getS3Key().length() > 45)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "s3_key é obrigatório e deve ter até 45 caracteres.");
-        if (entity.getUrl_documento() == null || entity.getUrl_documento().isBlank() || entity.getUrl_documento().length() > 45)
+        if (entity.getUrlDocumento() == null || entity.getUrlDocumento().isBlank() || entity.getUrlDocumento().length() > 45)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "URL do documento é obrigatória e deve ter até 45 caracteres.");
-        if (entity.getData_upload() == null)
+        if (entity.getDataUpload() == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Data de upload é obrigatória.");
     }
 

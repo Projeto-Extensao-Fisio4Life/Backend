@@ -10,35 +10,35 @@ public class Prontuario {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_prontuario", nullable = false)
-    private Integer id_prontuario;
+    private Integer id;
 
     @OneToOne
     @JoinColumn(name = "fk_paciente", nullable = false, unique = true)
     private Paciente paciente;
 
     @Column(name = "data_abertura")
-    private LocalDateTime data_abertura;
+    private LocalDateTime dataAbertura;
 
     @Column(name = "status_prontuario", nullable = false, length = 30)
-    private String status_prontuario;
+    private String statusProntuario;
 
     @Column(name = "observacao_inicial", length = 255)
-    private String observacao_inicial;
+    private String observacaoInicial;
 
     @PrePersist
     void preencherDataPadrao() {
-        if (data_abertura == null) data_abertura = LocalDateTime.now();
+        if (dataAbertura == null) dataAbertura = LocalDateTime.now();
     }
 
     public Prontuario() {}
-    public Integer getId_prontuario() { return id_prontuario; }
-    public void setId_prontuario(Integer valor) { this.id_prontuario = valor; }
+    public Integer getId() { return id; }
+    public void setId(Integer valor) { this.id = valor; }
     public Paciente getPaciente() { return paciente; }
     public void setPaciente(Paciente valor) { this.paciente = valor; }
-    public LocalDateTime getData_abertura() { return data_abertura; }
-    public void setData_abertura(LocalDateTime valor) { this.data_abertura = valor; }
-    public String getStatus_prontuario() { return status_prontuario; }
-    public void setStatus_prontuario(String valor) { this.status_prontuario = valor; }
-    public String getObservacao_inicial() { return observacao_inicial; }
-    public void setObservacao_inicial(String valor) { this.observacao_inicial = valor; }
+    public LocalDateTime getDataAbertura() { return dataAbertura; }
+    public void setDataAbertura(LocalDateTime valor) { this.dataAbertura = valor; }
+    public String getStatusProntuario() { return statusProntuario; }
+    public void setStatusProntuario(String valor) { this.statusProntuario = valor; }
+    public String getObservacaoInicial() { return observacaoInicial; }
+    public void setObservacaoInicial(String valor) { this.observacaoInicial = valor; }
 }

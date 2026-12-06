@@ -42,14 +42,14 @@ public final class FisioterapeutaMapper {
             }
 
             usuario.setNome(usuarioRequestDto.getNome());
-            usuario.setData_nascimento(usuarioRequestDto.getDataNascimento());
+            usuario.setDataNascimento(usuarioRequestDto.getDataNascimento());
             usuario.setEmail(usuarioRequestDto.getEmail());
             usuario.setCelular(usuarioRequestDto.getCelular());
             usuario.setTelefone(usuarioRequestDto.getTelefone());
             usuario.setSenha(usuarioRequestDto.getSenha());
-            usuario.setStatus_usuario(usuarioRequestDto.getStatusUsuario());
+            usuario.setStatusUsuario(usuarioRequestDto.getStatusUsuario());
 
-            usuario.setTipo_usuario(TipoUsuarioEnum.FISIOTERAPEUTA);
+            usuario.setTipoUsuario(TipoUsuarioEnum.FISIOTERAPEUTA);
 
             entity.setUsuario(usuario);
         }
@@ -68,11 +68,9 @@ public final class FisioterapeutaMapper {
 
         FisioterapeutaResponseDto dto = new FisioterapeutaResponseDto();
 
-        dto.setIdFisioterapeuta(entity.getId_fisioterapeuta());
+        dto.setIdFisioterapeuta(entity.getId());
 
-        if (entity.getUsuario() != null) {
-            dto.setIdUsuario(entity.getUsuario().getId_usuario());
-        }
+        dto.setUsuario(UsuarioMapper.toResponseDto(entity.getUsuario()));
 
         dto.setCrefito(entity.getCrefito());
         dto.setEspecialidade(entity.getEspecialidade());

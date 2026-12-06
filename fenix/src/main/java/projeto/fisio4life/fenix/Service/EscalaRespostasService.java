@@ -45,9 +45,9 @@ public class EscalaRespostasService {
     public EscalaRespostas atualizar(Integer id, EscalaRespostas entity) {
         EscalaRespostas existente = buscarPorId(id);
         validar(entity, id);
-        existente.setValor_resposta(entity.getValor_resposta());
-        existente.setEscala_prontuario(entity.getEscala_prontuario());
-        existente.setEscala_perguntas(entity.getEscala_perguntas());
+        existente.setValorResposta(entity.getValorResposta());
+        existente.setEscalaProntuario(entity.getEscalaProntuario());
+        existente.setEscalaPerguntas(entity.getEscalaPerguntas());
         return escalaRespostasRepository.save(existente);
     }
 
@@ -66,15 +66,15 @@ public class EscalaRespostasService {
     private void validar(EscalaRespostas entity, Integer idAtual) {
         if (entity == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "EscalaRespostas não pode ser nulo.");
-        if (entity.getEscala_prontuario() == null || entity.getEscala_prontuario().getId_escala_prontuario() == null)
+        if (entity.getEscalaProntuario() == null || entity.getEscalaProntuario().getId() == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "idEscalaProntuario é obrigatório.");
-        if (entity.getEscala_perguntas() == null || entity.getEscala_perguntas().getId_escala_perguntas() == null)
+        if (entity.getEscalaPerguntas() == null || entity.getEscalaPerguntas().getId() == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "idEscalaPerguntas é obrigatório.");
-        entity.setEscala_prontuario(escalaProntuarioRepository.findById(entity.getEscala_prontuario().getId_escala_prontuario()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Aplicação da escala não encontrada.")));
-        entity.setEscala_perguntas(escalaPerguntasRepository.findById(entity.getEscala_perguntas().getId_escala_perguntas()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pergunta da escala não encontrada.")));
-        if (!entity.getEscala_prontuario().getEscala().getId_escala().equals(entity.getEscala_perguntas().getEscala().getId_escala()))
+        entity.setEscalaProntuario(escalaProntuarioRepository.findById(entity.getEscalaProntuario().getId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Aplicação da escala não encontrada.")));
+        entity.setEscalaPerguntas(escalaPerguntasRepository.findById(entity.getEscalaPerguntas().getId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Pergunta da escala não encontrada.")));
+        if (!entity.getEscalaProntuario().getEscala().getId().equals(entity.getEscalaPerguntas().getEscala().getId()))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A pergunta precisa pertencer à escala respondida.");
-        validarTexto(entity.getValor_resposta(), "Valor da resposta", 45);
+        validarTexto(entity.getValorResposta(), "Valor da resposta", 45);
     }
 
     private void validarTexto(String valor, String campo, int max) {

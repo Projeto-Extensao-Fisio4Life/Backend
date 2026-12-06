@@ -50,13 +50,13 @@ public class BloqueioAgendaService {
     }
 
     private void validarFisioterapeutaEClinica(BloqueioAgenda entidade) {
-        Integer idFisio = entidade.getFisioterapeuta().getId_fisioterapeuta();
+        Integer idFisio = entidade.getFisioterapeuta().getId();
         if (fisioterapeutaRepository.findById(idFisio).isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Fisioterapeuta não encontrado");
         }
 
         if (entidade.getClinica() != null) {
-            Integer idClinica = entidade.getClinica().getId_clinica();
+            Integer idClinica = entidade.getClinica().getId();
             if (clinicaRepository.findById(idClinica).isEmpty()) {
                 throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Clínica não encontrada");
             }
@@ -64,27 +64,26 @@ public class BloqueioAgendaService {
     }
 
     private void prepararEValidar(BloqueioAgenda entidade, Integer idAtual) {
-        if (entidade.getTipo_bloqueio() == TipoBloqueioEnum.FERIAS) {
+        if (entidade.getTipoBloqueio() == TipoBloqueioEnum.FERIAS) {
             entidade.setClinica(null);
         }
 
-        if (Boolean.TRUE.equals(entidade.getDia_inteiro())) {
-            entidade.setData_inicio(entidade.getData_inicio().toLocalDate().atStartOfDay());
-            entidade.setData_fim(entidade.getData_fim().toLocalDate().atTime(23, 59, 59));
+        if (Boolean.TRUE.equals(entidade.getDiaInteiro())) {
+            entidade.setDataInicio(entidade.getDataInicio().toLocalDate().atStartOfDay());
+            entidade.setDataFim(entidade.getDataFim().toLocalDate().atTime(23, 59, 59));
         }
 
         validarFisioterapeutaEClinica(entidade);
 
-        if (!entidade.getData_fim().isAfter(entidade.getData_inicio())) {
+        if (!entidade.getDataFim().isAfter(entidade.getDataInicio())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "dataFim deve ser posterior a dataInicio");
         }
-
-        Integer idClinica = entidade.getClinica() != null ? entidade.getClinica().getId_clinica() : null;
+        Integer idClinica = entidade.getClinica() != null ? entidade.getClinica().getId() : null;
         boolean conflito = bloqueioAgendaRepository.existeConflito(
-                entidade.getFisioterapeuta().getId_fisioterapeuta(),
+                entidade.getFisioterapeuta().getId(),
                 idClinica,
-                entidade.getData_inicio(),
-                entidade.getData_fim(),
+                entidade.getDataInicio(),
+                entidade.getDataFim(),
                 idAtual
         );
         if (conflito) {
@@ -104,7 +103,7 @@ public class BloqueioAgendaService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "BloqueioAgenda não encontrado para atualização"));
 
         prepararEValidar(entidadeAtualizada, id);
-        entidadeAtualizada.setId_bloqueio(id);
+        entidadeAtualizada.setId(id);
         return bloqueioAgendaRepository.save(entidadeAtualizada);
     }
 
@@ -116,30 +115,30 @@ public class BloqueioAgendaService {
     }
 
     public List<AgendamentoImpactado> verificarConflitos(BloqueioAgenda entidade) {
-        LocalDateTime inicio = entidade.getData_inicio();
-        LocalDateTime fim = entidade.getData_fim();
+        LocalDateTime inicio = entidade.getDataInicio();
+        LocalDateTime fim = entidade.getDataFim();
 
         List<Agendamento> agendamentosFuturos = agendamentoRepository
                 .findByFisioterapeutaId_fisioterapeutaAndDataAgendamentoGreaterThanEqual(
-                        entidade.getFisioterapeuta().getId_fisioterapeuta(), inicio.toLocalDate());
+                        entidade.getFisioterapeuta().getId(), inicio.toLocalDate());
 
         List<AgendamentoImpactado> alertas = new ArrayList<>();
-        Integer idClinicaBloqueio = entidade.getClinica() != null ? entidade.getClinica().getId_clinica() : null;
+        Integer idClinicaBloqueio = entidade.getClinica() != null ? entidade.getClinica().getId() : null;
 
         for (Agendamento ag : agendamentosFuturos) {
-            if (idClinicaBloqueio != null && !ag.getClinica().getId_clinica().equals(idClinicaBloqueio)) {
+            if (idClinicaBloqueio != null && !ag.getClinica().getId().equals(idClinicaBloqueio)) {
                 continue;
             }
 
-            LocalDateTime agStart = LocalDateTime.of(ag.getData_agendamento(), ag.getHora_inicio());
-            LocalDateTime agEnd = LocalDateTime.of(ag.getData_agendamento(), ag.getHora_fim());
+            LocalDateTime agStart = LocalDateTime.of(ag.getDataAgendamento(), ag.getHoraInicio());
+            LocalDateTime agEnd = LocalDateTime.of(ag.getDataAgendamento(), ag.getHoraFim());
 
             if (agStart.isBefore(fim) && agEnd.isAfter(inicio)) {
                 AgendamentoImpactado impacto = new AgendamentoImpactado();
-                impacto.setIdAgendamento(ag.getId_agendamento());
-                impacto.setData(ag.getData_agendamento().toString());
-                impacto.setHoraInicio(ag.getHora_inicio());
-                impacto.setHoraFim(ag.getHora_fim());
+                impacto.setIdAgendamento(ag.getId());
+                impacto.setData(ag.getDataAgendamento().toString());
+                impacto.setHoraInicio(ag.getHoraInicio());
+                impacto.setHoraFim(ag.getHoraFim());
                 impacto.setNomePaciente(ag.getPaciente().getUsuario().getNome());
                 alertas.add(impacto);
             }

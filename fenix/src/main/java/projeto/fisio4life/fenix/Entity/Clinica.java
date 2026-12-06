@@ -9,7 +9,7 @@ public class Clinica {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_clinica", nullable = false)
-    private Integer id_clinica;
+    private Integer id;
 
     @OneToOne
     @JoinColumn(name = "fk_endereco", nullable = false, unique = true)
@@ -37,12 +37,12 @@ public class Clinica {
     public Clinica() {}
 
 
-    public Integer getId_clinica() {
-        return id_clinica;
+    public Integer getId() {
+        return id;
     }
 
-    public void setId_clinica(Integer id_clinica) {
-        this.id_clinica = id_clinica;
+    public void setId(Integer id) {
+        this.id = id;
     }
 
     public Endereco getEndereco() {

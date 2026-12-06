@@ -13,7 +13,7 @@ public class Agendamento {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_agendamento", nullable = false)
-    private Integer id_agendamento;
+    private Integer id;
 
     @ManyToOne
     @JoinColumn(name = "fk_clinica", nullable = false)
@@ -29,102 +29,71 @@ public class Agendamento {
 
     @ManyToOne
     @JoinColumn(name = "fk_servico_contratado", nullable = false)
-    private ServicoContratado servico_contratado;
+    private ServicoContratado servicoContratado;
 
     @Column(name = "data_agendamento", nullable = false)
-    private LocalDate data_agendamento;
+    private LocalDate dataAgendamento;
 
     @Column(name = "hora_inicio", nullable = false)
-    private LocalTime hora_inicio;
+    private LocalTime horaInicio;
 
     @Column(name = "hora_fim", nullable = false)
-    private LocalTime hora_fim;
+    private LocalTime horaFim;
 
     @Column(name = "status_agendamento", nullable = false, columnDefinition = "TINYINT")
-    private RegraStatusEnum status_agendamento;
+    private RegraStatusEnum statusAgendamento;
 
     @Column(name = "observacao", nullable = true, length = 255)
     private String observacao;
 
     public Agendamento() {}
 
-    public Integer getId_agendamento() {
-        return id_agendamento;
-    }
+    public Integer getId() { return id; }
+    public void setId(Integer id) { this.id = id; }
 
-    public void setId_agendamento(Integer id_agendamento) {
-        this.id_agendamento = id_agendamento;
-    }
+    public Clinica getClinica() { return clinica; }
+    public void setClinica(Clinica clinica) { this.clinica = clinica; }
 
-    public Clinica getClinica() {
-        return clinica;
-    }
+    public Fisioterapeuta getFisioterapeuta() { return fisioterapeuta; }
+    public void setFisioterapeuta(Fisioterapeuta fisioterapeuta) { this.fisioterapeuta = fisioterapeuta; }
 
-    public void setClinica(Clinica clinica) {
-        this.clinica = clinica;
-    }
+    public Paciente getPaciente() { return paciente; }
+    public void setPaciente(Paciente paciente) { this.paciente = paciente; }
 
-    public Fisioterapeuta getFisioterapeuta() {
-        return fisioterapeuta;
-    }
+    public ServicoContratado getServicoContratado() { return servicoContratado; }
+    public void setServicoContratado(ServicoContratado servicoContratado) { this.servicoContratado = servicoContratado; }
 
-    public void setFisioterapeuta(Fisioterapeuta fisioterapeuta) {
-        this.fisioterapeuta = fisioterapeuta;
-    }
+    public LocalDate getDataAgendamento() { return dataAgendamento; }
+    public void setDataAgendamento(LocalDate dataAgendamento) { this.dataAgendamento = dataAgendamento; }
 
-    public Paciente getPaciente() {
-        return paciente;
-    }
+    public LocalTime getHoraInicio() { return horaInicio; }
+    public void setHoraInicio(LocalTime horaInicio) { this.horaInicio = horaInicio; }
 
-    public void setPaciente(Paciente paciente) {
-        this.paciente = paciente;
-    }
+    public LocalTime getHoraFim() { return horaFim; }
+    public void setHoraFim(LocalTime horaFim) { this.horaFim = horaFim; }
 
-    public LocalDate getData_agendamento() {
-        return data_agendamento;
-    }
+    public RegraStatusEnum getStatusAgendamento() { return statusAgendamento; }
+    public void setStatusAgendamento(RegraStatusEnum statusAgendamento) { this.statusAgendamento = statusAgendamento; }
 
-    public void setData_agendamento(LocalDate data_agendamento) {
-        this.data_agendamento = data_agendamento;
-    }
+    // Legacy accessors (snake_case) for backward compatibility
+    public Integer getId_agendamento() { return getId(); }
+    public void setId_agendamento(Integer id_agendamento) { setId(id_agendamento); }
 
-    public LocalTime getHora_inicio() {
-        return hora_inicio;
-    }
+    public LocalDate getData_agendamento() { return getDataAgendamento(); }
+    public void setData_agendamento(LocalDate data_agendamento) { setDataAgendamento(data_agendamento); }
 
-    public void setHora_inicio(LocalTime hora_inicio) {
-        this.hora_inicio = hora_inicio;
-    }
+    public LocalTime getHora_inicio() { return getHoraInicio(); }
+    public void setHora_inicio(LocalTime hora_inicio) { setHoraInicio(hora_inicio); }
 
-    public LocalTime getHora_fim() {
-        return hora_fim;
-    }
+    public LocalTime getHora_fim() { return getHoraFim(); }
+    public void setHora_fim(LocalTime hora_fim) { setHoraFim(hora_fim); }
 
-    public void setHora_fim(LocalTime hora_fim) {
-        this.hora_fim = hora_fim;
-    }
+    public RegraStatusEnum getStatus_agendamento() { return getStatusAgendamento(); }
+    public void setStatus_agendamento(RegraStatusEnum status_agendamento) { setStatusAgendamento(status_agendamento); }
 
-    public ServicoContratado getServico_contratado() {
-        return servico_contratado;
-    }
+    public ServicoContratado getServico_contratado() { return getServicoContratado(); }
+    public void setServico_contratado(ServicoContratado servico_contratado) { setServicoContratado(servico_contratado); }
 
-    public void setServico_contratado(ServicoContratado servico_contratado) {
-        this.servico_contratado = servico_contratado;
-    }
-
-    public RegraStatusEnum getStatus_agendamento() {
-        return status_agendamento;
-    }
-
-    public void setStatus_agendamento(RegraStatusEnum status_agendamento) {
-        this.status_agendamento = status_agendamento;
-    }
-
-    public String getObservacao() {
-        return observacao;
-    }
-
-    public void setObservacao(String observacao) {
-        this.observacao = observacao;
-    }
+    public String getObservacao() { return observacao; }
+    public void setObservacao(String observacao) { this.observacao = observacao; }
 }

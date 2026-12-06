@@ -19,18 +19,18 @@ public final class PagamentoMapper {
 
         if (dto.getIdPaciente() != null) {
             Paciente ref = new Paciente();
-            ref.setId_paciente(dto.getIdPaciente());
+            ref.setId(dto.getIdPaciente());
             entity.setPaciente(ref);
         }
         if (dto.getIdServico() != null) {
             Servico ref = new Servico();
-            ref.setId_servico(dto.getIdServico());
+            ref.setId(dto.getIdServico());
             entity.setServico(ref);
         }
         entity.setValor(dto.getValor());
-        entity.setForma_pagamento(dto.getFormaPagamento());
-        entity.setStatus_pagamento(dto.getStatusPagamento() == null ? null : dto.getStatusPagamento().byteValue());
-        entity.setData_concluida(dto.getDataConcluida());
+        entity.setFormaPagamento(dto.getFormaPagamento());
+        entity.setStatusPagamento(dto.getStatusPagamento() == null ? null : dto.getStatusPagamento().byteValue());
+        entity.setDataConcluida(dto.getDataConcluida());
 
         return entity;
     }
@@ -39,13 +39,13 @@ public final class PagamentoMapper {
         if (entity == null) return null;
 
         PagamentoResponseDto dto = new PagamentoResponseDto();
-        dto.setIdPagamento(entity.getId_pagamento());
-        if (entity.getPaciente() != null) dto.setIdPaciente(entity.getPaciente().getId_paciente());
-        if (entity.getServico() != null) dto.setIdServico(entity.getServico().getId_servico());
+        dto.setIdPagamento(entity.getId());
+        if (entity.getPaciente() != null) dto.setIdPaciente(entity.getPaciente().getId());
+        if (entity.getServico() != null) dto.setIdServico(entity.getServico().getId());
         dto.setValor(entity.getValor());
-        dto.setFormaPagamento(entity.getForma_pagamento());
-        dto.setStatusPagamento(entity.getStatus_pagamento() == null ? null : entity.getStatus_pagamento().intValue());
-        dto.setDataConcluida(entity.getData_concluida());
+        dto.setFormaPagamento(entity.getFormaPagamento());
+        dto.setStatusPagamento(entity.getStatusPagamento() == null ? null : entity.getStatusPagamento().intValue());
+        dto.setDataConcluida(entity.getDataConcluida());
 
         return dto;
     }
