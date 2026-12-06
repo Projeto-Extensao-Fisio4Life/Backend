@@ -13,7 +13,7 @@ public class AgendaFisioterapeuta {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_agenda_fisioterapeuta", nullable = false)
-    private Integer id_agenda_fisioterapeuta;
+    private Integer id;
 
     @ManyToOne
     @JoinColumn(name = "fk_fisioterapeuta", nullable = false)
@@ -39,12 +39,12 @@ public class AgendaFisioterapeuta {
     @Column(name = "hora_fim", nullable = false)
     private LocalTime horaFim;
 
-    public Integer getId_agenda_fisioterapeuta() {
-        return id_agenda_fisioterapeuta;
+    public Integer getId() {
+        return id;
     }
 
-    public void setId_agenda_fisioterapeuta(Integer id_agenda_fisioterapeuta) {
-        this.id_agenda_fisioterapeuta = id_agenda_fisioterapeuta;
+    public void setId(Integer id) {
+        this.id = id;
     }
 
     public Fisioterapeuta getFisioterapeuta() {

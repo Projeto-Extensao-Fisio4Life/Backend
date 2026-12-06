@@ -19,10 +19,10 @@ public final class AgendaFisioterapeutaMapper {
         AgendaFisioterapeuta entity = new AgendaFisioterapeuta();
 
         Fisioterapeuta fisioterapeuta = new Fisioterapeuta();
-        fisioterapeuta.setId_fisioterapeuta(dto.getIdFisioterapeuta());
+        fisioterapeuta.setId(dto.getIdFisioterapeuta());
 
         Clinica clinica = new Clinica();
-        clinica.setId_clinica(dto.getIdClinica());
+        clinica.setId(dto.getIdClinica());
 
         entity.setFisioterapeuta(fisioterapeuta);
         entity.setClinica(clinica);
@@ -40,9 +40,9 @@ public final class AgendaFisioterapeutaMapper {
 
         AgendaFisioterapeutaResponseDto dto = new AgendaFisioterapeutaResponseDto();
 
-        dto.setIdAgendaFisioterapeuta(entity.getId_agenda_fisioterapeuta());
-        dto.setIdFisioterapeuta(entity.getFisioterapeuta().getId_fisioterapeuta());
-        dto.setIdClinica(entity.getClinica().getId_clinica());
+        dto.setIdAgendaFisioterapeuta(entity.getId());
+        dto.setIdFisioterapeuta(entity.getFisioterapeuta().getId());
+        dto.setIdClinica(entity.getClinica().getId());
         dto.setDiaSemana(entity.getDiaSemana());
         dto.setTipoRegra(entity.getTipoRegra());
         dto.setDataAgenda(entity.getDataAgenda());

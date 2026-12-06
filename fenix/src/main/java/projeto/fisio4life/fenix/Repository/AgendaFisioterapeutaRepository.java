@@ -9,10 +9,14 @@ import java.util.List;
 
 public interface AgendaFisioterapeutaRepository extends JpaRepository<AgendaFisioterapeuta, Integer> {
 
-    @Query("SELECT a FROM AgendaFisioterapeuta a WHERE a.fisioterapeuta.id_fisioterapeuta = :idFisioterapeuta")
+    @Query("SELECT a FROM AgendaFisioterapeuta a WHERE a.fisioterapeuta.id = :idFisioterapeuta")
     List<AgendaFisioterapeuta> findByFisioterapeutaId_fisioterapeuta(Integer idFisioterapeuta);
 
-    @Query("SELECT DISTINCT a.fisioterapeuta FROM AgendaFisioterapeuta a WHERE a.clinica.id_clinica = :idClinica")
+    // Compatibility alias used by tests and older code
+    @Query("SELECT a FROM AgendaFisioterapeuta a WHERE a.fisioterapeuta.id = :idFisioterapeuta")
+    List<AgendaFisioterapeuta> findByFisioterapeutaId(Integer idFisioterapeuta);
+
+    @Query("SELECT DISTINCT a.fisioterapeuta FROM AgendaFisioterapeuta a WHERE a.clinica.id = :idClinica")
     List<Fisioterapeuta> findFisioterapeutasByClinicaId(Integer idClinica);
 
 }
