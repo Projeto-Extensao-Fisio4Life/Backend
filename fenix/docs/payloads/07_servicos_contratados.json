@@ -1,0 +1,26 @@
+[
+  {
+    "idPaciente": 1,
+    "idServico": 2,
+    "sessoesContratadas": 10,
+    "dataHora": "2026-12-05T10:00:00",
+    "observacao": "Pacote de 10 sessões - 10 x R$ 250,00 = R$ 2.500,00",
+    "statusServico": "EM_ANDAMENTO"
+  },
+  {
+    "idPaciente": 2,
+    "idServico": 1,
+    "sessoesContratadas": 1,
+    "dataHora": "2026-12-05T10:05:00",
+    "observacao": "Sessão avulsa - R$ 280,00",
+    "statusServico": "EM_ANDAMENTO"
+  },
+  {
+    "idPaciente": 3,
+    "idServico": 2,
+    "sessoesContratadas": 10,
+    "dataHora": "2026-12-05T10:10:00",
+    "observacao": "Pacote de 10 sessões - 10 x R$ 250,00 = R$ 2.500,00",
+    "statusServico": "EM_ANDAMENTO"
+  }
+]

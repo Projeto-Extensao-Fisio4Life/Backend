@@ -43,9 +43,9 @@ class JwtServiceTest {
     void deveGerarTokenParaUsuario() {
         // Arrange
         Usuario usuario = new Usuario();
-        usuario.setId_usuario(1);
+        usuario.setId(1);
         usuario.setNome("Usuário Teste");
-        usuario.setTipo_usuario(TipoUsuarioEnum.DONO_CLINICA);
+        usuario.setTipoUsuario(TipoUsuarioEnum.DONO_CLINICA);
 
         String token = jwtService.gerarToken(usuario);
 
@@ -81,12 +81,12 @@ class JwtServiceTest {
 
         // Arrange
         Usuario usuario = new Usuario();
-        usuario.setId_usuario(1);
+        usuario.setId(1);
         usuario.setNome("Fisioterapeuta Teste");
-        usuario.setTipo_usuario(TipoUsuarioEnum.FISIOTERAPEUTA);
+        usuario.setTipoUsuario(TipoUsuarioEnum.FISIOTERAPEUTA);
 
         Fisioterapeuta fisioterapeuta = new Fisioterapeuta();
-        fisioterapeuta.setId_fisioterapeuta(10);
+        fisioterapeuta.setId(10);
 
         String token = jwtService.gerarToken(usuario, fisioterapeuta);
 
@@ -123,12 +123,12 @@ class JwtServiceTest {
 
         // Arrange
         Usuario usuario = new Usuario();
-        usuario.setId_usuario(2);
+        usuario.setId(2);
         usuario.setNome("Paciente Teste");
-        usuario.setTipo_usuario(TipoUsuarioEnum.PACIENTE);
+        usuario.setTipoUsuario(TipoUsuarioEnum.PACIENTE);
 
         Paciente paciente = new Paciente();
-        paciente.setId_paciente(20);
+        paciente.setId(20);
 
         String token = jwtService.gerarToken(usuario, paciente);
 

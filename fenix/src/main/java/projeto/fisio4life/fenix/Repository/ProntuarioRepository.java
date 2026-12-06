@@ -6,6 +6,6 @@ import org.springframework.data.repository.query.Param;
 import projeto.fisio4life.fenix.Entity.Prontuario;
 
 public interface ProntuarioRepository extends JpaRepository<Prontuario, Integer> {
-    @Query("SELECT CASE WHEN COUNT(p) > 0 THEN true ELSE false END FROM Prontuario p WHERE p.paciente.id_paciente = :idPaciente AND (:idAtual IS NULL OR p.id_prontuario <> :idAtual)")
+    @Query("SELECT CASE WHEN COUNT(p) > 0 THEN true ELSE false END FROM Prontuario p WHERE p.paciente.id = :idPaciente AND (:idAtual IS NULL OR p.id <> :idAtual)")
     boolean existeOutroProntuarioDoPaciente(@Param("idPaciente") Integer idPaciente, @Param("idAtual") Integer idAtual);
 }

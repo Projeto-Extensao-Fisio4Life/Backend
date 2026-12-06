@@ -15,11 +15,11 @@ public interface BloqueioAgendaRepository extends JpaRepository<BloqueioAgenda, 
     @Query("""
         SELECT CASE WHEN COUNT(b) > 0 THEN true ELSE false END
         FROM BloqueioAgenda b
-        WHERE b.fisioterapeuta.id_fisioterapeuta = :idFisioterapeuta
-          AND (b.clinica IS NULL OR :idClinica IS NULL OR b.clinica.id_clinica = :idClinica)
-          AND b.data_inicio < :dataFim
-          AND b.data_fim > :dataInicio
-          AND (:idAtual IS NULL OR b.id_bloqueio <> :idAtual)
+        WHERE b.fisioterapeuta.id = :idFisioterapeuta
+          AND (b.clinica IS NULL OR :idClinica IS NULL OR b.clinica.id = :idClinica)
+          AND b.dataInicio < :dataFim
+          AND b.dataFim > :dataInicio
+          AND (:idAtual IS NULL OR b.id <> :idAtual)
         """)
     boolean existeConflito(@Param("idFisioterapeuta") Integer idFisioterapeuta,
                            @Param("idClinica") Integer idClinica,
@@ -30,17 +30,17 @@ public interface BloqueioAgendaRepository extends JpaRepository<BloqueioAgenda, 
     @Query("""
         SELECT CASE WHEN COUNT(b) > 0 THEN true ELSE false END
         FROM BloqueioAgenda b
-        WHERE b.fisioterapeuta.id_fisioterapeuta = :idFisioterapeuta
-          AND b.tipo_bloqueio = :tipoBloqueio
-          AND b.data_inicio < :dataFim
-          AND b.data_fim > :dataInicio
+        WHERE b.fisioterapeuta.id = :idFisioterapeuta
+          AND b.tipoBloqueio = :tipoBloqueio
+          AND b.dataInicio < :dataFim
+          AND b.dataFim > :dataInicio
         """)
     boolean existeConflitoPorTipo(@Param("idFisioterapeuta") Integer idFisioterapeuta,
                                   @Param("dataInicio") LocalDateTime dataInicio,
                                   @Param("dataFim") LocalDateTime dataFim,
                                   @Param("tipoBloqueio") TipoBloqueioEnum tipoBloqueio);
 
-    @Query("SELECT b FROM BloqueioAgenda b WHERE b.fisioterapeuta.id_fisioterapeuta = :idFisioterapeuta")
+    @Query("SELECT b FROM BloqueioAgenda b WHERE b.fisioterapeuta.id = :idFisioterapeuta")
     List<BloqueioAgenda> findByFisioterapeutaId(@Param("idFisioterapeuta") Integer idFisioterapeuta);
 
 }

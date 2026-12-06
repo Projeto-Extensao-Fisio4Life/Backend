@@ -18,14 +18,14 @@ public final class DocumentoProntuarioMapper {
 
         if (dto.getIdProntuario() != null) {
             Prontuario ref = new Prontuario();
-            ref.setId_prontuario(dto.getIdProntuario());
+            ref.setId(dto.getIdProntuario());
             entity.setProntuario(ref);
         }
-        entity.setNome_arquivo(dto.getNomeArquivo());
-        entity.setTipo_documento(dto.getTipoDocumento());
-        entity.setS3_key(dto.getS3Key());
-        entity.setUrl_documento(dto.getUrlDocumento());
-        entity.setData_upload(dto.getDataUpload());
+        entity.setNomeArquivo(dto.getNomeArquivo());
+        entity.setTipoDocumento(dto.getTipoDocumento());
+        entity.setS3Key(dto.getS3Key());
+        entity.setUrlDocumento(dto.getUrlDocumento());
+        entity.setDataUpload(dto.getDataUpload());
 
         return entity;
     }
@@ -34,13 +34,13 @@ public final class DocumentoProntuarioMapper {
         if (entity == null) return null;
 
         DocumentoProntuarioResponseDto dto = new DocumentoProntuarioResponseDto();
-        dto.setIdDocumento(entity.getId_documento());
-        if (entity.getProntuario() != null) dto.setIdProntuario(entity.getProntuario().getId_prontuario());
-        dto.setNomeArquivo(entity.getNome_arquivo());
-        dto.setTipoDocumento(entity.getTipo_documento());
-        dto.setS3Key(entity.getS3_key());
-        dto.setUrlDocumento(entity.getUrl_documento());
-        dto.setDataUpload(entity.getData_upload());
+        dto.setIdDocumento(entity.getId());
+        if (entity.getProntuario() != null) dto.setIdProntuario(entity.getProntuario().getId());
+        dto.setNomeArquivo(entity.getNomeArquivo());
+        dto.setTipoDocumento(entity.getTipoDocumento());
+        dto.setS3Key(entity.getS3Key());
+        dto.setUrlDocumento(entity.getUrlDocumento());
+        dto.setDataUpload(entity.getDataUpload());
 
         return dto;
     }

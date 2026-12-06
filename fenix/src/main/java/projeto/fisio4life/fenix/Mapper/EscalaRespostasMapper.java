@@ -19,15 +19,15 @@ public final class EscalaRespostasMapper {
 
         if (dto.getIdEscalaProntuario() != null) {
             EscalaProntuario ref = new EscalaProntuario();
-            ref.setId_escala_prontuario(dto.getIdEscalaProntuario());
-            entity.setEscala_prontuario(ref);
+            ref.setId(dto.getIdEscalaProntuario());
+            entity.setEscalaProntuario(ref);
         }
         if (dto.getIdEscalaPerguntas() != null) {
             EscalaPerguntas ref = new EscalaPerguntas();
-            ref.setId_escala_perguntas(dto.getIdEscalaPerguntas());
-            entity.setEscala_perguntas(ref);
+            ref.setId(dto.getIdEscalaPerguntas());
+            entity.setEscalaPerguntas(ref);
         }
-        entity.setValor_resposta(dto.getValorResposta());
+        entity.setValorResposta(dto.getValorResposta());
 
         return entity;
     }
@@ -36,10 +36,10 @@ public final class EscalaRespostasMapper {
         if (entity == null) return null;
 
         EscalaRespostasResponseDto dto = new EscalaRespostasResponseDto();
-        dto.setIdEscalaRespostas(entity.getId_escala_respostas());
-        if (entity.getEscala_prontuario() != null) dto.setIdEscalaProntuario(entity.getEscala_prontuario().getId_escala_prontuario());
-        if (entity.getEscala_perguntas() != null) dto.setIdEscalaPerguntas(entity.getEscala_perguntas().getId_escala_perguntas());
-        dto.setValorResposta(entity.getValor_resposta());
+        dto.setIdEscalaRespostas(entity.getId());
+        if (entity.getEscalaProntuario() != null) dto.setIdEscalaProntuario(entity.getEscalaProntuario().getId());
+        if (entity.getEscalaPerguntas() != null) dto.setIdEscalaPerguntas(entity.getEscalaPerguntas().getId());
+        dto.setValorResposta(entity.getValorResposta());
 
         return dto;
     }

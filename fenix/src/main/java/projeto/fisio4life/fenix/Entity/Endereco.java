@@ -9,7 +9,7 @@ public class Endereco {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_endereco", nullable = false)
-    private Integer id_endereco;
+    private Integer id;
 
     @Column(name = "logradouro", nullable = false, length = 45)
     private String logradouro;
@@ -30,8 +30,8 @@ public class Endereco {
     private String cep;
 
     public Endereco() {}
-    public Integer getId_endereco() { return id_endereco; }
-    public void setId_endereco(Integer valor) { this.id_endereco = valor; }
+    public Integer getId() { return id; }
+    public void setId(Integer valor) { this.id = valor; }
     public String getLogradouro() { return logradouro; }
     public void setLogradouro(String valor) { this.logradouro = valor; }
     public Integer getNumero() { return numero; }

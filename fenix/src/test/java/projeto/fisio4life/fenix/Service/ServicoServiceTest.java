@@ -30,12 +30,12 @@ class ServicoServiceTest {
 
     private Servico criarServicoTeste() {
         Servico servico = new Servico();
-        servico.setId_servico(1);
+        servico.setId(1);
         servico.setNome("Pacote 10 Sessões");
-        servico.setQuantidade_sessoes(10);
+        servico.setQuantidadeSessoes(10);
         servico.setTipo("Pacote");
-        servico.setStatus_servico(RegraStatusEnum.ATIVO);
-        servico.setValor_sessao(new BigDecimal("250.00"));
+        servico.setStatusServico(RegraStatusEnum.ATIVO);
+        servico.setValorSessao(new BigDecimal("250.00"));
         return servico;
     }
 
@@ -57,7 +57,7 @@ class ServicoServiceTest {
             // Then
             Assertions.assertNotNull(resultado);
             Assertions.assertEquals("Pacote 10 Sessões", resultado.getNome());
-            Assertions.assertEquals(new BigDecimal("250.00"), resultado.getValor_sessao());
+            Assertions.assertEquals(new BigDecimal("250.00"), resultado.getValorSessao());
             Mockito.verify(servicoRepository, Mockito.times(1)).save(servico);
         }
 
@@ -96,7 +96,7 @@ class ServicoServiceTest {
 
             // Then
             Assertions.assertNotNull(resultado);
-            Assertions.assertEquals(1, resultado.getId_servico());
+            Assertions.assertEquals(1, resultado.getId());
         }
 
         @Test
@@ -160,10 +160,10 @@ class ServicoServiceTest {
 
             Servico novosDados = new Servico();
             novosDados.setNome("Pacote 10 Sessões");
-            novosDados.setQuantidade_sessoes(12);
+            novosDados.setQuantidadeSessoes(12);
             novosDados.setTipo("Pacote");
-            novosDados.setStatus_servico(RegraStatusEnum.INATIVO);
-            novosDados.setValor_sessao(new BigDecimal("280.00"));
+            novosDados.setStatusServico(RegraStatusEnum.INATIVO);
+            novosDados.setValorSessao(new BigDecimal("280.00"));
 
             Mockito.when(servicoRepository.findById(id)).thenReturn(Optional.of(existente));
             Mockito.when(servicoRepository.existeNomeEmOutroServico("Pacote 10 Sessões",id)).thenReturn(false);
@@ -176,10 +176,10 @@ class ServicoServiceTest {
             Assertions.assertNotNull(resultado);
             Assertions.assertAll(
                     () -> Assertions.assertEquals("Pacote 10 Sessões", resultado.getNome()),
-                    () -> Assertions.assertEquals(12, resultado.getQuantidade_sessoes()),
+                    () -> Assertions.assertEquals(12, resultado.getQuantidadeSessoes()),
                     () -> Assertions.assertEquals("Pacote", resultado.getTipo()),
-                    () -> Assertions.assertEquals(RegraStatusEnum.INATIVO, resultado.getStatus_servico()),
-                    () -> Assertions.assertEquals(new BigDecimal("280.00"), resultado.getValor_sessao())
+                    () -> Assertions.assertEquals(RegraStatusEnum.INATIVO, resultado.getStatusServico()),
+                    () -> Assertions.assertEquals(new BigDecimal("280.00"), resultado.getValorSessao())
             );
             Mockito.verify(servicoRepository, Mockito.times(1)).save(existente);
         }
@@ -208,7 +208,7 @@ class ServicoServiceTest {
             Servico existente = criarServicoTeste();
 
             Servico outroServico = new Servico();
-            outroServico.setId_servico(2);
+            outroServico.setId(2);
             outroServico.setNome("Sessão Avulsa");
 
             Servico novosDados = new Servico();
@@ -245,7 +245,7 @@ class ServicoServiceTest {
             servicoService.excluir(id);
 
             // Then
-            Assertions.assertEquals(RegraStatusEnum.INATIVO, existente.getStatus_servico());
+            Assertions.assertEquals(RegraStatusEnum.INATIVO, existente.getStatusServico());
             Mockito.verify(servicoRepository, Mockito.times(1)).save(existente);
             Mockito.verify(servicoRepository, Mockito.never()).delete(Mockito.any());
         }

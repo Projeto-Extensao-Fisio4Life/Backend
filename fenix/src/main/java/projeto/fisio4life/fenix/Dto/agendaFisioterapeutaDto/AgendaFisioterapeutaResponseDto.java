@@ -3,6 +3,7 @@ package projeto.fisio4life.fenix.Dto.agendaFisioterapeutaDto;
 import projeto.fisio4life.fenix.Enum.TipoRegraAgendaFisioterapeutaEnum;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 
 public class AgendaFisioterapeutaResponseDto {
@@ -13,8 +14,8 @@ public class AgendaFisioterapeutaResponseDto {
     private Integer diaSemana;
     private TipoRegraAgendaFisioterapeutaEnum tipoRegra;
     private LocalDate dataAgenda;
-    private String horaInicio;
-    private String horaFim;
+    private LocalTime horaInicio;
+    private LocalTime horaFim;
 
     // Alertas de agendamentos futuros impactados, sem cancelar os agendamentos
     private List<AgendamentoImpactado> alertasAgendamento;
@@ -67,19 +68,19 @@ public class AgendaFisioterapeutaResponseDto {
         this.dataAgenda = dataAgenda;
     }
 
-    public String getHoraInicio() {
+    public LocalTime getHoraInicio() {
         return horaInicio;
     }
 
-    public void setHoraInicio(String horaInicio) {
+    public void setHoraInicio(LocalTime horaInicio) {
         this.horaInicio = horaInicio;
     }
 
-    public String getHoraFim() {
+    public LocalTime getHoraFim() {
         return horaFim;
     }
 
-    public void setHoraFim(String horaFim) {
+    public void setHoraFim(LocalTime horaFim) {
         this.horaFim = horaFim;
     }
 
@@ -95,8 +96,8 @@ public class AgendaFisioterapeutaResponseDto {
     public static class AgendamentoImpactado {
         private Integer idAgendamento;
         private String data;
-        private String horaInicio;
-        private String horaFim;
+        private java.time.LocalTime horaInicio;
+        private java.time.LocalTime horaFim;
         private String nomePaciente;
 
         public Integer getIdAgendamento() {
@@ -115,19 +116,19 @@ public class AgendaFisioterapeutaResponseDto {
             this.data = data;
         }
 
-        public String getHoraInicio() {
+        public java.time.LocalTime getHoraInicio() {
             return horaInicio;
         }
 
-        public void setHoraInicio(String horaInicio) {
+        public void setHoraInicio(java.time.LocalTime horaInicio) {
             this.horaInicio = horaInicio;
         }
 
-        public String getHoraFim() {
+        public java.time.LocalTime getHoraFim() {
             return horaFim;
         }
 
-        public void setHoraFim(String horaFim) {
+        public void setHoraFim(java.time.LocalTime horaFim) {
             this.horaFim = horaFim;
         }
 

@@ -45,7 +45,7 @@ private final SessaoRepository sessaoRepository;
     public Evolucao atualizar(Integer id, Evolucao entity) {
         Evolucao existente = buscarPorId(id);
         validar(entity, id);
-        existente.setData_evolucao(entity.getData_evolucao());
+        existente.setDataEvolucao(entity.getDataEvolucao());
         existente.setConduta(entity.getConduta());
         existente.setAvaliacao(entity.getAvaliacao());
         existente.setObservacao(entity.getObservacao());
@@ -69,17 +69,17 @@ private final SessaoRepository sessaoRepository;
     private void validar(Evolucao entity, Integer idAtual) {
         if (entity == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Evolucao não pode ser nulo.");
-        if (entity.getSessao() == null || entity.getSessao().getId_sessao() == null)
+        if (entity.getSessao() == null || entity.getSessao().getId() == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "idSessao é obrigatório.");
-        entity.setSessao(sessaoRepository.findById(entity.getSessao().getId_sessao()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Sessão não encontrada.")));
-        if (entity.getProntuario() == null || entity.getProntuario().getId_prontuario() == null)
+        entity.setSessao(sessaoRepository.findById(entity.getSessao().getId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Sessão não encontrada.")));
+        if (entity.getProntuario() == null || entity.getProntuario().getId() == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "idProntuario é obrigatório.");
-        entity.setProntuario(prontuarioRepository.findById(entity.getProntuario().getId_prontuario()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Prontuário não encontrado.")));
-        Integer idPacienteSessao = entity.getSessao().getAgendamento().getPaciente().getId_paciente();
-        Integer idPacienteProntuario = entity.getProntuario().getPaciente().getId_paciente();
+        entity.setProntuario(prontuarioRepository.findById(entity.getProntuario().getId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Prontuário não encontrado.")));
+        Integer idPacienteSessao = entity.getSessao().getAgendamento().getPaciente().getId();
+        Integer idPacienteProntuario = entity.getProntuario().getPaciente().getId();
         if (!idPacienteSessao.equals(idPacienteProntuario))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A sessão e o prontuário devem pertencer ao mesmo paciente.");
-        if (entity.getData_evolucao() == null)
+        if (entity.getDataEvolucao() == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Data da evolução é obrigatória.");
         validarTexto(entity.getConduta(), "Conduta", 255);
         validarTexto(entity.getAvaliacao(), "Avaliação", 255);

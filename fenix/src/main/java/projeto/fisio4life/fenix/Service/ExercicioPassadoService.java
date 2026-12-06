@@ -46,8 +46,8 @@ this.exercicioRepository = exercicioRepository;
         ExercicioPassado existente = buscarPorId(id);
         validar(entity, id);
         existente.setSegmento(entity.getSegmento());
-existente.setQuantidade_series(entity.getQuantidade_series());
-existente.setQuantidade_repeticoes(entity.getQuantidade_repeticoes());
+existente.setQuantidadeSeries(entity.getQuantidadeSeries());
+existente.setQuantidadeRepeticoes(entity.getQuantidadeRepeticoes());
 existente.setCarga(entity.getCarga());
 existente.setTempo(entity.getTempo());
 existente.setLocal(entity.getLocal());
@@ -71,17 +71,17 @@ existente.setEvolucao(entity.getEvolucao());
     private void validar(ExercicioPassado entity, Integer idAtual) {
         if (entity == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "ExercicioPassado não pode ser nulo.");
-        if (entity.getExercicio() == null || entity.getExercicio().getId_exercicio() == null)
+        if (entity.getExercicio() == null || entity.getExercicio().getId() == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "idExercicio é obrigatório.");
-        if (entity.getEvolucao() == null || entity.getEvolucao().getId_evolucao() == null)
+        if (entity.getEvolucao() == null || entity.getEvolucao().getIdEvolucao() == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "idEvolucao é obrigatório.");
-        entity.setExercicio(exercicioRepository.findById(entity.getExercicio().getId_exercicio()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Exercício não encontrado.")));
-        entity.setEvolucao(evolucaoRepository.findById(entity.getEvolucao().getId_evolucao()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Evolução não encontrada.")));
+        entity.setExercicio(exercicioRepository.findById(entity.getExercicio().getId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Exercício não encontrado.")));
+        entity.setEvolucao(evolucaoRepository.findById(entity.getEvolucao().getIdEvolucao()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Evolução não encontrada.")));
         validarTexto(entity.getSegmento(), "Segmento", 45);
         validarTexto(entity.getLocal(), "Local", 45);
-        if (entity.getQuantidade_series() == null || entity.getQuantidade_series() < 0)
+        if (entity.getQuantidadeSeries() == null || entity.getQuantidadeSeries() < 0)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Quantidade de séries não pode ser negativa.");
-        if (entity.getQuantidade_repeticoes() == null || entity.getQuantidade_repeticoes() < 0)
+        if (entity.getQuantidadeRepeticoes() == null || entity.getQuantidadeRepeticoes() < 0)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Quantidade de repetições não pode ser negativa.");
         if (entity.getCarga() == null || entity.getCarga() < 0)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Carga não pode ser negativa.");

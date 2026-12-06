@@ -10,7 +10,6 @@ import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.server.ResponseStatusException;
-import projeto.fisio4life.fenix.Entity.Clinica;
 import projeto.fisio4life.fenix.Entity.Escala;
 import projeto.fisio4life.fenix.Entity.EscalaPerguntas;
 import projeto.fisio4life.fenix.Repository.EscalaPerguntasRepository;
@@ -19,7 +18,6 @@ import projeto.fisio4life.fenix.Repository.EscalaRepository;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
 @ExtendWith(MockitoExtension.class)
 class EscalaPerguntasServiceTest {
 
@@ -35,12 +33,12 @@ class EscalaPerguntasServiceTest {
     private EscalaPerguntas criarEscalPerguntasTeste(){
         EscalaPerguntas escalaPerguntas = new EscalaPerguntas();
 
-        escalaPerguntas.setId_escala_perguntas(1);
-        escalaPerguntas.setTitulo_pergunta("Como está o nivel da sua dor no atual momento");
-        escalaPerguntas.setTipo_dado("Numerico");
+        escalaPerguntas.setId(1);
+        escalaPerguntas.setTituloPergunta("Como está o nivel da sua dor no atual momento");
+        escalaPerguntas.setTipoDado("Numerico");
 
         Escala escala = new Escala();
-        escala.setId_escala(1);
+        escala.setId(1);
         escala.setNome("Escala pós-operatorio joelho");
         escala.setDescricao("Escala para o pós-operatorio do Pedro Henrique");
 
@@ -59,7 +57,7 @@ class EscalaPerguntasServiceTest {
             // Given
             EscalaPerguntas escalaPerguntas = criarEscalPerguntasTeste();
 
-            Mockito.when(escalaRepository.findById(escalaPerguntas.getEscala().getId_escala())).thenReturn(Optional.of(escalaPerguntas.getEscala()));
+            Mockito.when(escalaRepository.findById(escalaPerguntas.getEscala().getId())).thenReturn(Optional.of(escalaPerguntas.getEscala()));
             Mockito.when(escalaPerguntasRepository.save(Mockito.any(EscalaPerguntas.class))).thenAnswer(i -> i.getArgument(0));
 
             // When
@@ -67,7 +65,7 @@ class EscalaPerguntasServiceTest {
 
             // Then
             Mockito.verify(escalaPerguntasRepository, Mockito.times(1)).save(escalaPerguntas);
-            Assertions.assertEquals(1, resultado.getId_escala_perguntas());
+            Assertions.assertEquals(1, resultado.getId());
 
         }
 
@@ -89,7 +87,7 @@ class EscalaPerguntasServiceTest {
             EscalaPerguntas resultado = escalaPerguntasService.buscarPorId(1);
 
             // Then
-            Assertions.assertEquals(1, resultado.getId_escala_perguntas());
+            Assertions.assertEquals(1, resultado.getId());
 
         }
 
@@ -118,12 +116,12 @@ class EscalaPerguntasServiceTest {
             EscalaPerguntas existente = criarEscalPerguntasTeste();
 
             EscalaPerguntas novosDadosEscala = new EscalaPerguntas();
-            novosDadosEscala.setId_escala_perguntas(id);
-            novosDadosEscala.setTitulo_pergunta("Como está o nivel da sua dor no atual momento");
-            novosDadosEscala.setTipo_dado("Numerico");
+            novosDadosEscala.setId(id);
+            novosDadosEscala.setTituloPergunta("Como está o nivel da sua dor no atual momento");
+            novosDadosEscala.setTipoDado("Numerico");
 
             Escala escala = new Escala();
-            escala.setId_escala(1);
+            escala.setId(1);
             escala.setNome("Escala pós-operatorio joelho");
             escala.setDescricao("Escala para o pós-operatorio do Matheus Valle");
 
@@ -131,14 +129,14 @@ class EscalaPerguntasServiceTest {
 
             Mockito.when(escalaPerguntasRepository.findById(id)).thenReturn(Optional.of(existente));
 
-            Mockito.when(escalaRepository.findById(novosDadosEscala.getEscala().getId_escala())).thenReturn(Optional.of(novosDadosEscala.getEscala()));
+            Mockito.when(escalaRepository.findById(novosDadosEscala.getEscala().getId())).thenReturn(Optional.of(novosDadosEscala.getEscala()));
             Mockito.when(escalaPerguntasRepository.save(Mockito.any(EscalaPerguntas.class))).thenAnswer(i -> i.getArgument(0));
 
             EscalaPerguntas resultado = escalaPerguntasService.atualizar(id, novosDadosEscala);
 
             Assertions.assertNotNull(resultado);
             Mockito.verify(escalaPerguntasRepository, Mockito.times(1)).save(existente);
-            Assertions.assertEquals(1, resultado.getId_escala_perguntas());
+            Assertions.assertEquals(1, resultado.getId());
 
         }
 

@@ -12,18 +12,18 @@ public class AuthMapper {
 
     public static AuthResponseDto toResponse(Usuario usuario, Fisioterapeuta fisioterapeuta, String token) {
         return new AuthFisioterapeutaResponseDto(
-                usuario.getId_usuario(),
-                usuario.getEndereco().getId_endereco(),
+                usuario.getId(),
+                usuario.getEndereco().getId(),
                 usuario.getNome(),
-                usuario.getData_nascimento(),
+                usuario.getDataNascimento(),
                 usuario.getEmail(),
                 usuario.getCelular(),
                 usuario.getTelefone(),
-                usuario.getTipo_usuario(),
-                usuario.getData_cadastro(),
-                usuario.getStatus_usuario(),
+                usuario.getTipoUsuario(),
+                usuario.getDataCadastro(),
+                usuario.getStatusUsuario(),
                 token,
-                fisioterapeuta.getId_fisioterapeuta(),
+                fisioterapeuta.getId(),
                 fisioterapeuta.getCrefito(),
                 fisioterapeuta.getEspecialidade(),
                 fisioterapeuta.getCnpj()
@@ -32,16 +32,16 @@ public class AuthMapper {
     }
     public static AuthResponseDto toResponse(Usuario usuario, String token) {
         return new AuthResponseDto(
-                usuario.getId_usuario(),
-                usuario.getEndereco().getId_endereco(),
+                usuario.getId(),
+                usuario.getEndereco().getId(),
                 usuario.getNome(),
-                usuario.getData_nascimento(),
+                usuario.getDataNascimento(),
                 usuario.getEmail(),
                 usuario.getCelular(),
                 usuario.getTelefone(),
-                usuario.getTipo_usuario(),
-                usuario.getData_cadastro(),
-                usuario.getStatus_usuario(),
+                usuario.getTipoUsuario(),
+                usuario.getDataCadastro(),
+                usuario.getStatusUsuario(),
                 token
         );
 
@@ -49,20 +49,20 @@ public class AuthMapper {
 
     public static AuthResponseDto toResponse(Usuario usuario, Paciente paciente, String token) {
         return new AuthPacienteResponseDto(
-                usuario.getId_usuario(),
-                usuario.getEndereco().getId_endereco(),
+                usuario.getId(),
+                usuario.getEndereco().getId(),
                 usuario.getNome(),
-                usuario.getData_nascimento(),
+                usuario.getDataNascimento(),
                 usuario.getEmail(),
                 usuario.getCelular(),
                 usuario.getTelefone(),
-                usuario.getTipo_usuario(),
-                usuario.getData_cadastro(),
-                usuario.getStatus_usuario(),
+                usuario.getTipoUsuario(),
+                usuario.getDataCadastro(),
+                usuario.getStatusUsuario(),
                 token,
-                paciente.getId_paciente(),
+                paciente.getId(),
                 paciente.getCpf(),
-                paciente.getPermite_atendimento_grupo()
+                paciente.getPermiteAtendimentoGrupo()
         );
 
     }

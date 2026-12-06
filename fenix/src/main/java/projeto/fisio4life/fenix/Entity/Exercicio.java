@@ -9,7 +9,7 @@ public class Exercicio {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_exercicio", nullable = false)
-    private Integer id_exercicio;
+    private Integer id;
 
     @Column(name = "categoria", nullable = false, length = 45)
     private String categoria;
@@ -18,8 +18,8 @@ public class Exercicio {
     private String nome;
 
     public Exercicio() {}
-    public Integer getId_exercicio() { return id_exercicio; }
-    public void setId_exercicio(Integer valor) { this.id_exercicio = valor; }
+    public Integer getId() { return id; }
+    public void setId(Integer valor) { this.id = valor; }
     public String getCategoria() { return categoria; }
     public void setCategoria(String valor) { this.categoria = valor; }
     public String getNome() { return nome; }

@@ -42,8 +42,8 @@ this.pacienteRepository = pacienteRepository;
     public Prontuario atualizar(Integer id, Prontuario entity) {
         Prontuario existente = buscarPorId(id);
         validar(entity, id);
-        existente.setStatus_prontuario(entity.getStatus_prontuario());
-existente.setObservacao_inicial(entity.getObservacao_inicial());
+        existente.setStatusProntuario(entity.getStatusProntuario());
+existente.setObservacaoInicial(entity.getObservacaoInicial());
 existente.setPaciente(entity.getPaciente());
         return prontuarioRepository.save(existente);
     }
@@ -63,12 +63,12 @@ existente.setPaciente(entity.getPaciente());
     private void validar(Prontuario entity, Integer idAtual) {
         if (entity == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Prontuario não pode ser nulo.");
-        if (entity.getPaciente() == null || entity.getPaciente().getId_paciente() == null)
+        if (entity.getPaciente() == null || entity.getPaciente().getId() == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "idPaciente é obrigatório.");
-        entity.setPaciente(pacienteRepository.findById(entity.getPaciente().getId_paciente()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Paciente não encontrado.")));
-        if (entity.getStatus_prontuario() == null)
+        entity.setPaciente(pacienteRepository.findById(entity.getPaciente().getId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Paciente não encontrado.")));
+        if (entity.getStatusProntuario() == null || entity.getStatusProntuario().isBlank())
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Status do prontuário é obrigatório.");
-        if (prontuarioRepository.existeOutroProntuarioDoPaciente(entity.getPaciente().getId_paciente(), idAtual))
+        if (prontuarioRepository.existeOutroProntuarioDoPaciente(entity.getPaciente().getId(), idAtual))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "O paciente já possui prontuário.");
     }
 

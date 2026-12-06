@@ -9,7 +9,7 @@ public class Escala {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_escala", nullable = false)
-    private Integer id_escala;
+    private Integer id;
 
     @Column(name = "nome", nullable = false, length = 45)
     private String nome;
@@ -18,8 +18,8 @@ public class Escala {
     private String descricao;
 
     public Escala() {}
-    public Integer getId_escala() { return id_escala; }
-    public void setId_escala(Integer valor) { this.id_escala = valor; }
+    public Integer getId() { return id; }
+    public void setId(Integer valor) { this.id = valor; }
     public String getNome() { return nome; }
     public void setNome(String valor) { this.nome = valor; }
     public String getDescricao() { return descricao; }

@@ -25,7 +25,7 @@ public final class ExercicioMapper {
         if (entity == null) return null;
 
         ExercicioResponseDto dto = new ExercicioResponseDto();
-        dto.setIdExercicio(entity.getId_exercicio());
+        dto.setId(entity.getId());
         dto.setCategoria(entity.getCategoria());
         dto.setNome(entity.getNome());
 

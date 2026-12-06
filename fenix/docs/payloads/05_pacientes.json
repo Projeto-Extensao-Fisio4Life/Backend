@@ -1,0 +1,68 @@
+[
+  {
+    "usuario": {
+      "endereco": {
+        "logradouro": "Rua Harmonia",
+        "numero": 10,
+        "bairro": "Pinheiros",
+        "cidade": "São Paulo",
+        "estado": "SP",
+        "cep": "05422-000"
+      },
+      "nome": "João Pedro Lima",
+      "dataNascimento": "1998-01-15",
+      "senha": "Senha@123",
+      "email": "joao.lima@email.com",
+      "celular": "(11)97777-0003",
+      "telefone": "(11)3555-0001",
+      "tipoUsuario": "PACIENTE",
+      "statusUsuario": "ATIVO"
+    },
+    "cpf": "12345678901",
+    "permiteAtendimentoGrupo": false
+  },
+  {
+    "usuario": {
+      "endereco": {
+        "logradouro": "Rua João Cachoeira",
+        "numero": 20,
+        "bairro": "Itaim Bibi",
+        "cidade": "São Paulo",
+        "estado": "SP",
+        "cep": "04533-000"
+      },
+      "nome": "Ana Beatriz Costa",
+      "dataNascimento": "2001-09-30",
+      "senha": "Senha@123",
+      "email": "ana.costa@email.com",
+      "celular": "(11)97777-0004",
+      "telefone": "(11)3555-0002",
+      "tipoUsuario": "PACIENTE",
+      "statusUsuario": "ATIVO"
+    },
+    "cpf": "23456789012",
+    "permiteAtendimentoGrupo": false
+  },
+  {
+    "usuario": {
+      "endereco": {
+        "logradouro": "Rua Cardoso de Almeida",
+        "numero": 30,
+        "bairro": "Perdizes",
+        "cidade": "São Paulo",
+        "estado": "SP",
+        "cep": "05011-000"
+      },
+      "nome": "Lucas Martins",
+      "dataNascimento": "1979-04-18",
+      "senha": "Senha@123",
+      "email": "lucas.martins@email.com",
+      "celular": "(11)97777-0005",
+      "telefone": "(11)3555-0003",
+      "tipoUsuario": "PACIENTE",
+      "statusUsuario": "ATIVO"
+    },
+    "cpf": "34567890123",
+    "permiteAtendimentoGrupo": true
+  }
+]

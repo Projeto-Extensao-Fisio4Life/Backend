@@ -20,8 +20,6 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 @ExtendWith(MockitoExtension.class)
 class UsuarioServiceTest {
 
@@ -47,7 +45,7 @@ class UsuarioServiceTest {
     private Usuario criarUsuarioTeste() {
 
         Endereco endereco = new Endereco();
-        endereco.setId_endereco(1);
+        endereco.setId(1);
         endereco.setLogradouro("Rua das Flores");
         endereco.setNumero(150);
         endereco.setBairro("Centro");
@@ -56,15 +54,15 @@ class UsuarioServiceTest {
         endereco.setCep("06010-000");
 
         Usuario usuario = new Usuario();
-        usuario.setId_usuario(1);
+        usuario.setId(1);
         usuario.setNome("Maria Silva");
-        usuario.setData_nascimento(LocalDate.of(1995, 5, 15));
+        usuario.setDataNascimento(LocalDate.of(1995, 5, 15));
         usuario.setEmail("maria@email.com");
         usuario.setCelular("11987654321");
         usuario.setTelefone("1133334444");
         usuario.setSenha("senhaPura123");
-        usuario.setTipo_usuario(TipoUsuarioEnum.PACIENTE);
-        usuario.setStatus_usuario(StatusUsuarioEnum.ATIVO);
+        usuario.setTipoUsuario(TipoUsuarioEnum.PACIENTE);
+        usuario.setStatusUsuario(StatusUsuarioEnum.ATIVO);
         usuario.setEndereco(endereco);
 
         return usuario;
@@ -92,7 +90,7 @@ class UsuarioServiceTest {
             // Then
             Assertions.assertNotNull(resultado);
             Assertions.assertEquals("senhaCriptografadaHash", resultado.getSenha());
-            Assertions.assertNotNull(resultado.getData_cadastro());
+            Assertions.assertNotNull(resultado.getDataCadastro());
             Mockito.verify(enderecoRepository, Mockito.times(1)).save(endereco);
             Mockito.verify(passwordEncoder, Mockito.times(1)).encode("senhaPura123");
             Mockito.verify(usuarioRepository, Mockito.times(1)).save(usuario);
@@ -116,7 +114,7 @@ class UsuarioServiceTest {
 
             // Then
             Assertions.assertNotNull(resultado);
-            Assertions.assertEquals(1, resultado.getId_usuario());
+            Assertions.assertEquals(1, resultado.getId());
         }
 
         @Test
@@ -193,13 +191,13 @@ class UsuarioServiceTest {
 
             Usuario novosDados = new Usuario();
             novosDados.setNome("Maria Oliveira");
-            novosDados.setData_nascimento(LocalDate.of(1998, 8, 20));
+            novosDados.setDataNascimento(LocalDate.of(1998, 8, 20));
             novosDados.setEmail("maria.nova@email.com");
             novosDados.setCelular("11999998888");
             novosDados.setTelefone("1144445555");
             novosDados.setSenha("novaSenha456");
-            novosDados.setTipo_usuario(TipoUsuarioEnum.PACIENTE);
-            novosDados.setStatus_usuario(StatusUsuarioEnum.ATIVO);
+            novosDados.setTipoUsuario(TipoUsuarioEnum.PACIENTE);
+            novosDados.setStatusUsuario(StatusUsuarioEnum.ATIVO);
             novosDados.setEndereco(novosDadosEndereco);
 
             Mockito.when(usuarioRepository.findById(id)).thenReturn(Optional.of(existente));
@@ -213,14 +211,14 @@ class UsuarioServiceTest {
             Assertions.assertNotNull(resultado);
             Assertions.assertAll(
                     () -> Assertions.assertEquals("Maria Oliveira", resultado.getNome()),
-                    () -> Assertions.assertEquals(LocalDate.of(1998, 8, 20), resultado.getData_nascimento()),
+                    () -> Assertions.assertEquals(LocalDate.of(1998, 8, 20), resultado.getDataNascimento()),
                     () -> Assertions.assertEquals("maria.nova@email.com", resultado.getEmail()),
                     () -> Assertions.assertEquals("11999998888", resultado.getCelular()),
                     () -> Assertions.assertEquals("1144445555", resultado.getTelefone()),
                     () -> Assertions.assertEquals("novaSenhaHash456", resultado.getSenha()),
-                    () -> Assertions.assertEquals(TipoUsuarioEnum.PACIENTE, resultado.getTipo_usuario()),
-                    () -> Assertions.assertEquals(StatusUsuarioEnum.ATIVO, resultado.getStatus_usuario()),
-                    () -> Assertions.assertEquals(1, resultado.getEndereco().getId_endereco()),
+                    () -> Assertions.assertEquals(TipoUsuarioEnum.PACIENTE, resultado.getTipoUsuario()),
+                    () -> Assertions.assertEquals(StatusUsuarioEnum.ATIVO, resultado.getStatusUsuario()),
+                    () -> Assertions.assertEquals(1, resultado.getEndereco().getId()),
                     () -> Assertions.assertEquals("Rua das Palmeiras", resultado.getEndereco().getLogradouro()),
                     () -> Assertions.assertEquals(250, resultado.getEndereco().getNumero()),
                     () -> Assertions.assertEquals("Jardim", resultado.getEndereco().getBairro()),
@@ -269,7 +267,7 @@ class UsuarioServiceTest {
             usuarioService.excluir(id);
 
             // Then:
-            Assertions.assertEquals(StatusUsuarioEnum.INATIVO, existente.getStatus_usuario());
+            Assertions.assertEquals(StatusUsuarioEnum.INATIVO, existente.getStatusUsuario());
             Mockito.verify(usuarioRepository, Mockito.times(1)).save(existente);
         }
 

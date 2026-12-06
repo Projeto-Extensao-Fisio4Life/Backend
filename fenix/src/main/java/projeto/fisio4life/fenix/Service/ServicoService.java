@@ -42,17 +42,17 @@ public class ServicoService {
         validar(entity, id);
 
         existente.setNome(entity.getNome());
-        existente.setQuantidade_sessoes(entity.getQuantidade_sessoes());
+        existente.setQuantidadeSessoes(entity.getQuantidadeSessoes());
         existente.setTipo(entity.getTipo());
-        existente.setStatus_servico(entity.getStatus_servico());
-        existente.setValor_sessao(entity.getValor_sessao());
+        existente.setStatusServico(entity.getStatusServico());
+        existente.setValorSessao(entity.getValorSessao());
         return servicoRepository.save(existente);
     }
 
     @Transactional
     public void excluir(Integer id) {
         Servico existente = buscarPorId(id);
-        existente.setStatus_servico(RegraStatusEnum.INATIVO);
+        existente.setStatusServico(RegraStatusEnum.INATIVO);
         servicoRepository.save(existente);
     }
 

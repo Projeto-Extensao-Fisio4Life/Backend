@@ -18,11 +18,11 @@ public final class EscalaPerguntasMapper {
 
         if (dto.getIdEscala() != null) {
             Escala ref = new Escala();
-            ref.setId_escala(dto.getIdEscala());
+            ref.setId(dto.getIdEscala());
             entity.setEscala(ref);
         }
-        entity.setTitulo_pergunta(dto.getTituloPergunta());
-        entity.setTipo_dado(dto.getTipoDado());
+        entity.setTituloPergunta(dto.getTituloPergunta());
+        entity.setTipoDado(dto.getTipoDado());
 
         return entity;
     }
@@ -31,10 +31,10 @@ public final class EscalaPerguntasMapper {
         if (entity == null) return null;
 
         EscalaPerguntasResponseDto dto = new EscalaPerguntasResponseDto();
-        dto.setIdEscalaPerguntas(entity.getId_escala_perguntas());
-        if (entity.getEscala() != null) dto.setIdEscala(entity.getEscala().getId_escala());
-        dto.setTituloPergunta(entity.getTitulo_pergunta());
-        dto.setTipoDado(entity.getTipo_dado());
+        dto.setIdEscalaPerguntas(entity.getId());
+        if (entity.getEscala() != null) dto.setIdEscala(entity.getEscala().getId());
+        dto.setTituloPergunta(entity.getTituloPergunta());
+        dto.setTipoDado(entity.getTipoDado());
 
         return dto;
     }

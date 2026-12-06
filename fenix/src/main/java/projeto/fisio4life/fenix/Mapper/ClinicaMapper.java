@@ -30,7 +30,7 @@ public final class ClinicaMapper {
         if (entity == null) return null;
 
         ClinicaResponseDto dto = new ClinicaResponseDto();
-        dto.setIdClinica(entity.getId_clinica());
+        dto.setIdClinica(entity.getId());
 
         dto.setEmail(entity.getEmail());
         dto.setCelular(entity.getCelular());

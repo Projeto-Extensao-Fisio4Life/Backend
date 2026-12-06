@@ -18,11 +18,11 @@ public final class ProntuarioMapper {
 
         if (dto.getIdPaciente() != null) {
             Paciente ref = new Paciente();
-            ref.setId_paciente(dto.getIdPaciente());
+            ref.setId(dto.getIdPaciente());
             entity.setPaciente(ref);
         }
-        entity.setStatus_prontuario(dto.getStatusProntuario() == null ? null : dto.getStatusProntuario().byteValue());
-        entity.setObservacao_inicial(dto.getObservacaoInicial());
+        entity.setStatusProntuario(dto.getStatusProntuario());
+        entity.setObservacaoInicial(dto.getObservacaoInicial());
 
         return entity;
     }
@@ -31,11 +31,11 @@ public final class ProntuarioMapper {
         if (entity == null) return null;
 
         ProntuarioResponseDto dto = new ProntuarioResponseDto();
-        dto.setIdProntuario(entity.getId_prontuario());
-        if (entity.getPaciente() != null) dto.setIdPaciente(entity.getPaciente().getId_paciente());
-        dto.setDataAbertura(entity.getData_abertura());
-        dto.setStatusProntuario(entity.getStatus_prontuario() == null ? null : entity.getStatus_prontuario().intValue());
-        dto.setObservacaoInicial(entity.getObservacao_inicial());
+        dto.setIdProntuario(entity.getId());
+        if (entity.getPaciente() != null) dto.setIdPaciente(entity.getPaciente().getId());
+        dto.setDataAbertura(entity.getDataAbertura());
+        dto.setStatusProntuario(entity.getStatusProntuario());
+        dto.setObservacaoInicial(entity.getObservacaoInicial());
 
         return dto;
     }

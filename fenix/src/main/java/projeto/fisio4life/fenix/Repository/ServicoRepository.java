@@ -9,6 +9,9 @@ import java.util.Optional;
 
 public interface ServicoRepository extends JpaRepository<Servico, Integer> {
 
-    @Query("SELECT COUNT(s) > 0 FROM Servico s WHERE LOWER(s.nome) = LOWER(:nome) AND (:id IS NULL OR s.id_servico <> :id)")
+    @Query("SELECT COUNT(s) > 0 FROM Servico s WHERE LOWER(s.nome) = LOWER(:nome) AND (:id IS NULL OR s.id <> :id)")
     boolean existeNomeEmOutroServico(@Param("nome") String nome, @Param("id") Integer id);
+
+    boolean existsByNome(String nome);
+    boolean existsByNomeAndIdNot(String nome, Integer id);
 }

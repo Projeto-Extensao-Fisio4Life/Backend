@@ -7,7 +7,7 @@ import java.time.LocalTime;
 
 public class ExercicioResponseDto {
 
-    private Integer idExercicio;
+    private Integer id;
 
     private String categoria;
 
@@ -15,8 +15,8 @@ public class ExercicioResponseDto {
 
     public ExercicioResponseDto() {}
 
-    public Integer getIdExercicio() { return idExercicio; }
-    public void setIdExercicio(Integer valor) { this.idExercicio = valor; }
+    public Integer getId() { return id; }
+    public void setId(Integer valor) { this.id = valor; }
 
     public String getCategoria() { return categoria; }
     public void setCategoria(String valor) { this.categoria = valor; }

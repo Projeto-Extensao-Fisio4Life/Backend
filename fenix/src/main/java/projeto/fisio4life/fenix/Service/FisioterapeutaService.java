@@ -60,7 +60,7 @@ public class FisioterapeutaService {
         entity.getUsuario().setEndereco(endereco);
         entity.getUsuario().setSenha(passwordEncoder.encode(entity.getUsuario().getSenha()));
         LocalDateTime data_cadastro = LocalDateTime.now();
-        entity.getUsuario().setData_cadastro(data_cadastro);
+        entity.getUsuario().setDataCadastro(data_cadastro);
         Usuario usuario = usuarioRepository.save(entity.getUsuario());
 
         entity.setUsuario(usuario);
@@ -104,7 +104,7 @@ public class FisioterapeutaService {
         validarDadosFisioterapeuta(entity, id);
 
         // Buscar usuário diretamente no método
-        Integer idUsuario = entity.getUsuario().getId_usuario();
+        Integer idUsuario = entity.getUsuario().getId();
 
         if (idUsuario == null) {
             throw new ResponseStatusException(

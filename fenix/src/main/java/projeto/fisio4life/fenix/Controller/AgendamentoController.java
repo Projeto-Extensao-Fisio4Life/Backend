@@ -28,7 +28,8 @@ public class AgendamentoController {
 
     @PostMapping
     public ResponseEntity<AgendamentoResponseDto> salvar(@Valid @RequestBody AgendamentoRequestDto dto) {
-        Agendamento salvo = service.salvar(AgendamentoMapper.toEntity(dto));
+        Agendamento entity = AgendamentoMapper.toEntity(dto);
+        Agendamento salvo = service.salvar(entity);
         return ResponseEntity.status(HttpStatus.CREATED).body(AgendamentoMapper.toResponseDto(salvo));
     }
 

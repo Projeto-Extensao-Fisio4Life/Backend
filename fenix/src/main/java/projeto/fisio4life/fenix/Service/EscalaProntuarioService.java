@@ -45,7 +45,7 @@ public class EscalaProntuarioService {
     public EscalaProntuario atualizar(Integer id, EscalaProntuario entity) {
         EscalaProntuario existente = buscarPorId(id);
         validar(entity, id);
-        existente.setData_resposta(entity.getData_resposta());
+        existente.setDataResposta(entity.getDataResposta());
 existente.setProntuario(entity.getProntuario());
 existente.setEscala(entity.getEscala());
         return escalaProntuarioRepository.save(existente);
@@ -66,13 +66,13 @@ existente.setEscala(entity.getEscala());
     private void validar(EscalaProntuario entity, Integer idAtual) {
         if (entity == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "EscalaProntuario não pode ser nulo.");
-        if (entity.getProntuario() == null || entity.getProntuario().getId_prontuario() == null)
+        if (entity.getProntuario() == null || entity.getProntuario().getId() == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "idProntuario é obrigatório.");
-        if (entity.getEscala() == null || entity.getEscala().getId_escala() == null)
+        if (entity.getEscala() == null || entity.getEscala().getId() == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "idEscala é obrigatório.");
-        entity.setProntuario(prontuarioRepository.findById(entity.getProntuario().getId_prontuario()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Prontuário não encontrado.")));
-        entity.setEscala(escalaRepository.findById(entity.getEscala().getId_escala()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Escala não encontrada.")));
-        if (entity.getData_resposta() == null)
+        entity.setProntuario(prontuarioRepository.findById(entity.getProntuario().getId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Prontuário não encontrado.")));
+        entity.setEscala(escalaRepository.findById(entity.getEscala().getId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Escala não encontrada.")));
+        if (entity.getDataResposta() == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Data da resposta é obrigatória.");
     }
 
