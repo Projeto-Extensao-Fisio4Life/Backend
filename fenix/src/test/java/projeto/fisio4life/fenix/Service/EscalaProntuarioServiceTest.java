@@ -9,10 +9,12 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
-import projeto.fisio4life.fenix.Entity.*;
-import projeto.fisio4life.fenix.Enum.StatusUsuarioEnum;
-import projeto.fisio4life.fenix.Enum.TipoUsuarioEnum;
+import projeto.fisio4life.fenix.Entity.Escala;
+import projeto.fisio4life.fenix.Entity.EscalaProntuario;
+import projeto.fisio4life.fenix.Entity.Prontuario;
 import projeto.fisio4life.fenix.Repository.EscalaProntuarioRepository;
 import projeto.fisio4life.fenix.Repository.EscalaRepository;
 import projeto.fisio4life.fenix.Repository.ProntuarioRepository;
@@ -21,9 +23,6 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-
-/*
-import static org.junit.jupiter.api.Assertions.*;
 @ExtendWith(MockitoExtension.class)
 class EscalaProntuarioServiceTest {
 
@@ -39,233 +38,295 @@ class EscalaProntuarioServiceTest {
     @InjectMocks
     private EscalaProntuarioService escalaProntuarioService;
 
-
-    public EscalaProntuario criarEscalaPronturarioTeste(){
-
-        // Criar usuario
-        Usuario usuario = new Usuario();
-        usuario.setId_usuario(1);
-        usuario.setNome("João Pedro da Silva");
-        usuario.setTipo_usuario(TipoUsuarioEnum.PACIENTE);
-        usuario.setStatus_usuario(StatusUsuarioEnum.ATIVO);
-
-        // Criar Paciente
-        Paciente paciente = new Paciente();
-        paciente.setId_paciente(1);
-        paciente.setUsuario(usuario);
-        paciente.setCpf("12345678901");
-        paciente.setPermite_atendimento_grupo(true);
-
-        // criar prontuario
+    public EscalaProntuario criarEscalaProntuarioTeste() {
         Prontuario prontuario = new Prontuario();
-        prontuario.setId_prontuario(1);
-        prontuario.setPaciente(paciente);
-        prontuario.setStatus_prontuario("EM_ANDAMENTO");
-        prontuario.setData_abertura(LocalDateTime.now());
-        prontuario.setObservacao_inicial("Paciente recem operado");
+        prontuario.setId(1);
 
-        // criar escala
         Escala escala = new Escala();
-        escala.setId_escala(1);
-        escala.setNome("Escala para pedro henrique");
-        escala.setDescricao("Escala para o pos operatorio de pedro henrique");
+        escala.setId(1);
 
-        // Criar escala prontuario
         EscalaProntuario escalaProntuario = new EscalaProntuario();
-        escalaProntuario.setId_escala_prontuario(1);
+        escalaProntuario.setId(1);
         escalaProntuario.setProntuario(prontuario);
         escalaProntuario.setEscala(escala);
-        escalaProntuario.setData_resposta(LocalDateTime.now());
+        escalaProntuario.setDataResposta(LocalDateTime.now());
 
         return escalaProntuario;
     }
 
+    private ResponseStatusException assertStatus(HttpStatus esperado, org.junit.jupiter.api.function.Executable executable) {
+        ResponseStatusException ex = Assertions.assertThrows(ResponseStatusException.class, executable);
+        Assertions.assertEquals(esperado, ex.getStatusCode());
+        return ex;
+    }
 
     @Nested
     @DisplayName("Testes do método salvar")
     class Salvar {
+
         @Test
         @DisplayName("Deve salvar corretamente")
+        void deveSalvarCorretamente() {
+            EscalaProntuario entity = criarEscalaProntuarioTeste();
 
-        void deveSalvarCorretamente(){
-            // Given
-            EscalaProntuario escalaRespostas = criarEscalaPronturarioTeste();
-
-            Mockito.when(prontuarioRepository.findById(escalaRespostas.getProntuario().getId_prontuario())).thenReturn(Optional.of(escalaRespostas.getProntuario()));
-
-            Mockito.when(escalaRepository.findById(escalaRespostas.getEscala().getId_escala())).thenReturn(Optional.of(escalaRespostas.getEscala()));
-
+            Mockito.when(prontuarioRepository.findById(1)).thenReturn(Optional.of(entity.getProntuario()));
+            Mockito.when(escalaRepository.findById(1)).thenReturn(Optional.of(entity.getEscala()));
             Mockito.when(escalaProntuarioRepository.save(Mockito.any(EscalaProntuario.class)))
                     .thenAnswer(i -> i.getArgument(0));
-            // When
-            EscalaProntuario resultado = escalaProntuarioService.salvar(escalaRespostas);
 
-            // Then
-            Mockito.verify(escalaProntuarioRepository, Mockito.times(1)).save(escalaRespostas);
-            Assertions.assertEquals(1, resultado.getId_escala_prontuario());
+            EscalaProntuario resultado = escalaProntuarioService.salvar(entity);
 
+            Mockito.verify(escalaProntuarioRepository, Mockito.times(1)).save(entity);
+            Assertions.assertEquals(1, resultado.getId());
         }
 
+        @Test
+        @DisplayName("Deve retornar 400 quando a entidade for nula")
+        void deveRetornar400QuandoNulo() {
+            assertStatus(HttpStatus.BAD_REQUEST, () -> escalaProntuarioService.salvar(null));
+            Mockito.verifyNoInteractions(escalaProntuarioRepository);
+        }
+
+        @Test
+        @DisplayName("Deve retornar 400 quando o prontuário for nulo")
+        void deveRetornar400QuandoProntuarioNulo() {
+            EscalaProntuario entity = criarEscalaProntuarioTeste();
+            entity.setProntuario(null);
+
+            assertStatus(HttpStatus.BAD_REQUEST, () -> escalaProntuarioService.salvar(entity));
+            Mockito.verify(escalaProntuarioRepository, Mockito.never()).save(Mockito.any());
+        }
+
+        @Test
+        @DisplayName("Deve retornar 400 quando o prontuário não tiver id")
+        void deveRetornar400QuandoProntuarioSemId() {
+            EscalaProntuario entity = criarEscalaProntuarioTeste();
+            entity.getProntuario().setId(null);
+
+            assertStatus(HttpStatus.BAD_REQUEST, () -> escalaProntuarioService.salvar(entity));
+            Mockito.verify(escalaProntuarioRepository, Mockito.never()).save(Mockito.any());
+        }
+
+        @Test
+        @DisplayName("Deve retornar 400 quando a escala for nula")
+        void deveRetornar400QuandoEscalaNula() {
+            EscalaProntuario entity = criarEscalaProntuarioTeste();
+            entity.setEscala(null);
+
+            assertStatus(HttpStatus.BAD_REQUEST, () -> escalaProntuarioService.salvar(entity));
+            Mockito.verify(escalaProntuarioRepository, Mockito.never()).save(Mockito.any());
+        }
+
+        @Test
+        @DisplayName("Deve retornar 400 quando a escala não tiver id")
+        void deveRetornar400QuandoEscalaSemId() {
+            EscalaProntuario entity = criarEscalaProntuarioTeste();
+            entity.getEscala().setId(null);
+
+            assertStatus(HttpStatus.BAD_REQUEST, () -> escalaProntuarioService.salvar(entity));
+            Mockito.verify(escalaProntuarioRepository, Mockito.never()).save(Mockito.any());
+        }
+
+        @Test
+        @DisplayName("Deve retornar 404 quando o prontuário não existir")
+        void deveRetornar404QuandoProntuarioNaoExiste() {
+            EscalaProntuario entity = criarEscalaProntuarioTeste();
+
+            Mockito.when(prontuarioRepository.findById(1)).thenReturn(Optional.empty());
+
+            assertStatus(HttpStatus.NOT_FOUND, () -> escalaProntuarioService.salvar(entity));
+            Mockito.verify(escalaProntuarioRepository, Mockito.never()).save(Mockito.any());
+        }
+
+        @Test
+        @DisplayName("Deve retornar 404 quando a escala não existir")
+        void deveRetornar404QuandoEscalaNaoExiste() {
+            EscalaProntuario entity = criarEscalaProntuarioTeste();
+
+            Mockito.when(prontuarioRepository.findById(1)).thenReturn(Optional.of(entity.getProntuario()));
+            Mockito.when(escalaRepository.findById(1)).thenReturn(Optional.empty());
+
+            assertStatus(HttpStatus.NOT_FOUND, () -> escalaProntuarioService.salvar(entity));
+            Mockito.verify(escalaProntuarioRepository, Mockito.never()).save(Mockito.any());
+        }
+
+        @Test
+        @DisplayName("Deve retornar 400 quando a data da resposta for nula")
+        void deveRetornar400QuandoDataRespostaNula() {
+            EscalaProntuario entity = criarEscalaProntuarioTeste();
+            entity.setDataResposta(null);
+
+            Mockito.when(prontuarioRepository.findById(1)).thenReturn(Optional.of(entity.getProntuario()));
+            Mockito.when(escalaRepository.findById(1)).thenReturn(Optional.of(entity.getEscala()));
+
+            assertStatus(HttpStatus.BAD_REQUEST, () -> escalaProntuarioService.salvar(entity));
+            Mockito.verify(escalaProntuarioRepository, Mockito.never()).save(Mockito.any());
+        }
     }
 
     @Nested
-    @DisplayName("Testes do método buscar")
-    class BuscarPorId {
+    @DisplayName("Testes dos métodos de busca")
+    class Buscar {
 
         @Test
-        @DisplayName("Deve voltar corretamente a escalaProntuario em conjunto com seu ID")
-        void BuscarViaId(){
-            // Given
-            EscalaProntuario escalaRespostas = criarEscalaPronturarioTeste();
+        @DisplayName("Deve buscar corretamente por ID")
+        void deveBuscarPorId() {
+            EscalaProntuario entity = criarEscalaProntuarioTeste();
 
-            Mockito.when(escalaProntuarioRepository.findById(1)).thenReturn(Optional.of(escalaRespostas));
-            // When
+            Mockito.when(escalaProntuarioRepository.findById(1)).thenReturn(Optional.of(entity));
+
             EscalaProntuario resultado = escalaProntuarioService.buscarPorId(1);
 
-            // Then
-            Assertions.assertEquals(1, resultado.getId_escala_prontuario());
-
+            Assertions.assertEquals(1, resultado.getId());
         }
 
         @Test
-        @DisplayName("Quando não existe a clinica com o ID deve retornarr 404")
-        void deveRetornar404(){
+        @DisplayName("Deve retornar 404 quando não existir EscalaProntuario com o ID")
+        void deveRetornar404() {
             Mockito.when(escalaProntuarioRepository.findById(99)).thenReturn(Optional.empty());
 
-
-            ResponseStatusException exception = Assertions.assertThrows(
-                    ResponseStatusException.class, () ->  escalaProntuarioService.buscarPorId(99));
-
-
+            assertStatus(HttpStatus.NOT_FOUND, () -> escalaProntuarioService.buscarPorId(99));
         }
 
         @Test
-        @DisplayName("Deve retornar todas as respostas corretamente")
-        void deveRetornarTodasAsRespostas() {
+        @DisplayName("Deve listar todos corretamente")
+        void deveListarTodos() {
+            Mockito.when(escalaProntuarioRepository.findAll()).thenReturn(List.of(criarEscalaProntuarioTeste()));
 
-            // Given
-            Mockito.when(escalaRespostasRepository.findAll()).thenReturn(List.of(criarEscalaRespostasTeste()));
+            List<EscalaProntuario> resultado = escalaProntuarioService.listarTodos();
 
-            // When
-            List<EscalaRespostas> resultado = escalaRespostasService.listarTodos();
-
-            // Then
             Assertions.assertNotNull(resultado);
             Assertions.assertEquals(1, resultado.size());
-
         }
 
         @Test
-        @DisplayName("Deve retornar lista de clinicas vazia")
-        void deveRetornarTodasAsRespostasVazia() {
+        @DisplayName("Deve retornar lista vazia")
+        void deveRetornarListaVazia() {
+            Mockito.when(escalaProntuarioRepository.findAll()).thenReturn(List.of());
 
-            // Given
-            Mockito.when(escalaRespostasRepository.findAll()).thenReturn(List.of());
+            List<EscalaProntuario> resultado = escalaProntuarioService.listarTodos();
 
-            // When
-            List<EscalaRespostas> resultado = escalaRespostasService.listarTodos();
-
-            // Then
             Assertions.assertTrue(resultado.isEmpty());
         }
 
-
         @Test
-        @DisplayName("Deve buscar por aplicacao")
-        void deveRetornarTodasPorAplicacao(){
+        @DisplayName("Deve listar por prontuário")
+        void deveListarPorProntuario() {
+            Integer idProntuario = 1;
 
-            Integer idEscalaPronduario = 1;
-            EscalaRespostas escalaRespostas = criarEscalaRespostasTeste();
+            Mockito.when(prontuarioRepository.existsById(idProntuario)).thenReturn(true);
+            Mockito.when(escalaProntuarioRepository.buscarPorProntuario(idProntuario))
+                    .thenReturn(List.of(criarEscalaProntuarioTeste()));
 
-            Mockito.when(escalaProntuarioRepository.existsById(idEscalaPronduario)).thenReturn(true);
+            List<EscalaProntuario> resultado = escalaProntuarioService.listarPorProntuario(idProntuario);
 
-            Mockito.when(escalaRespostasRepository.buscarPorAplicacao(idEscalaPronduario)).thenReturn(List.of(escalaRespostas));
-
-            List<EscalaRespostas> resultado = escalaRespostasService.listarPorAplicacao(idEscalaPronduario);
-
-            Mockito.verify(escalaProntuarioRepository, Mockito.times(1)).existsById(idEscalaPronduario);
-            Mockito.verify(escalaRespostasRepository, Mockito.times(1)).buscarPorAplicacao(idEscalaPronduario);
+            Mockito.verify(prontuarioRepository, Mockito.times(1)).existsById(idProntuario);
+            Mockito.verify(escalaProntuarioRepository, Mockito.times(1)).buscarPorProntuario(idProntuario);
             Assertions.assertEquals(1, resultado.size());
-
         }
 
+        @Test
+        @DisplayName("Deve retornar 404 ao listar por prontuário inexistente")
+        void deveRetornar404AoListarPorProntuarioInexistente() {
+            Mockito.when(prontuarioRepository.existsById(99)).thenReturn(false);
+
+            assertStatus(HttpStatus.NOT_FOUND, () -> escalaProntuarioService.listarPorProntuario(99));
+            Mockito.verify(escalaProntuarioRepository, Mockito.never()).buscarPorProntuario(Mockito.any());
+        }
     }
-/*
+
     @Nested
     @DisplayName("Testes do método atualizar")
-    class validacoes {
+    class Atualizar {
 
         @Test
         @DisplayName("Deve atualizar corretamente")
-        void AtualizarCorretamente(){
+        void deveAtualizarCorretamente() {
             Integer id = 1;
-            EscalaRespostas existente = criarEscalaRespostasTeste();
+            EscalaProntuario existente = criarEscalaProntuarioTeste();
 
-            EscalaRespostas novosDadosEscala = new EscalaRespostas();
-            novosDadosEscala.setId_escala_respostas(existente.getId_escala_respostas());
-            novosDadosEscala.setValor_resposta("Baixo");
-            novosDadosEscala.setEscala_prontuario(existente.getEscala_prontuario());
-            novosDadosEscala.setEscala_perguntas(existente.getEscala_perguntas());
+            EscalaProntuario novosDados = criarEscalaProntuarioTeste();
+            LocalDateTime novaData = LocalDateTime.now().plusDays(1);
+            novosDados.setDataResposta(novaData);
 
-            Mockito.when(escalaRespostasRepository.findById(id)).thenReturn(Optional.of(existente));
+            Mockito.when(escalaProntuarioRepository.findById(id)).thenReturn(Optional.of(existente));
+            Mockito.when(prontuarioRepository.findById(1)).thenReturn(Optional.of(novosDados.getProntuario()));
+            Mockito.when(escalaRepository.findById(1)).thenReturn(Optional.of(novosDados.getEscala()));
+            Mockito.when(escalaProntuarioRepository.save(Mockito.any(EscalaProntuario.class)))
+                    .thenAnswer(i -> i.getArgument(0));
 
-            Mockito.when(escalaProntuarioRepository.findById(novosDadosEscala.getEscala_prontuario().getId_escala_prontuario())).thenReturn(Optional.of(novosDadosEscala.getEscala_prontuario()));
-
-            Mockito.when(escalaPerguntasRepository.findById(novosDadosEscala.getEscala_perguntas().getId_escala_perguntas())).thenReturn(Optional.of(novosDadosEscala.getEscala_perguntas()));
-
-            Mockito.when(escalaRespostasRepository.save(Mockito.any(EscalaRespostas.class))).thenAnswer(i -> i.getArgument(0));
-
-            EscalaRespostas resultado = escalaRespostasService.atualizar(id, novosDadosEscala);
+            EscalaProntuario resultado = escalaProntuarioService.atualizar(id, novosDados);
 
             Assertions.assertNotNull(resultado);
-            Mockito.verify(escalaRespostasRepository, Mockito.times(1)).save(existente);
-            Assertions.assertEquals(1, resultado.getId_escala_respostas());
-
+            Mockito.verify(escalaProntuarioRepository, Mockito.times(1)).save(existente);
+            Assertions.assertEquals(1, resultado.getId());
+            Assertions.assertEquals(novaData, resultado.getDataResposta());
         }
 
         @Test
-        @DisplayName("Deve lançar NOT_FOUD ao tentar atualizar paciente inexistente")
-        void deveLancarExeptionAoAtualizar(){
-            EscalaRespostas novasPerguntas = criarEscalaRespostasTeste();
-            ResponseStatusException exception = Assertions.assertThrows(
-                    ResponseStatusException.class, () ->  escalaRespostasService.atualizar(99, novasPerguntas));
+        @DisplayName("Deve lançar NOT_FOUND ao tentar atualizar EscalaProntuario inexistente")
+        void deveLancarNotFoundAoAtualizar() {
+            EscalaProntuario novosDados = criarEscalaProntuarioTeste();
 
+            Mockito.when(escalaProntuarioRepository.findById(99)).thenReturn(Optional.empty());
+
+            assertStatus(HttpStatus.NOT_FOUND, () -> escalaProntuarioService.atualizar(99, novosDados));
+            Mockito.verify(escalaProntuarioRepository, Mockito.never()).save(Mockito.any());
         }
 
+        @Test
+        @DisplayName("Deve lançar 400 ao atualizar com data da resposta nula")
+        void deveLancar400AoAtualizarSemData() {
+            EscalaProntuario existente = criarEscalaProntuarioTeste();
+            EscalaProntuario novosDados = criarEscalaProntuarioTeste();
+            novosDados.setDataResposta(null);
+
+            Mockito.when(escalaProntuarioRepository.findById(1)).thenReturn(Optional.of(existente));
+            Mockito.when(prontuarioRepository.findById(1)).thenReturn(Optional.of(novosDados.getProntuario()));
+            Mockito.when(escalaRepository.findById(1)).thenReturn(Optional.of(novosDados.getEscala()));
+
+            assertStatus(HttpStatus.BAD_REQUEST, () -> escalaProntuarioService.atualizar(1, novosDados));
+            Mockito.verify(escalaProntuarioRepository, Mockito.never()).save(Mockito.any());
+        }
     }
 
     @Nested
     @DisplayName("Testes do método excluir")
-    class excluir {
+    class Excluir {
+
         @Test
         @DisplayName("Deve excluir corretamente")
-        void deeExcluirPerguntaEscalaComSucesso(){
+        void deveExcluirComSucesso() {
             Integer id = 1;
-            EscalaRespostas existente = criarEscalaRespostasTeste();
+            EscalaProntuario existente = criarEscalaProntuarioTeste();
 
-            Mockito.when(escalaRespostasRepository.findById(id)).thenReturn(Optional.of(existente));
+            Mockito.when(escalaProntuarioRepository.findById(id)).thenReturn(Optional.of(existente));
 
-            escalaRespostasService.excluir(id);
+            escalaProntuarioService.excluir(id);
 
-
-            Mockito.verify(escalaRespostasRepository, Mockito.times(1)).delete(existente);
-            Mockito.verify(escalaRespostasRepository, Mockito.times(1)).flush();
-
+            Mockito.verify(escalaProntuarioRepository, Mockito.times(1)).delete(existente);
+            Mockito.verify(escalaProntuarioRepository, Mockito.times(1)).flush();
         }
-
 
         @Test
-        @DisplayName("Deve lançar NOT_FOUD ao tentar excluir paciente inexistente")
-        void deveLancarExeptionAoAtualizar(){
-            EscalaRespostas novasPerguntas = criarEscalaRespostasTeste();
-            ResponseStatusException exception = Assertions.assertThrows(
-                    ResponseStatusException.class, () ->  escalaRespostasService.excluir(99));
+        @DisplayName("Deve lançar NOT_FOUND ao tentar excluir EscalaProntuario inexistente")
+        void deveLancarNotFoundAoExcluir() {
+            Mockito.when(escalaProntuarioRepository.findById(99)).thenReturn(Optional.empty());
+
+            assertStatus(HttpStatus.NOT_FOUND, () -> escalaProntuarioService.excluir(99));
+            Mockito.verify(escalaProntuarioRepository, Mockito.never()).delete(Mockito.any());
         }
 
+        @Test
+        @DisplayName("Deve lançar CONFLICT quando existirem registros relacionados")
+        void deveLancarConflictAoExcluir() {
+            EscalaProntuario existente = criarEscalaProntuarioTeste();
+
+            Mockito.when(escalaProntuarioRepository.findById(1)).thenReturn(Optional.of(existente));
+            Mockito.doThrow(new DataIntegrityViolationException("fk"))
+                    .when(escalaProntuarioRepository).flush();
+
+            assertStatus(HttpStatus.CONFLICT, () -> escalaProntuarioService.excluir(1));
+        }
     }
-
-
 }
-
- */
- 
