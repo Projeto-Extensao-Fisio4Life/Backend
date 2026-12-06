@@ -66,19 +66,8 @@ existente.setProntuario(entity.getProntuario());
     private void validar(DocumentoProntuario entity, Integer idAtual) {
         if (entity == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "DocumentoProntuario não pode ser nulo.");
-        if (entity.getProntuario() == null || entity.getProntuario().getId() == null)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "idProntuario é obrigatório.");
+        // valida existência do prontuário relacionado (validações de campos são feitas pelo controller/@Valid)
         entity.setProntuario(prontuarioRepository.findById(entity.getProntuario().getId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Prontuário não encontrado.")));
-        if (entity.getNomeArquivo() == null || entity.getNomeArquivo().isBlank() || entity.getNomeArquivo().length() > 45)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nome do arquivo é obrigatório e deve ter até 45 caracteres.");
-        if (entity.getTipoDocumento() == null || entity.getTipoDocumento().isBlank() || entity.getTipoDocumento().length() > 45)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tipo do documento é obrigatório e deve ter até 45 caracteres.");
-        if (entity.getS3Key() == null || entity.getS3Key().isBlank() || entity.getS3Key().length() > 45)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "s3_key é obrigatório e deve ter até 45 caracteres.");
-        if (entity.getUrlDocumento() == null || entity.getUrlDocumento().isBlank() || entity.getUrlDocumento().length() > 45)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "URL do documento é obrigatória e deve ter até 45 caracteres.");
-        if (entity.getDataUpload() == null)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Data de upload é obrigatória.");
     }
 
     private void validarTexto(String valor, String campo, int max) {

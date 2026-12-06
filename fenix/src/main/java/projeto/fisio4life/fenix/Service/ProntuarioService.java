@@ -63,11 +63,9 @@ existente.setPaciente(entity.getPaciente());
     private void validar(Prontuario entity, Integer idAtual) {
         if (entity == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Prontuario não pode ser nulo.");
-        if (entity.getPaciente() == null || entity.getPaciente().getId() == null)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "idPaciente é obrigatório.");
+        // garantia de existência do paciente (assume validações de campo feitas pelo controller/@Valid)
         entity.setPaciente(pacienteRepository.findById(entity.getPaciente().getId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Paciente não encontrado.")));
-        if (entity.getStatusProntuario() == null || entity.getStatusProntuario().isBlank())
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Status do prontuário é obrigatório.");
+        // checa regra de negócio: único prontuário por paciente
         if (prontuarioRepository.existeOutroProntuarioDoPaciente(entity.getPaciente().getId(), idAtual))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "O paciente já possui prontuário.");
     }

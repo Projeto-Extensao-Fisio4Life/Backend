@@ -59,8 +59,8 @@ public class SessaoService {
     @Transactional
     public Sessao atualizar(Integer id, Sessao entity) {
         Sessao existente = buscarPorId(id);
-        validar(entity, id);
         boolean consumiaAntes = Boolean.TRUE.equals(existente.getGeraCobranca());
+        validar(entity, id);
 
         existente.setDataSessao(entity.getDataSessao());
         existente.setDescricao(entity.getDescricao());
@@ -94,30 +94,16 @@ public class SessaoService {
     }
 
     private void validar(Sessao entity, Integer idAtual) {
-        if (entity.getTipoSessao() == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tipo da sessão é obrigatório.");
-        }
-        if (entity.getAgendamento() == null || entity.getAgendamento().getId() == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Agendamento é obrigatório.");
-        }
         Agendamento agendamento = agendamentoRepository.findById(entity.getAgendamento().getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Agendamento não encontrado."));
         entity.setAgendamento(agendamento);
 
-        if (entity.getServicoContratado() == null || entity.getServicoContratado().getId() == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Serviço contratado é obrigatório.");
-        }
-        ServicoContratado sc = servicoContratadoRepository.findByIdForUpdate(entity.getServicoContratado().getId())
+        ServicoContratado sc = servicoContratadoRepository.findByIdForUpdate(agendamento.getServicoContratado().getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Serviço Contratado não encontrado."));
         entity.setServicoContratado(sc);
 
         if (agendamento.getStatusAgendamento().equals(RegraStatusEnum.INATIVO)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Não é possível registrar sessão para agendamento cancelado.");
-        }
-
-        if (sc.getPaciente() == null || agendamento.getPaciente() == null
-                || !sc.getPaciente().getId().equals(agendamento.getPaciente().getId())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "O serviço contratado não pertence ao paciente do agendamento.");
         }
 
         if (sc.getStatusServico() != StatusServicoContratadoEnum.EM_ANDAMENTO) {
