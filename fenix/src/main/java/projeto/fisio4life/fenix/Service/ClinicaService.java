@@ -71,6 +71,8 @@ public class ClinicaService {
     }
 
     private void validar(Clinica entity, Integer idAtual) {
+
+
         if (entity == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Clinica não pode ser nulo.");
         if (entity.getEndereco() == null)
@@ -79,21 +81,31 @@ public class ClinicaService {
             entity.setEndereco(enderecoRepository.findById(entity.getEndereco().getId())
                     .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Endereço não encontrado.")));
         }
+
+
         if (entity.getNome() == null || entity.getNome().isBlank() || entity.getNome().length() > 255)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nome da clínica é obrigatório e deve ter até 255 caracteres.");
+
         if (entity.getCnpj() == null || !entity.getCnpj().matches("\\d{14}"))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "CNPJ deve conter exatamente 14 dígitos.");
+
         if (clinicaRepository.existeCnpjEmOutra(entity.getCnpj(), idAtual))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "CNPJ já cadastrado para outra clínica.");
+
+
         if (entity.getEndereco().getId() != null
                 && clinicaRepository.existeOutraClinicaNoEndereco(entity.getEndereco().getId(), idAtual))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "O endereço já está vinculado a outra clínica.");
+
+
     }
 
+    /*
     private void validarTexto(String valor, String campo, int max) {
         if (valor == null || valor.isBlank() || valor.length() > max)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     campo + " é obrigatório e deve ter até " + max + " caracteres.");
     }
+     */
 
 }

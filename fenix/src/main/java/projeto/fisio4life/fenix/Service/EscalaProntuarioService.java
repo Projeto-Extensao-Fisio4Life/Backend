@@ -75,12 +75,14 @@ existente.setEscala(entity.getEscala());
         if (entity.getDataResposta() == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Data da resposta é obrigatória.");
     }
-
+/*
     private void validarTexto(String valor, String campo, int max) {
         if (valor == null || valor.isBlank() || valor.length() > max)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     campo + " é obrigatório e deve ter até " + max + " caracteres.");
     }
+
+ */
 
     @Transactional(readOnly = true)
     public List<EscalaProntuario> listarPorProntuario(Integer idProntuario) {
