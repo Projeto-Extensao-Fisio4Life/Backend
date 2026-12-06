@@ -18,6 +18,8 @@ public class AgendamentoResponseDto {
 
     private Integer idPaciente;
 
+    private Integer idServicoContratado;
+
     private LocalDate dataAgendamento;
 
     private LocalTime horaInicio;
@@ -41,6 +43,9 @@ public class AgendamentoResponseDto {
 
     public Integer getIdPaciente() { return idPaciente; }
     public void setIdPaciente(Integer valor) { this.idPaciente = valor; }
+
+    public Integer getIdServicoContratado() { return idServicoContratado; }
+    public void setIdServicoContratado(Integer idServicoContratado) { this.idServicoContratado = idServicoContratado; }
 
     public LocalDate getDataAgendamento() { return dataAgendamento; }
     public void setDataAgendamento(LocalDate valor) { this.dataAgendamento = valor; }

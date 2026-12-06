@@ -1,0 +1,22 @@
+[
+  {
+    "idAgendamento": 1,
+    "idServicoContratado": 1,
+    "dataSessao": "2026-12-07T08:00:00",
+    "descricao": "Avaliação inicial e mobilização articular",
+    "tipo_sessao": "AVALIACAO",
+    "status_sessao": "REALIZADA",
+    "gera_cobranca": true,
+    "pago": false
+  },
+  {
+    "idAgendamento": 2,
+    "idServicoContratado": 2,
+    "dataSessao": "2026-12-07T09:00:00",
+    "descricao": "Sessão avulsa de fisioterapia",
+    "tipo_sessao": "TRATAMENTO",
+    "status_sessao": "REALIZADA",
+    "gera_cobranca": true,
+    "pago": false
+  }
+]

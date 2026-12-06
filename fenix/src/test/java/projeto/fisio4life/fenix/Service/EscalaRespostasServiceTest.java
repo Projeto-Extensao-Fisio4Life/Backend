@@ -58,7 +58,7 @@ class EscalaRespostasServiceTest {
         Prontuario prontuario = new Prontuario();
         prontuario.setId_prontuario(1);
         prontuario.setPaciente(paciente);
-        prontuario.setStatus_prontuario((byte) 1);
+        prontuario.setStatus_prontuario("EM_ANDAMENTO");
         prontuario.setData_abertura(LocalDateTime.now());
         prontuario.setObservacao_inicial("Paciente recem operado");
 

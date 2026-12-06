@@ -8,7 +8,7 @@ public class ProntuarioRequestDto {
     private Integer idPaciente;
 
     @NotNull
-    private Integer statusProntuario;
+    private String statusProntuario;
 
     @Size(max = 255)
     private String observacaoInicial;
@@ -18,8 +18,8 @@ public class ProntuarioRequestDto {
     public Integer getIdPaciente() { return idPaciente; }
     public void setIdPaciente(Integer valor) { this.idPaciente = valor; }
 
-    public Integer getStatusProntuario() { return statusProntuario; }
-    public void setStatusProntuario(Integer valor) { this.statusProntuario = valor; }
+    public String getStatusProntuario() { return statusProntuario; }
+    public void setStatusProntuario(String valor) { this.statusProntuario = valor; }
 
     public String getObservacaoInicial() { return observacaoInicial; }
     public void setObservacaoInicial(String valor) { this.observacaoInicial = valor; }

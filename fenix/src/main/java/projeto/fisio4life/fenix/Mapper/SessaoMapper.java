@@ -5,7 +5,7 @@ import java.util.stream.Collectors;
 import projeto.fisio4life.fenix.Dto.sessaoDto.SessaoRequestDto;
 import projeto.fisio4life.fenix.Dto.sessaoDto.SessaoResponseDto;
 import projeto.fisio4life.fenix.Entity.Agendamento;
-import projeto.fisio4life.fenix.Entity.Servico;
+import projeto.fisio4life.fenix.Entity.ServicoContratado;
 import projeto.fisio4life.fenix.Entity.Sessao;
 
 public final class SessaoMapper {
@@ -20,15 +20,19 @@ public final class SessaoMapper {
         Agendamento agendamento = new Agendamento();
         agendamento.setId_agendamento(dto.getIdAgendamento());
 
-        Servico servico = new Servico();
-        servico.setId_servico(dto.getIdServico());
-
         entity.setAgendamento(agendamento);
-        entity.setServico(servico);
-        entity.setData_sessao(dto.getDataSessao());
+
+        ServicoContratado sc = new ServicoContratado();
+        sc.setId_servico_contratado(dto.getIdServicoContratado());
+        entity.setServico_contratado(sc);
+
         entity.setDescricao(dto.getDescricao());
+        entity.setData_sessao(dto.getDataSessao());
         entity.setStatus_sessao(dto.getStatus_sessao());
+        entity.setTipo_sessao(dto.getTipo_sessao());
         entity.setGera_cobranca(dto.getGera_cobranca());
+
+        entity.setPago(dto.getPago() != null ? dto.getPago() : false);
 
         return entity;
     }
@@ -39,12 +43,15 @@ public final class SessaoMapper {
         SessaoResponseDto dto = new SessaoResponseDto();
         dto.setIdSessao(entity.getId_sessao());
         dto.setAgendamento(AgendamentoMapper.toResponseDto(entity.getAgendamento()));
-        dto.setServico(ServicoMapper.toResponseDto(entity.getServico()));
-        dto.setDataSessao(entity.getData_sessao());
+        if (entity.getServico_contratado() != null) {
+            dto.setIdServicoContratado(entity.getServico_contratado().getId_servico_contratado());
+        }
         dto.setDescricao(entity.getDescricao());
+        dto.setDataSessao(entity.getData_sessao());
         dto.setStatus_sessao(entity.getStatus_sessao());
+        dto.setTipo_sessao(entity.getTipo_sessao());
         dto.setGera_cobranca(entity.getGera_cobranca());
-
+        dto.setPago(entity.getPago());
 
         return dto;
     }

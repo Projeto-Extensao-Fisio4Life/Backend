@@ -21,7 +21,7 @@ public final class ProntuarioMapper {
             ref.setId_paciente(dto.getIdPaciente());
             entity.setPaciente(ref);
         }
-        entity.setStatus_prontuario(dto.getStatusProntuario() == null ? null : dto.getStatusProntuario().byteValue());
+        entity.setStatus_prontuario(dto.getStatusProntuario());
         entity.setObservacao_inicial(dto.getObservacaoInicial());
 
         return entity;
@@ -34,7 +34,7 @@ public final class ProntuarioMapper {
         dto.setIdProntuario(entity.getId_prontuario());
         if (entity.getPaciente() != null) dto.setIdPaciente(entity.getPaciente().getId_paciente());
         dto.setDataAbertura(entity.getData_abertura());
-        dto.setStatusProntuario(entity.getStatus_prontuario() == null ? null : entity.getStatus_prontuario().intValue());
+        dto.setStatusProntuario(entity.getStatus_prontuario());
         dto.setObservacaoInicial(entity.getObservacao_inicial());
 
         return dto;

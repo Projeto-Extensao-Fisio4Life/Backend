@@ -27,6 +27,10 @@ public class Agendamento {
     @JoinColumn(name = "fk_paciente", nullable = false)
     private Paciente paciente;
 
+    @ManyToOne
+    @JoinColumn(name = "fk_servico_contratado", nullable = false)
+    private ServicoContratado servico_contratado;
+
     @Column(name = "data_agendamento", nullable = false)
     private LocalDate data_agendamento;
 
@@ -98,6 +102,14 @@ public class Agendamento {
 
     public void setHora_fim(LocalTime hora_fim) {
         this.hora_fim = hora_fim;
+    }
+
+    public ServicoContratado getServico_contratado() {
+        return servico_contratado;
+    }
+
+    public void setServico_contratado(ServicoContratado servico_contratado) {
+        this.servico_contratado = servico_contratado;
     }
 
     public RegraStatusEnum getStatus_agendamento() {

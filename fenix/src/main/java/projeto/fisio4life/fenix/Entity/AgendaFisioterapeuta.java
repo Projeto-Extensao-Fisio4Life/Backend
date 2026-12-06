@@ -26,7 +26,7 @@ public class AgendaFisioterapeuta {
     @Column(name = "dia_semana")
     private Integer diaSemana; // 1 = Domingo, 2 = Segunda, 3 = Terça, 4 = Quarta, 5 = Quinta, 6 = Sexta e 7 = Sábado nullable para exceções
 
-    @Column(name = "tipo_regra", nullable = false)
+    @Column(name = "tipo_regra", nullable = false, length = 20)
     @Enumerated(EnumType.STRING)
     private TipoRegraAgendaFisioterapeutaEnum tipoRegra;
 

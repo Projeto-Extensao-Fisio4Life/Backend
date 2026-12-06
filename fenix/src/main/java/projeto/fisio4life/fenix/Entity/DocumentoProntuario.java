@@ -16,16 +16,16 @@ public class DocumentoProntuario {
     @JoinColumn(name = "fk_prontuario", nullable = false)
     private Prontuario prontuario;
 
-    @Column(name = "nome_arquivo", nullable = false, length = 45)
+    @Column(name = "nome_arquivo", nullable = false, length = 120)
     private String nome_arquivo;
 
     @Column(name = "tipo_documento", nullable = false, length = 45)
     private String tipo_documento;
 
-    @Column(name = "s3_key", nullable = false, length = 45)
+    @Column(name = "s3_key", nullable = false, length = 255)
     private String s3_key;
 
-    @Column(name = "url_documento", nullable = false, length = 45)
+    @Column(name = "url_documento", nullable = false, length = 500)
     private String url_documento;
 
     @Column(name = "data_upload", nullable = false)

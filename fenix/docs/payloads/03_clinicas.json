@@ -1,0 +1,32 @@
+[
+  {
+    "endereco": {
+      "logradouro": "Avenida Rebouças",
+      "numero": 1000,
+      "bairro": "Pinheiros",
+      "cidade": "São Paulo",
+      "estado": "SP",
+      "cep": "05402-000"
+    },
+    "nome": "Clínica Vida Ativa - Pinheiros",
+    "cnpj": "11222333000181",
+    "email": "contato@vidaativa.com.br",
+    "celular": "(11)97777-0001",
+    "telefone": "(11)3030-1001"
+  },
+  {
+    "endereco": {
+      "logradouro": "Avenida Ibirapuera",
+      "numero": 2000,
+      "bairro": "Moema",
+      "cidade": "São Paulo",
+      "estado": "SP",
+      "cep": "04028-000"
+    },
+    "nome": "Clínica Movimento - Moema",
+    "cnpj": "44555666000172",
+    "email": "contato@clinicamovimento.com.br",
+    "celular": "(11)97777-0002",
+    "telefone": "(11)3030-1002"
+  }
+]

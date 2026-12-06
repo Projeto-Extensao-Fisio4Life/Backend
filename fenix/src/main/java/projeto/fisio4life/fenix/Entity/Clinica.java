@@ -27,7 +27,7 @@ public class Clinica {
     @Column(name = "celular", nullable = false, length = 14)
     private String celular;
 
-    @Column(name = "email", nullable = false, length = 45)
+    @Column(name = "email", nullable = false, length = 120)
     private String email;
 
     @Column(name = "capacidade_simultanea", nullable = false)

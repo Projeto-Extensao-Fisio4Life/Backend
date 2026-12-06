@@ -18,6 +18,9 @@ public class AgendamentoRequestDto {
     private Integer idPaciente;
 
     @NotNull
+    private Integer idServicoContratado;
+
+    @NotNull
     private LocalDate dataAgendamento;
 
     @NotNull
@@ -43,6 +46,9 @@ public class AgendamentoRequestDto {
     public Integer getIdPaciente() { return idPaciente; }
     public void setIdPaciente(Integer valor) { this.idPaciente = valor; }
 
+    public Integer getIdServicoContratado() { return idServicoContratado; }
+    public void setIdServicoContratado(Integer idServicoContratado) { this.idServicoContratado = idServicoContratado; }
+
     public LocalDate getDataAgendamento() { return dataAgendamento; }
     public void setDataAgendamento(LocalDate valor) { this.dataAgendamento = valor; }
 
@@ -62,5 +68,4 @@ public class AgendamentoRequestDto {
 
     public String getObservacao() { return observacao; }
     public void setObservacao(String valor) { this.observacao = valor; }
-
 }

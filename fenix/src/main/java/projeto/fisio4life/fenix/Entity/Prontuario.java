@@ -19,8 +19,8 @@ public class Prontuario {
     @Column(name = "data_abertura")
     private LocalDateTime data_abertura;
 
-    @Column(name = "status_prontuario", nullable = false, columnDefinition = "TINYINT")
-    private Byte status_prontuario;
+    @Column(name = "status_prontuario", nullable = false, length = 30)
+    private String status_prontuario;
 
     @Column(name = "observacao_inicial", length = 255)
     private String observacao_inicial;
@@ -37,8 +37,8 @@ public class Prontuario {
     public void setPaciente(Paciente valor) { this.paciente = valor; }
     public LocalDateTime getData_abertura() { return data_abertura; }
     public void setData_abertura(LocalDateTime valor) { this.data_abertura = valor; }
-    public Byte getStatus_prontuario() { return status_prontuario; }
-    public void setStatus_prontuario(Byte valor) { this.status_prontuario = valor; }
+    public String getStatus_prontuario() { return status_prontuario; }
+    public void setStatus_prontuario(String valor) { this.status_prontuario = valor; }
     public String getObservacao_inicial() { return observacao_inicial; }
     public void setObservacao_inicial(String valor) { this.observacao_inicial = valor; }
 }

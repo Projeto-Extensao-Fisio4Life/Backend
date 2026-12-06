@@ -1,0 +1,98 @@
+[
+  {
+    "idFisioterapeuta": 1,
+    "idClinica": 1,
+    "dataInicio": "2026-12-07T12:00:00",
+    "dataFim": "2026-12-07T13:30:00",
+    "diaInteiro": false,
+    "tipoBloqueio": "FOLGA"
+  },
+  {
+    "idFisioterapeuta": 2,
+    "idClinica": 2,
+    "dataInicio": "2026-12-07T12:30:00",
+    "dataFim": "2026-12-07T14:00:00",
+    "diaInteiro": false,
+    "tipoBloqueio": "FOLGA"
+  },
+  {
+    "idFisioterapeuta": 1,
+    "idClinica": 1,
+    "dataInicio": "2026-12-08T12:00:00",
+    "dataFim": "2026-12-08T13:30:00",
+    "diaInteiro": false,
+    "tipoBloqueio": "FOLGA"
+  },
+  {
+    "idFisioterapeuta": 2,
+    "idClinica": 2,
+    "dataInicio": "2026-12-08T12:30:00",
+    "dataFim": "2026-12-08T14:00:00",
+    "diaInteiro": false,
+    "tipoBloqueio": "FOLGA"
+  },
+  {
+    "idFisioterapeuta": 1,
+    "idClinica": 1,
+    "dataInicio": "2026-12-09T12:00:00",
+    "dataFim": "2026-12-09T13:30:00",
+    "diaInteiro": false,
+    "tipoBloqueio": "FOLGA"
+  },
+  {
+    "idFisioterapeuta": 2,
+    "idClinica": 2,
+    "dataInicio": "2026-12-09T12:30:00",
+    "dataFim": "2026-12-09T14:00:00",
+    "diaInteiro": false,
+    "tipoBloqueio": "FOLGA"
+  },
+  {
+    "idFisioterapeuta": 1,
+    "idClinica": 1,
+    "dataInicio": "2026-12-10T12:00:00",
+    "dataFim": "2026-12-10T13:30:00",
+    "diaInteiro": false,
+    "tipoBloqueio": "FOLGA"
+  },
+  {
+    "idFisioterapeuta": 2,
+    "idClinica": 2,
+    "dataInicio": "2026-12-10T12:30:00",
+    "dataFim": "2026-12-10T14:00:00",
+    "diaInteiro": false,
+    "tipoBloqueio": "FOLGA"
+  },
+  {
+    "idFisioterapeuta": 1,
+    "idClinica": 1,
+    "dataInicio": "2026-12-11T12:00:00",
+    "dataFim": "2026-12-11T13:30:00",
+    "diaInteiro": false,
+    "tipoBloqueio": "FOLGA"
+  },
+  {
+    "idFisioterapeuta": 2,
+    "idClinica": 2,
+    "dataInicio": "2026-12-11T12:30:00",
+    "dataFim": "2026-12-11T14:00:00",
+    "diaInteiro": false,
+    "tipoBloqueio": "FOLGA"
+  },
+  {
+    "idFisioterapeuta": 1,
+    "idClinica": 1,
+    "dataInicio": "2026-12-12T12:00:00",
+    "dataFim": "2026-12-12T13:30:00",
+    "diaInteiro": false,
+    "tipoBloqueio": "FOLGA"
+  },
+  {
+    "idFisioterapeuta": 2,
+    "idClinica": 2,
+    "dataInicio": "2026-12-12T12:30:00",
+    "dataFim": "2026-12-12T14:00:00",
+    "diaInteiro": false,
+    "tipoBloqueio": "FOLGA"
+  }
+]

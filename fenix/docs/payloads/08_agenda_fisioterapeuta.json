@@ -1,0 +1,98 @@
+[
+  {
+    "idFisioterapeuta": 1,
+    "idClinica": 1,
+    "diaSemana": 2,
+    "tipoRegra": "SEMANAL",
+    "horaInicio": "08:00:00",
+    "horaFim": "18:00:00"
+  },
+  {
+    "idFisioterapeuta": 1,
+    "idClinica": 1,
+    "diaSemana": 3,
+    "tipoRegra": "SEMANAL",
+    "horaInicio": "08:00:00",
+    "horaFim": "18:00:00"
+  },
+  {
+    "idFisioterapeuta": 1,
+    "idClinica": 1,
+    "diaSemana": 4,
+    "tipoRegra": "SEMANAL",
+    "horaInicio": "08:00:00",
+    "horaFim": "18:00:00"
+  },
+  {
+    "idFisioterapeuta": 1,
+    "idClinica": 1,
+    "diaSemana": 5,
+    "tipoRegra": "SEMANAL",
+    "horaInicio": "08:00:00",
+    "horaFim": "18:00:00"
+  },
+  {
+    "idFisioterapeuta": 1,
+    "idClinica": 1,
+    "diaSemana": 6,
+    "tipoRegra": "SEMANAL",
+    "horaInicio": "08:00:00",
+    "horaFim": "18:00:00"
+  },
+  {
+    "idFisioterapeuta": 1,
+    "idClinica": 1,
+    "diaSemana": 7,
+    "tipoRegra": "SEMANAL",
+    "horaInicio": "08:00:00",
+    "horaFim": "18:00:00"
+  },
+  {
+    "idFisioterapeuta": 2,
+    "idClinica": 2,
+    "diaSemana": 2,
+    "tipoRegra": "SEMANAL",
+    "horaInicio": "08:00:00",
+    "horaFim": "18:00:00"
+  },
+  {
+    "idFisioterapeuta": 2,
+    "idClinica": 2,
+    "diaSemana": 3,
+    "tipoRegra": "SEMANAL",
+    "horaInicio": "08:00:00",
+    "horaFim": "18:00:00"
+  },
+  {
+    "idFisioterapeuta": 2,
+    "idClinica": 2,
+    "diaSemana": 4,
+    "tipoRegra": "SEMANAL",
+    "horaInicio": "08:00:00",
+    "horaFim": "18:00:00"
+  },
+  {
+    "idFisioterapeuta": 2,
+    "idClinica": 2,
+    "diaSemana": 5,
+    "tipoRegra": "SEMANAL",
+    "horaInicio": "08:00:00",
+    "horaFim": "18:00:00"
+  },
+  {
+    "idFisioterapeuta": 2,
+    "idClinica": 2,
+    "diaSemana": 6,
+    "tipoRegra": "SEMANAL",
+    "horaInicio": "08:00:00",
+    "horaFim": "18:00:00"
+  },
+  {
+    "idFisioterapeuta": 2,
+    "idClinica": 2,
+    "diaSemana": 7,
+    "tipoRegra": "SEMANAL",
+    "horaInicio": "08:00:00",
+    "horaFim": "18:00:00"
+  }
+]

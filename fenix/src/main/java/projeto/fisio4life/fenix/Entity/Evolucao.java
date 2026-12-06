@@ -29,7 +29,7 @@ public class Evolucao {
     @Column(name = "avaliacao", nullable = false, length = 255)
     private String avaliacao;
 
-    @Column(name = "observacao", nullable = false, length = 255)
+    @Column(name = "observacao", nullable = true, length = 255)
     private String observacao;
 
     public Evolucao() {}

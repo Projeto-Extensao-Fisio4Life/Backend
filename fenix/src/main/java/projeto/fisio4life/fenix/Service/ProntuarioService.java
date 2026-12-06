@@ -66,7 +66,7 @@ existente.setPaciente(entity.getPaciente());
         if (entity.getPaciente() == null || entity.getPaciente().getId_paciente() == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "idPaciente é obrigatório.");
         entity.setPaciente(pacienteRepository.findById(entity.getPaciente().getId_paciente()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Paciente não encontrado.")));
-        if (entity.getStatus_prontuario() == null)
+        if (entity.getStatus_prontuario() == null || entity.getStatus_prontuario().isBlank())
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Status do prontuário é obrigatório.");
         if (prontuarioRepository.existeOutroProntuarioDoPaciente(entity.getPaciente().getId_paciente(), idAtual))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "O paciente já possui prontuário.");

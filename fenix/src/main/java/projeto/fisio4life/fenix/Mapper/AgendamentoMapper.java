@@ -8,6 +8,7 @@ import projeto.fisio4life.fenix.Entity.Agendamento;
 import projeto.fisio4life.fenix.Entity.Clinica;
 import projeto.fisio4life.fenix.Entity.Fisioterapeuta;
 import projeto.fisio4life.fenix.Entity.Paciente;
+import projeto.fisio4life.fenix.Entity.ServicoContratado;
 
 public final class AgendamentoMapper {
 
@@ -33,6 +34,11 @@ public final class AgendamentoMapper {
             ref.setId_paciente(dto.getIdPaciente());
             entity.setPaciente(ref);
         }
+        if (dto.getIdServicoContratado() != null) {
+            ServicoContratado ref = new ServicoContratado();
+            ref.setId_servico_contratado(dto.getIdServicoContratado());
+            entity.setServico_contratado(ref);
+        }
         entity.setData_agendamento(dto.getDataAgendamento());
         entity.setHora_inicio(dto.getHoraInicio());
         entity.setHora_fim(dto.getHoraFim());
@@ -50,6 +56,7 @@ public final class AgendamentoMapper {
         if (entity.getClinica() != null) dto.setIdClinica(entity.getClinica().getId_clinica());
         if (entity.getFisioterapeuta() != null) dto.setIdFisioterapeuta(entity.getFisioterapeuta().getId_fisioterapeuta());
         if (entity.getPaciente() != null) dto.setIdPaciente(entity.getPaciente().getId_paciente());
+        if (entity.getServico_contratado() != null) dto.setIdServicoContratado(entity.getServico_contratado().getId_servico_contratado());
         dto.setDataAgendamento(entity.getData_agendamento());
         dto.setHoraInicio(entity.getHora_inicio());
         dto.setHoraFim(entity.getHora_fim());
@@ -64,3 +71,4 @@ public final class AgendamentoMapper {
         return entities.stream().map(AgendamentoMapper::toResponseDto).collect(Collectors.toList());
     }
 }
+

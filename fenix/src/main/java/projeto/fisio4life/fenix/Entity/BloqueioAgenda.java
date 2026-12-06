@@ -2,6 +2,7 @@ package projeto.fisio4life.fenix.Entity;
 
 import jakarta.persistence.*;
 import projeto.fisio4life.fenix.Enum.TipoBloqueioEnum;
+import projeto.fisio4life.fenix.Entity.BooleanToTinyIntConverter;
 
 import java.time.LocalDateTime;
 
@@ -27,12 +28,13 @@ public class BloqueioAgenda {
     @Column(name = "data_fim", nullable = false)
     private LocalDateTime data_fim;
 
-    @Column(name = "dia_inteiro", nullable = false)
-    private Boolean dia_inteiro; // 1 = Sim, 0 = Não
+    @Convert(converter = BooleanToTinyIntConverter.class)
+    @Column(name = "dia_inteiro", nullable = false, columnDefinition = "TINYINT")
+    private Boolean dia_inteiro; // stored as TINYINT via converter
 
-    @Enumerated(EnumType.ORDINAL)
-    @Column(name = "tipo_bloqueio", nullable = false)
-    private TipoBloqueioEnum tipo_bloqueio;    // Ex: 'FOLGA', 'FERIAS', 'COMPROMISSO'
+    @Enumerated(EnumType.STRING)
+    @Column(name = "tipo_bloqueio", nullable = false, length = 45)
+    private TipoBloqueioEnum tipo_bloqueio;    // Ex: 'COMPROMISSO', 'FERIAS', 'FOLGA'
 
     public BloqueioAgenda() {
     }

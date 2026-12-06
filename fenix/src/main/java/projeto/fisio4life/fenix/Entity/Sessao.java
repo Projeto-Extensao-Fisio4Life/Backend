@@ -2,6 +2,7 @@ package projeto.fisio4life.fenix.Entity;
 
 import jakarta.persistence.*;
 import projeto.fisio4life.fenix.Enum.StatusSessaoEnum;
+import projeto.fisio4life.fenix.Enum.TipoSessaoEnum;
 
 import java.time.LocalDateTime;
 
@@ -19,8 +20,12 @@ public class Sessao {
     private Agendamento agendamento;
 
     @ManyToOne
-    @JoinColumn(name = "fk_servico", nullable = false)
-    private Servico servico;
+    @JoinColumn(name = "fk_servico_contratado", nullable = false)
+    private ServicoContratado servico_contratado;
+
+    @Convert(converter = BooleanToTinyIntConverter.class)
+    @Column(name = "pago", nullable = false, columnDefinition = "TINYINT")
+    private Boolean pago = false;
 
     @Column(name = "data_sessao", nullable = false)
     private LocalDateTime data_sessao;
@@ -28,8 +33,12 @@ public class Sessao {
     @Column(name = "descricao", nullable = false, length = 255)
     private String descricao;
 
-    @Enumerated(EnumType.ORDINAL)
-    @Column(name = "status_sessao", nullable = false, columnDefinition = "TINYINT")
+    @Enumerated(EnumType.STRING)
+    @Column(name = "tipo_sessao", nullable = false, length = 20)
+    private TipoSessaoEnum tipo_sessao;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status_sessao", nullable = false, length = 20)
     private StatusSessaoEnum status_sessao;
 
     @Convert(converter = BooleanToTinyIntConverter.class)
@@ -41,12 +50,17 @@ public class Sessao {
     public void setId_sessao(Integer valor) { this.id_sessao = valor; }
     public Agendamento getAgendamento() { return agendamento; }
     public void setAgendamento(Agendamento valor) { this.agendamento = valor; }
-    public Servico getServico() { return servico; }
-    public void setServico(Servico valor) { this.servico = valor; }
+    public ServicoContratado getServico_contratado() { return servico_contratado; }
+    public void setServico_contratado(ServicoContratado valor) { this.servico_contratado = valor; }
+    public Boolean getPago() { return pago; }
+    public void setPago(Boolean valor) { this.pago = valor; }
     public LocalDateTime getData_sessao() { return data_sessao; }
     public void setData_sessao(LocalDateTime valor) { this.data_sessao = valor; }
     public String getDescricao() { return descricao; }
     public void setDescricao(String valor) { this.descricao = valor; }
+
+    public TipoSessaoEnum getTipo_sessao() { return tipo_sessao; }
+    public void setTipo_sessao(TipoSessaoEnum valor) { this.tipo_sessao = valor; }
 
     public StatusSessaoEnum getStatus_sessao() {
         return status_sessao;

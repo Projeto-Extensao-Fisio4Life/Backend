@@ -1,8 +1,8 @@
 package projeto.fisio4life.fenix.Dto.sessaoDto;
 
 import projeto.fisio4life.fenix.Dto.agendamentoDto.AgendamentoResponseDto;
-import projeto.fisio4life.fenix.Dto.servicoDto.ServicoResponseDto;
 import projeto.fisio4life.fenix.Enum.StatusSessaoEnum;
+import projeto.fisio4life.fenix.Enum.TipoSessaoEnum;
 
 import java.time.LocalDateTime;
 
@@ -12,13 +12,17 @@ public class SessaoResponseDto {
 
     private AgendamentoResponseDto agendamento;
 
-    private ServicoResponseDto servico;
+    private Integer idServicoContratado;
+
+    private Boolean pago;
 
     private LocalDateTime dataSessao;
 
     private String descricao;
 
     private StatusSessaoEnum status_sessao;
+
+    private TipoSessaoEnum tipo_sessao;
 
     private Boolean gera_cobranca;
 
@@ -40,13 +44,11 @@ public class SessaoResponseDto {
         this.agendamento = agendamento;
     }
 
-    public ServicoResponseDto getServico() {
-        return servico;
-    }
+    public Integer getIdServicoContratado() { return idServicoContratado; }
+    public void setIdServicoContratado(Integer idServicoContratado) { this.idServicoContratado = idServicoContratado; }
 
-    public void setServico(ServicoResponseDto servico) {
-        this.servico = servico;
-    }
+    public Boolean getPago() { return pago; }
+    public void setPago(Boolean pago) { this.pago = pago; }
 
     public LocalDateTime getDataSessao() {
         return dataSessao;
@@ -70,6 +72,14 @@ public class SessaoResponseDto {
 
     public void setStatus_sessao(StatusSessaoEnum status_sessao) {
         this.status_sessao = status_sessao;
+    }
+
+    public TipoSessaoEnum getTipo_sessao() {
+        return tipo_sessao;
+    }
+
+    public void setTipo_sessao(TipoSessaoEnum tipo_sessao) {
+        this.tipo_sessao = tipo_sessao;
     }
 
     public Boolean getGera_cobranca() {

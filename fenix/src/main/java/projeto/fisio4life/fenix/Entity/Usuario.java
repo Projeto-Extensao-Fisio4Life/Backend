@@ -28,7 +28,7 @@ public class Usuario {
     @Column(name = "senha", nullable = false, length = 60)
     private String senha;
 
-    @Column(name = "email", nullable = false, unique = true, length = 45)
+    @Column(name = "email", nullable = false, unique = true, length = 120)
     private String email;
 
     @Column(name = "celular", nullable = false, length = 14)
