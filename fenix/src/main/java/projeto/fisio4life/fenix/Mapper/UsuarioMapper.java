@@ -27,13 +27,15 @@ public final class UsuarioMapper {
         entity.setCelular(dto.getCelular());
         entity.setTelefone(dto.getTelefone());
         entity.setSenha(dto.getSenha());
-        TipoUsuarioEnum tipoUsuario = null;
-        for (TipoUsuarioEnum tipoUsuarioEnum : TipoUsuarioEnum.values()){
 
-            if (Objects.equals(tipoUsuarioEnum.toString(), dto.getTipoUsuario())) {
-                tipoUsuario = tipoUsuarioEnum;
-                break;
-            }
+        TipoUsuarioEnum tipoUsuario;
+
+        try {
+            tipoUsuario = TipoUsuarioEnum.valueOf(dto.getTipoUsuario().toString());
+        } catch (IllegalArgumentException | NullPointerException e) {
+            throw new TipoUsuarioNaoEncontrado(
+                    "Tipo de usuário não encontrado: " + dto.getTipoUsuario()
+            );
         }
 
         if (tipoUsuario == null) {
