@@ -1,0 +1,16 @@
+[
+  {
+    "nome": "Sessão Avulsa",
+    "quantidadeSessoes": 1,
+    "tipo": "AVULSO",
+    "statusServico": "ATIVO",
+    "valorSessao": 280.00
+  },
+  {
+    "nome": "Pacote 10 Sessões",
+    "quantidadeSessoes": 10,
+    "tipo": "PACOTE",
+    "statusServico": "ATIVO",
+    "valorSessao": 250.00
+  }
+]

@@ -23,7 +23,8 @@ public class SessaoController {
 
     @PostMapping
     public ResponseEntity<SessaoResponseDto> salvar(@Valid @RequestBody SessaoRequestDto dto) {
-        Sessao salvo = service.salvar(SessaoMapper.toEntity(dto));
+        Sessao entity = SessaoMapper.toEntity(dto);
+        Sessao salvo = service.salvar(entity);
         return ResponseEntity.status(HttpStatus.CREATED).body(SessaoMapper.toResponseDto(salvo));
     }
 

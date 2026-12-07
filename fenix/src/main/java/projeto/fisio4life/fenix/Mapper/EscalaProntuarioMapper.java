@@ -19,15 +19,15 @@ public final class EscalaProntuarioMapper {
 
         if (dto.getIdProntuario() != null) {
             Prontuario ref = new Prontuario();
-            ref.setId_prontuario(dto.getIdProntuario());
+            ref.setId(dto.getIdProntuario());
             entity.setProntuario(ref);
         }
         if (dto.getIdEscala() != null) {
             Escala ref = new Escala();
-            ref.setId_escala(dto.getIdEscala());
+            ref.setId(dto.getIdEscala());
             entity.setEscala(ref);
         }
-        entity.setData_resposta(dto.getDataResposta());
+        entity.setDataResposta(dto.getDataResposta());
 
         return entity;
     }
@@ -36,10 +36,10 @@ public final class EscalaProntuarioMapper {
         if (entity == null) return null;
 
         EscalaProntuarioResponseDto dto = new EscalaProntuarioResponseDto();
-        dto.setIdEscalaProntuario(entity.getId_escala_prontuario());
-        if (entity.getProntuario() != null) dto.setIdProntuario(entity.getProntuario().getId_prontuario());
-        if (entity.getEscala() != null) dto.setIdEscala(entity.getEscala().getId_escala());
-        dto.setDataResposta(entity.getData_resposta());
+        dto.setIdEscalaProntuario(entity.getId());
+        if (entity.getProntuario() != null) dto.setIdProntuario(entity.getProntuario().getId());
+        if (entity.getEscala() != null) dto.setIdEscala(entity.getEscala().getId());
+        dto.setDataResposta(entity.getDataResposta());
 
         return dto;
     }

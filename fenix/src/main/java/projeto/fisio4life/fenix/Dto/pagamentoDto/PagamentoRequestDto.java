@@ -2,6 +2,7 @@ package projeto.fisio4life.fenix.Dto.pagamentoDto;
 
 import jakarta.validation.constraints.*;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 public class PagamentoRequestDto {
 
@@ -17,8 +18,7 @@ public class PagamentoRequestDto {
 
     private Integer statusPagamento;
 
-    @Size(max = 45)
-    private String dataConcluida;
+    private java.time.LocalDateTime dataConcluida;
 
     public PagamentoRequestDto() {}
 
@@ -37,7 +37,7 @@ public class PagamentoRequestDto {
     public Integer getStatusPagamento() { return statusPagamento; }
     public void setStatusPagamento(Integer valor) { this.statusPagamento = valor; }
 
-    public String getDataConcluida() { return dataConcluida; }
-    public void setDataConcluida(String valor) { this.dataConcluida = valor; }
+    public LocalDateTime getDataConcluida() { return dataConcluida; }
+    public void setDataConcluida(LocalDateTime valor) { this.dataConcluida = valor; }
 
 }

@@ -9,7 +9,7 @@ public class Paciente {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_paciente", nullable = false)
-    private Integer id_paciente;
+    private Integer id;
 
     @OneToOne
     @JoinColumn(name = "fk_usuario", nullable = false, unique = true)
@@ -20,15 +20,15 @@ public class Paciente {
 
     @Convert(converter = BooleanToTinyIntConverter.class)
     @Column(name = "permite_atendimento_grupo", nullable = false)
-    private Boolean permite_atendimento_grupo;
+    private Boolean permiteAtendimentoGrupo;
 
     public Paciente() {}
-    public Integer getId_paciente() { return id_paciente; }
-    public void setId_paciente(Integer valor) { this.id_paciente = valor; }
+    public Integer getId() { return id; }
+    public void setId(Integer valor) { this.id = valor; }
     public Usuario getUsuario() { return usuario; }
     public void setUsuario(Usuario valor) { this.usuario = valor; }
     public String getCpf() { return cpf; }
     public void setCpf(String valor) { this.cpf = valor; }
-    public Boolean getPermite_atendimento_grupo() { return permite_atendimento_grupo; }
-    public void setPermite_atendimento_grupo(Boolean valor) { this.permite_atendimento_grupo = valor; }
+    public Boolean getPermiteAtendimentoGrupo() { return permiteAtendimentoGrupo; }
+    public void setPermiteAtendimentoGrupo(Boolean valor) { this.permiteAtendimentoGrupo = valor; }
 }

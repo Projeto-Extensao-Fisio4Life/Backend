@@ -16,9 +16,10 @@ public final class ServicoMapper {
         Servico entity = new Servico();
 
         entity.setNome(dto.getNome());
-        entity.setQuantidade_sessoes(dto.getQuantidadeSessoes());
+        entity.setQuantidadeSessoes(dto.getQuantidadeSessoes());
         entity.setTipo(dto.getTipo());
-        entity.setStatus_servico(dto.getStatusServico() == null ? null : dto.getStatusServico().byteValue());
+        entity.setStatusServico(dto.getStatusServico());
+        entity.setValorSessao(dto.getValorSessao());
 
         return entity;
     }
@@ -27,11 +28,12 @@ public final class ServicoMapper {
         if (entity == null) return null;
 
         ServicoResponseDto dto = new ServicoResponseDto();
-        dto.setIdServico(entity.getId_servico());
+        dto.setIdServico(entity.getId());
         dto.setNome(entity.getNome());
-        dto.setQuantidade_sessoes(entity.getQuantidade_sessoes());
+        dto.setQuantidade_sessoes(entity.getQuantidadeSessoes());
         dto.setTipo(entity.getTipo());
-        dto.setStatusServico(entity.getStatus_servico() == null ? null : entity.getStatus_servico().intValue());
+        dto.setStatusServico(entity.getStatusServico());
+        dto.setValorSessao(entity.getValorSessao());
 
         return dto;
     }

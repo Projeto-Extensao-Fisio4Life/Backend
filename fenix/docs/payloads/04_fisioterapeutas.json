@@ -1,0 +1,14 @@
+[
+  {
+    "idUsuario": 2,
+    "crefito": "123456-F",
+    "especialidade": "Fisioterapia Ortopédica",
+    "cnpj": "12345678000190"
+  },
+  {
+    "idUsuario": 3,
+    "crefito": "654321-F",
+    "especialidade": "Fisioterapia Esportiva",
+    "cnpj": "98765432000110"
+  }
+]

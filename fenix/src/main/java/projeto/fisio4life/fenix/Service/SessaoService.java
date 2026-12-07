@@ -1,35 +1,47 @@
 package projeto.fisio4life.fenix.Service;
 
-import java.util.List;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import projeto.fisio4life.fenix.Entity.Agendamento;
+import projeto.fisio4life.fenix.Entity.Servico;
+import projeto.fisio4life.fenix.Entity.ServicoContratado;
 import projeto.fisio4life.fenix.Entity.Sessao;
+import projeto.fisio4life.fenix.Enum.RegraStatusEnum;
+import projeto.fisio4life.fenix.Enum.StatusServicoContratadoEnum;
+import projeto.fisio4life.fenix.Enum.StatusSessaoEnum;
 import projeto.fisio4life.fenix.Repository.AgendamentoRepository;
-import projeto.fisio4life.fenix.Repository.EvolucaoRepository;
+import projeto.fisio4life.fenix.Repository.ServicoContratadoRepository;
 import projeto.fisio4life.fenix.Repository.ServicoRepository;
 import projeto.fisio4life.fenix.Repository.SessaoRepository;
+
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 public class SessaoService {
 
     private final SessaoRepository sessaoRepository;
-private final AgendamentoRepository agendamentoRepository;
-private final EvolucaoRepository evolucaoRepository;
-private final ServicoRepository servicoRepository;
+    private final AgendamentoRepository agendamentoRepository;
+    private final ServicoRepository servicoRepository;
+    private final ServicoContratadoRepository servicoContratadoRepository;
 
-    public SessaoService(SessaoRepository sessaoRepository, AgendamentoRepository agendamentoRepository, EvolucaoRepository evolucaoRepository, ServicoRepository servicoRepository) {
+    public SessaoService(SessaoRepository sessaoRepository, AgendamentoRepository agendamentoRepository,
+                         ServicoRepository servicoRepository, ServicoContratadoRepository servicoContratadoRepository) {
         this.sessaoRepository = sessaoRepository;
-this.agendamentoRepository = agendamentoRepository;
-this.evolucaoRepository = evolucaoRepository;
-this.servicoRepository = servicoRepository;
+        this.agendamentoRepository = agendamentoRepository;
+        this.servicoRepository = servicoRepository;
+        this.servicoContratadoRepository = servicoContratadoRepository;
     }
 
     @Transactional
     public Sessao salvar(Sessao entity) {
         validar(entity, null);
-
+        if (deveConsumirSessao(entity)) {
+            consumirSessao(entity.getServicoContratado());
+        }
         return sessaoRepository.save(entity);
     }
 
@@ -47,12 +59,25 @@ this.servicoRepository = servicoRepository;
     @Transactional
     public Sessao atualizar(Integer id, Sessao entity) {
         Sessao existente = buscarPorId(id);
+        boolean consumiaAntes = Boolean.TRUE.equals(existente.getGeraCobranca());
         validar(entity, id);
-        existente.setData_sessao(entity.getData_sessao());
-existente.setDescricao(entity.getDescricao());
-existente.setObservacao(entity.getObservacao());
-existente.setAgendamento(entity.getAgendamento());
-existente.setServico(entity.getServico());
+
+        existente.setDataSessao(entity.getDataSessao());
+        existente.setDescricao(entity.getDescricao());
+        existente.setTipoSessao(entity.getTipoSessao());
+        existente.setAgendamento(entity.getAgendamento());
+        existente.setServicoContratado(entity.getServicoContratado());
+        existente.setStatusSessao(entity.getStatusSessao());
+        existente.setGeraCobranca(entity.getGeraCobranca());
+        existente.setPago(entity.getPago());
+
+        boolean consomeAgora = deveConsumirSessao(existente);
+        if (consomeAgora && !consumiaAntes) {
+            consumirSessao(existente.getServicoContratado());
+        } else if (!consomeAgora && consumiaAntes) {
+            devolverSessao(existente.getServicoContratado());
+        }
+
         return sessaoRepository.save(existente);
     }
 
@@ -69,42 +94,104 @@ existente.setServico(entity.getServico());
     }
 
     private void validar(Sessao entity, Integer idAtual) {
-        if (entity == null)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Sessao não pode ser nulo.");
-        if (entity.getAgendamento() == null || entity.getAgendamento().getId_agendamento() == null)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "idAgendamento é obrigatório.");
-        if (entity.getServico() == null || entity.getServico().getId_servico() == null)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "idServico é obrigatório.");
-        entity.setAgendamento(agendamentoRepository.findById(entity.getAgendamento().getId_agendamento()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Agendamento não encontrado.")));
-        entity.setServico(servicoRepository.findById(entity.getServico().getId_servico()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Serviço não encontrado.")));
-        if (entity.getAgendamento().getStatus_agendamento() != null && entity.getAgendamento().getStatus_agendamento().byteValue() == RegraStatus.AGENDAMENTO_CANCELADO)
+        Agendamento agendamento = agendamentoRepository.findById(entity.getAgendamento().getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Agendamento não encontrado."));
+        entity.setAgendamento(agendamento);
+
+        ServicoContratado sc = servicoContratadoRepository.findByIdForUpdate(agendamento.getServicoContratado().getId())
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Serviço Contratado não encontrado."));
+        entity.setServicoContratado(sc);
+
+        if (agendamento.getStatusAgendamento().equals(RegraStatusEnum.INATIVO)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Não é possível registrar sessão para agendamento cancelado.");
-        if (entity.getServico().getStatus_servico() == null || entity.getServico().getStatus_servico().byteValue() != RegraStatus.SERVICO_ATIVO)
+        }
+
+        if (sc.getStatusServico() != StatusServicoContratadoEnum.EM_ANDAMENTO) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "O serviço contratado não está em andamento.");
+        }
+
+        Servico servico = sc.getServico();
+        if (servico == null || servico.getStatusServico() != RegraStatusEnum.ATIVO) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "O serviço não está ativo.");
-        if (entity.getData_sessao() == null || !entity.getAgendamento().getData_agendamento().equals(entity.getData_sessao().toLocalDate()))
+        }
+
+        if (entity.getDataSessao() == null
+                || !agendamento.getDataAgendamento().equals(entity.getDataSessao().toLocalDate())) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A data da sessão deve corresponder à data do agendamento.");
-        if (entity.getDescricao() == null || entity.getDescricao().isBlank() || entity.getObservacao() == null || entity.getObservacao().isBlank())
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Descrição e observação da sessão são obrigatórias.");
-        if (sessaoRepository.existeSessaoDoAgendamento(entity.getAgendamento().getId_agendamento(), idAtual))
+        }
+
+        if (sessaoRepository.existeSessaoDoAgendamento(agendamento.getId(), idAtual)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Este agendamento já possui uma sessão.");
-        Integer pacienteId = entity.getAgendamento().getPaciente().getId_paciente();
-        long sessoesNoServico = sessaoRepository.contarSessoesDoPacienteNoServico(pacienteId, entity.getServico().getId_servico(), idAtual);
-        if (sessoesNoServico >= entity.getServico().getQuantidade_sessoes())
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "O paciente já atingiu a quantidade de sessões contratada para este serviço.");
+        }
+
+        if (idAtual == null && sc.getSessoesUtilizadas() >= sc.getSessoesContratadas()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "O serviço contratado não possui saldo de sessões.");
+        }
     }
 
-    private void validarTexto(String valor, String campo, int max) {
-        if (valor == null || valor.isBlank() || valor.length() > max)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
-                    campo + " é obrigatório e deve ter até " + max + " caracteres.");
+    private boolean deveConsumirSessao(Sessao sessao) {
+        StatusSessaoEnum status = sessao.getStatusSessao();
+        if (status == null) return false;
+
+        boolean cobrar = Boolean.TRUE.equals(sessao.getGeraCobranca());
+
+        if (status == StatusSessaoEnum.REALIZADA) {
+            sessao.setGeraCobranca(true);
+            return true;
+        }
+        if (status == StatusSessaoEnum.FALTA) {
+            return cobrar;
+        }
+        if (status == StatusSessaoEnum.CANCELADA) {
+            if (cancelamentoComAntecedencia(sessao)) {
+                sessao.setGeraCobranca(false);
+                return false;
+            }
+            return cobrar;
+        }
+        return false;
+    }
+
+    private boolean cancelamentoComAntecedencia(Sessao sessao) {
+        Agendamento agendamento = sessao.getAgendamento();
+        if (agendamento == null || agendamento.getDataAgendamento() == null || agendamento.getHoraInicio() == null) {
+            return false;
+        }
+        LocalDateTime inicio = LocalDateTime.of(agendamento.getDataAgendamento(), agendamento.getHoraInicio());
+        return Duration.between(LocalDateTime.now(), inicio).toHours() >= 3;
+    }
+
+    private void consumirSessao(ServicoContratado sc) {
+        if (sc == null) return;
+        int utilizadas = sc.getSessoesUtilizadas() == null ? 0 : sc.getSessoesUtilizadas();
+        sc.setSessoesUtilizadas(utilizadas + 1);
+        if (sc.getSessoesContratadas() != null && sc.getSessoesUtilizadas() >= sc.getSessoesContratadas()) {
+            sc.setStatusServico(StatusServicoContratadoEnum.CONCLUIDO);
+        }
+        servicoContratadoRepository.save(sc);
+    }
+
+    private void devolverSessao(ServicoContratado sc) {
+        if (sc == null) return;
+        int utilizadas = sc.getSessoesUtilizadas() == null ? 0 : sc.getSessoesUtilizadas();
+        sc.setSessoesUtilizadas(Math.max(0, utilizadas - 1));
+        if (sc.getStatusServico() == StatusServicoContratadoEnum.CONCLUIDO
+                && sc.getSessoesContratadas() != null
+                && sc.getSessoesUtilizadas() < sc.getSessoesContratadas()) {
+            sc.setStatusServico(StatusServicoContratadoEnum.EM_ANDAMENTO);
+        }
+        servicoContratadoRepository.save(sc);
     }
 
     @Transactional(readOnly = true)
     public List<Sessao> listarPorServico(Integer idServico) {
-        if (!servicoRepository.existsById(idServico))
+        if (servicoRepository.findById(idServico).isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Serviço não encontrado.");
+        }
         return sessaoRepository.findAll().stream()
-                .filter(s -> s.getServico() != null && s.getServico().getId_servico().equals(idServico))
+                .filter(s -> s.getServicoContratado() != null
+                        && s.getServicoContratado().getServico() != null
+                        && s.getServicoContratado().getServico().getId().equals(idServico))
                 .toList();
     }
 

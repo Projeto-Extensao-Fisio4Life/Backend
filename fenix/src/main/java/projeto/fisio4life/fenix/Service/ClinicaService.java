@@ -7,7 +7,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 import projeto.fisio4life.fenix.Entity.Clinica;
 import projeto.fisio4life.fenix.Repository.ClinicaRepository;
-//import projeto.fisio4life.fenix.Repository.ContatoRepository;
 import projeto.fisio4life.fenix.Repository.EnderecoRepository;
 
 @Service
@@ -24,6 +23,9 @@ public class ClinicaService {
     @Transactional
     public Clinica salvar(Clinica entity) {
         validar(entity, null);
+        if (entity.getEndereco().getId() == null) {
+            entity.setEndereco(enderecoRepository.save(entity.getEndereco()));
+        }
 
         return clinicaRepository.save(entity);
     }
@@ -43,6 +45,9 @@ public class ClinicaService {
     public Clinica atualizar(Integer id, Clinica entity) {
         Clinica existente = buscarPorId(id);
         validar(entity, id);
+        if (entity.getEndereco().getId() == null) {
+            entity.setEndereco(enderecoRepository.save(entity.getEndereco()));
+        }
         existente.setNome(entity.getNome());
         existente.setCnpj(entity.getCnpj());
         existente.setEmail(entity.getEmail());
@@ -66,25 +71,41 @@ public class ClinicaService {
     }
 
     private void validar(Clinica entity, Integer idAtual) {
+
+
         if (entity == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Clinica não pode ser nulo.");
-        if (entity.getEndereco() == null || entity.getEndereco().getId_endereco() == null)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "idEndereco é obrigatório.");
-        entity.setEndereco(enderecoRepository.findById(entity.getEndereco().getId_endereco()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Endereço não encontrado.")));
+        if (entity.getEndereco() == null)
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Endereço é obrigatório.");
+        if (entity.getEndereco().getId() != null) {
+            entity.setEndereco(enderecoRepository.findById(entity.getEndereco().getId())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Endereço não encontrado.")));
+        }
+
+
         if (entity.getNome() == null || entity.getNome().isBlank() || entity.getNome().length() > 255)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Nome da clínica é obrigatório e deve ter até 255 caracteres.");
+
         if (entity.getCnpj() == null || !entity.getCnpj().matches("\\d{14}"))
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "CNPJ deve conter exatamente 14 dígitos.");
+
         if (clinicaRepository.existeCnpjEmOutra(entity.getCnpj(), idAtual))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "CNPJ já cadastrado para outra clínica.");
-        if (clinicaRepository.existeOutraClinicaNoEndereco(entity.getEndereco().getId_endereco(), idAtual))
+
+
+        if (entity.getEndereco().getId() != null
+                && clinicaRepository.existeOutraClinicaNoEndereco(entity.getEndereco().getId(), idAtual))
             throw new ResponseStatusException(HttpStatus.CONFLICT, "O endereço já está vinculado a outra clínica.");
+
+
     }
 
+    /*
     private void validarTexto(String valor, String campo, int max) {
         if (valor == null || valor.isBlank() || valor.length() > max)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     campo + " é obrigatório e deve ter até " + max + " caracteres.");
     }
+     */
 
 }

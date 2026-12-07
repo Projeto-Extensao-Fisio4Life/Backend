@@ -46,6 +46,7 @@ this.servicoRepository = servicoRepository;
         Pagamento existente = buscarPorId(id);
         validar(entity, id);
         existente.setValor(entity.getValor());
+
         existente.setForma_pagamento(entity.getForma_pagamento());
         existente.setStatus_pagamento(entity.getStatus_pagamento());
         existente.setData_concluida(entity.getData_concluida());
@@ -69,18 +70,17 @@ this.servicoRepository = servicoRepository;
     private void validar(Pagamento entity, Integer idAtual) {
         if (entity == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Pagamento não pode ser nulo.");
-        if (entity.getPaciente() != null && entity.getPaciente().getId_paciente() != null)
-            entity.setPaciente(pacienteRepository.findById(entity.getPaciente().getId_paciente()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Paciente não encontrado.")));
+        if (entity.getPaciente() != null && entity.getPaciente().getId() != null)
+            entity.setPaciente(pacienteRepository.findById(entity.getPaciente().getId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Paciente não encontrado.")));
         else entity.setPaciente(null);
-        if (entity.getServico() != null && entity.getServico().getId_servico() != null)
-            entity.setServico(servicoRepository.findById(entity.getServico().getId_servico()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Serviço não encontrado.")));
+        if (entity.getServico() != null && entity.getServico().getId() != null)
+            entity.setServico(servicoRepository.findById(entity.getServico().getId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Serviço não encontrado.")));
         else entity.setServico(null);
         if (entity.getValor() != null && entity.getValor().signum() < 0)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Valor do pagamento não pode ser negativo.");
-        if (entity.getForma_pagamento() != null && entity.getForma_pagamento().length() > 45)
+        if (entity.getFormaPagamento() != null && entity.getFormaPagamento().length() > 45)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Forma de pagamento deve ter até 45 caracteres.");
-        if (entity.getData_concluida() != null && entity.getData_concluida().length() > 45)
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Data concluída deve ter até 45 caracteres.");
+        // data_concluida is LocalDateTime; no length validation required
     }
 
     private void validarTexto(String valor, String campo, int max) {

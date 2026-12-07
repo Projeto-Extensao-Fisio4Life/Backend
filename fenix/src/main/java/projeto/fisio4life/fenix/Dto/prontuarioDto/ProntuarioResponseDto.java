@@ -13,7 +13,7 @@ public class ProntuarioResponseDto {
 
     private LocalDateTime dataAbertura;
 
-    private Integer statusProntuario;
+    private String statusProntuario;
 
     private String observacaoInicial;
 
@@ -28,8 +28,8 @@ public class ProntuarioResponseDto {
     public LocalDateTime getDataAbertura() { return dataAbertura; }
     public void setDataAbertura(LocalDateTime valor) { this.dataAbertura = valor; }
 
-    public Integer getStatusProntuario() { return statusProntuario; }
-    public void setStatusProntuario(Integer valor) { this.statusProntuario = valor; }
+    public String getStatusProntuario() { return statusProntuario; }
+    public void setStatusProntuario(String valor) { this.statusProntuario = valor; }
 
     public String getObservacaoInicial() { return observacaoInicial; }
     public void setObservacaoInicial(String valor) { this.observacaoInicial = valor; }

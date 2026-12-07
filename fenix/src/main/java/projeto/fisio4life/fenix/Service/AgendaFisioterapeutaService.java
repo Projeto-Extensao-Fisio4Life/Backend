@@ -1,0 +1,233 @@
+package projeto.fisio4life.fenix.Service;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+import projeto.fisio4life.fenix.Dto.agendaFisioterapeutaDto.AgendaFisioterapeutaResponseDto.AgendamentoImpactado;
+import projeto.fisio4life.fenix.Entity.AgendaFisioterapeuta;
+import projeto.fisio4life.fenix.Entity.Agendamento;
+import projeto.fisio4life.fenix.Enum.TipoRegraAgendaFisioterapeutaEnum;
+import projeto.fisio4life.fenix.Repository.AgendaFisioterapeutaRepository;
+import projeto.fisio4life.fenix.Repository.AgendamentoRepository;
+import projeto.fisio4life.fenix.Repository.ClinicaRepository;
+import projeto.fisio4life.fenix.Repository.FisioterapeutaRepository;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.List;
+
+@Service
+public class AgendaFisioterapeutaService {
+
+    private final AgendaFisioterapeutaRepository repository;
+    private final AgendamentoRepository agendamentoRepository;
+    private final FisioterapeutaRepository fisioterapeutaRepository;
+    private final ClinicaRepository clinicaRepository;
+
+    public AgendaFisioterapeutaService(AgendaFisioterapeutaRepository repository, AgendamentoRepository agendamentoRepository,
+                                      FisioterapeutaRepository fisioterapeutaRepository, ClinicaRepository clinicaRepository) {
+        this.repository = repository;
+        this.agendamentoRepository = agendamentoRepository;
+        this.fisioterapeutaRepository = fisioterapeutaRepository;
+        this.clinicaRepository = clinicaRepository;
+    }
+
+    @Transactional(readOnly = true)
+    public List<AgendaFisioterapeuta> listarTodos() {
+        return repository.findAll();
+    }
+
+    @Transactional(readOnly = true)
+    public AgendaFisioterapeuta buscarPorId(Integer id) {
+        return repository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "AgendaFisioterapeuta não encontrada"));
+    }
+
+    private int horaParaMinutos(LocalTime hora) {
+        return hora.getHour() * 60 + hora.getMinute();
+    }
+
+    private boolean validoMinuto(LocalTime hora) {
+        int m = hora.getMinute();
+        return m == 0 || m == 30;
+    }
+
+    private void validarExistenciaFisioterapeutaClinica(AgendaFisioterapeuta entidade) {
+        Integer idFisio = entidade.getFisioterapeuta().getId();
+        Integer idClinica = entidade.getClinica().getId();
+
+        // Valida existência
+        if (!fisioterapeutaRepository.findById(idFisio).isPresent()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Fisioterapeuta não encontrado");
+        }
+        if (!clinicaRepository.findById(idClinica).isPresent()) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Clínica não encontrada");
+        }
+    }
+
+    private void validarHorarios(AgendaFisioterapeuta entidade) {
+        LocalTime inicio = entidade.getHoraInicio();
+        LocalTime fim = entidade.getHoraFim();
+        if (horaParaMinutos(inicio) >= horaParaMinutos(fim)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Hora início deve ser anterior à hora fim");
+        }
+        if (!validoMinuto(inicio) || !validoMinuto(fim)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Hora início e fim devem terminar em :00 ou :30");
+        }
+    }
+
+    private void validarConsistenciaTipo(AgendaFisioterapeuta entidade) {
+        TipoRegraAgendaFisioterapeutaEnum tipo = entidade.getTipoRegra();
+        Integer diaSemana = entidade.getDiaSemana();
+        LocalDate dataAgenda = entidade.getDataAgenda();
+        LocalDate hoje = LocalDate.now();
+
+        switch (tipo) {
+            case SEMANAL:
+                if (diaSemana == null || diaSemana < 1 || diaSemana > 7) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Para SEMANAL, diaSemana deve estar entre 1 e 7");
+                }
+                if (dataAgenda != null) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Para SEMANAL, dataAgenda deve ser nula");
+                }
+                break;
+            case SUBSTITUIR:
+                if (dataAgenda == null) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Para SUBSTITUIR, dataAgenda é obrigatória");
+                }
+                if (dataAgenda.isBefore(hoje)) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "dataAgenda deve ser hoje ou data futura");
+                }
+                if (diaSemana != null) {
+                    throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Para SUBSTITUIR, diaSemana deve ser nulo");
+                }
+                break;
+            default:
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Tipo de regra inválido");
+        }
+    }
+
+    private void validarSobreposicaoEDeslocamento(AgendaFisioterapeuta entidade, Integer idAtual) {
+        List<AgendaFisioterapeuta> regrasExistentes = repository.findByFisioterapeutaId_fisioterapeuta(
+                entidade.getFisioterapeuta().getId());
+
+        int novaInicio = horaParaMinutos(entidade.getHoraInicio());
+        int novaFim = horaParaMinutos(entidade.getHoraFim());
+        Integer idClinicaAtual = entidade.getClinica().getId();
+        boolean ehSemanal = entidade.getTipoRegra() == TipoRegraAgendaFisioterapeutaEnum.SEMANAL;
+
+        for (AgendaFisioterapeuta ag : regrasExistentes) {
+            if (idAtual != null && ag.getId().equals(idAtual)) {
+                continue;
+            }
+
+            boolean mesmoDiaOuData = ehSemanal
+                    ? ag.getTipoRegra() == TipoRegraAgendaFisioterapeutaEnum.SEMANAL && ag.getDiaSemana().equals(entidade.getDiaSemana())
+                    : ag.getTipoRegra() != TipoRegraAgendaFisioterapeutaEnum.SEMANAL && entidade.getDataAgenda().equals(ag.getDataAgenda());
+
+            if (!mesmoDiaOuData) {
+                continue;
+            }
+
+            int inicioAg = horaParaMinutos(ag.getHoraInicio());
+            int fimAg = horaParaMinutos(ag.getHoraFim());
+
+            if (ag.getClinica().getId().equals(idClinicaAtual)) {
+                if (novaInicio < fimAg && novaFim > inicioAg) {
+                    throw new ResponseStatusException(HttpStatus.CONFLICT, "Sobreposição de horários para fisioterapeuta na mesma clínica");
+                }
+            } else if (novaInicio < (fimAg + 60) && novaFim > (inicioAg - 60)) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Intervalo mínimo de 60 minutos entre atendimentos em clínicas diferentes não respeitado");
+            }
+        }
+    }
+
+    @Transactional
+    public AgendaFisioterapeuta salvar(AgendaFisioterapeuta entidade) {
+        validarExistenciaFisioterapeutaClinica(entidade);
+        validarHorarios(entidade);
+        validarConsistenciaTipo(entidade);
+        validarSobreposicaoEDeslocamento(entidade, null);
+        return repository.save(entidade);
+    }
+
+    @Transactional
+    public AgendaFisioterapeuta atualizar(Integer id, AgendaFisioterapeuta entidadeAtualizada) {
+        repository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "AgendaFisioterapeuta não encontrada para atualização"));
+        validarExistenciaFisioterapeutaClinica(entidadeAtualizada);
+        validarHorarios(entidadeAtualizada);
+        validarConsistenciaTipo(entidadeAtualizada);
+        validarSobreposicaoEDeslocamento(entidadeAtualizada, id);
+        entidadeAtualizada.setId(id);
+        return repository.save(entidadeAtualizada);
+    }
+
+    @Transactional
+    public void deletar(Integer id) {
+        AgendaFisioterapeuta entidadeExistente = repository.findById(id).orElseThrow(() ->
+                new ResponseStatusException(HttpStatus.NOT_FOUND, "AgendaFisioterapeuta não encontrada para exclusão"));
+        repository.delete(entidadeExistente);
+    }
+
+    // manter verificarConflitos para consultas externas, se necessário
+    public List<AgendamentoImpactado> verificarConflitos(AgendaFisioterapeuta entidade, Integer idAtual) {
+        LocalDate hoje = LocalDate.now();
+
+        List<Agendamento> agendamentosFuturos = agendamentoRepository.findByFisioterapeutaId_fisioterapeutaAndDataAgendamentoGreaterThanEqual(
+                entidade.getFisioterapeuta().getId(), hoje);
+
+        List<AgendamentoImpactado> alertas = new ArrayList<>();
+
+        int novaHoraInicioMin = horaParaMinutos(entidade.getHoraInicio());
+        int novaHoraFimMin = horaParaMinutos(entidade.getHoraFim());
+
+        for (Agendamento agendamento : agendamentosFuturos) {
+            LocalDate dataAgendamento = agendamento.getDataAgendamento();
+
+            boolean regraAplica = false;
+            if (entidade.getTipoRegra() == TipoRegraAgendaFisioterapeutaEnum.SEMANAL) {
+                if (entidade.getDiaSemana() != null) {
+                    int diaSemanaAgendamento = (dataAgendamento.getDayOfWeek().getValue() % 7) + 1; // 1=Domingo ... 7=Sábado
+                    if (diaSemanaAgendamento == entidade.getDiaSemana()) {
+                        regraAplica = true;
+                    }
+                }
+            } else {
+                if (entidade.getDataAgenda() != null && entidade.getDataAgenda().equals(dataAgendamento)) {
+                    regraAplica = true;
+                }
+            }
+
+            if (!regraAplica) continue;
+
+            int horaInicioAg = horaParaMinutos(agendamento.getHoraInicio());
+            int horaFimAg = horaParaMinutos(agendamento.getHoraFim());
+
+            boolean conflito = false;
+
+            switch (entidade.getTipoRegra()) {
+                case SEMANAL, SUBSTITUIR -> {
+                    if (agendamento.getClinica().getId().equals(entidade.getClinica().getId())) {
+                        conflito = horaInicioAg < novaHoraInicioMin || horaFimAg > novaHoraFimMin;
+                    }
+                }
+            }
+
+            if (conflito) {
+                AgendamentoImpactado impacto = new AgendamentoImpactado();
+                impacto.setIdAgendamento(agendamento.getId());
+                impacto.setData(dataAgendamento.toString());
+                impacto.setHoraInicio(agendamento.getHoraInicio());
+                impacto.setHoraFim(agendamento.getHoraFim());
+                if (agendamento.getPaciente() != null) {
+                    impacto.setNomePaciente(agendamento.getPaciente().getUsuario().getNome());
+                } else {
+                    impacto.setNomePaciente("Desconhecido");
+                }
+                alertas.add(impacto);
+            }
+        }
+        return alertas;
+    }
+}

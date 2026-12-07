@@ -22,25 +22,27 @@ public final class UsuarioMapper {
 
         entity.setEndereco(EnderecoMapper.toEntity(dto.getEndereco()));
         entity.setNome(dto.getNome());
-        entity.setData_nascimento(dto.getDataNascimento());
+        entity.setDataNascimento(dto.getDataNascimento());
         entity.setEmail(dto.getEmail());
         entity.setCelular(dto.getCelular());
         entity.setTelefone(dto.getTelefone());
         entity.setSenha(dto.getSenha());
-        TipoUsuarioEnum tipoUsuario = null;
-        for (TipoUsuarioEnum tipoUsuarioEnum : TipoUsuarioEnum.values()){
 
-            if (Objects.equals(tipoUsuarioEnum.toString(), dto.getTipoUsuario())) {
-                tipoUsuario = tipoUsuarioEnum;
-                break;
-            }
+        TipoUsuarioEnum tipoUsuario;
+
+        try {
+            tipoUsuario = TipoUsuarioEnum.valueOf(dto.getTipoUsuario().toString());
+        } catch (IllegalArgumentException | NullPointerException e) {
+            throw new TipoUsuarioNaoEncontrado(
+                    "Tipo de usuário não encontrado: " + dto.getTipoUsuario()
+            );
         }
 
         if (tipoUsuario == null) {
             throw new TipoUsuarioNaoEncontrado("Tipo de usuário não encontrado: " + dto.getTipoUsuario());
         }
-        entity.setTipo_usuario(tipoUsuario);
-        entity.setStatus_usuario(dto.getStatusUsuario());
+        entity.setTipoUsuario(tipoUsuario);
+        entity.setStatusUsuario(dto.getStatusUsuario());
 
         return entity;
     }
@@ -49,16 +51,16 @@ public final class UsuarioMapper {
         if (entity == null) return null;
 
         UsuarioResponseDto dto = new UsuarioResponseDto();
-        dto.setIdUsuario(entity.getId_usuario());
+        dto.setIdUsuario(entity.getId());
         dto.setEndereco(EnderecoMapper.toResponseDto(entity.getEndereco()));
         dto.setNome(entity.getNome());
         dto.setEmail(entity.getEmail());
         dto.setCelular(entity.getCelular());
         dto.setTelefone(entity.getTelefone());
-        dto.setDataNascimento(entity.getData_nascimento());
-        dto.setTipoUsuario(entity.getTipo_usuario());
-        dto.setDataCadastro(entity.getData_cadastro());
-        dto.setStatusUsuario(entity.getStatus_usuario());
+        dto.setDataNascimento(entity.getDataNascimento());
+        dto.setTipoUsuario(entity.getTipoUsuario());
+        dto.setDataCadastro(entity.getDataCadastro());
+        dto.setStatusUsuario(entity.getStatusUsuario());
         return dto;
     }
 

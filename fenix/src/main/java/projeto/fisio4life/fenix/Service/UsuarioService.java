@@ -32,7 +32,7 @@ public class UsuarioService {
         Endereco enderecoSalvo = enderecoRepository.save(entity.getEndereco());
         entity.setEndereco(enderecoSalvo);
         entity.setSenha(passwordEncoder.encode(entity.getSenha()));
-        entity.setData_cadastro(LocalDateTime.now());
+        entity.setDataCadastro(LocalDateTime.now());
         return usuarioRepository.save(entity);
     }
 
@@ -52,13 +52,13 @@ public class UsuarioService {
         Usuario existente = buscarPorId(id);
 
         existente.setNome(entity.getNome());
-        existente.setData_nascimento(entity.getData_nascimento());
+        existente.setDataNascimento(entity.getDataNascimento());
         existente.setEmail(entity.getEmail());
         existente.setCelular(entity.getCelular());
         existente.setTelefone(entity.getTelefone());
         existente.setSenha(passwordEncoder.encode(entity.getSenha()));
-        existente.setTipo_usuario(entity.getTipo_usuario());
-        existente.setStatus_usuario(entity.getStatus_usuario());
+        existente.setTipoUsuario(entity.getTipoUsuario());
+        existente.setStatusUsuario(entity.getStatusUsuario());
 
         Endereco enderecoExistente = existente.getEndereco();
         Endereco novosDadosEndereco = entity.getEndereco();
@@ -76,7 +76,7 @@ public class UsuarioService {
     @Transactional
     public void excluir(Integer id) {
         Usuario existente = buscarPorId(id);
-        existente.setStatus_usuario(StatusUsuarioEnum.INATIVO);
+        existente.setStatusUsuario(StatusUsuarioEnum.INATIVO);
         usuarioRepository.save(existente);
     }
 

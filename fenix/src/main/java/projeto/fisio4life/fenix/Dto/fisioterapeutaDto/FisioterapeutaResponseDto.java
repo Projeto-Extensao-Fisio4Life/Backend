@@ -1,5 +1,7 @@
 package projeto.fisio4life.fenix.Dto.fisioterapeutaDto;
 
+import projeto.fisio4life.fenix.Dto.usuarioDto.UsuarioResponseDto;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -9,7 +11,7 @@ public class FisioterapeutaResponseDto {
 
     private Integer idFisioterapeuta;
 
-    private Integer idUsuario;
+    private UsuarioResponseDto usuario;
 
     private String crefito;
 
@@ -22,8 +24,13 @@ public class FisioterapeutaResponseDto {
     public Integer getIdFisioterapeuta() { return idFisioterapeuta; }
     public void setIdFisioterapeuta(Integer valor) { this.idFisioterapeuta = valor; }
 
-    public Integer getIdUsuario() { return idUsuario; }
-    public void setIdUsuario(Integer valor) { this.idUsuario = valor; }
+    public UsuarioResponseDto getUsuario() {
+        return usuario;
+    }
+
+    public void setUsuario(UsuarioResponseDto usuario) {
+        this.usuario = usuario;
+    }
 
     public String getCrefito() { return crefito; }
     public void setCrefito(String valor) { this.crefito = valor; }

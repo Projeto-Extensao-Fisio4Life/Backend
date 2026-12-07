@@ -1,6 +1,9 @@
 package projeto.fisio4life.fenix.Entity;
 
 import jakarta.persistence.*;
+import projeto.fisio4life.fenix.Enum.StatusSessaoEnum;
+import projeto.fisio4life.fenix.Enum.TipoSessaoEnum;
+
 import java.time.LocalDateTime;
 
 @Entity
@@ -10,36 +13,68 @@ public class Sessao {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_sessao", nullable = false)
-    private Integer id_sessao;
+    private Integer id;
 
     @ManyToOne
     @JoinColumn(name = "fk_agendamento", nullable = false)
     private Agendamento agendamento;
 
     @ManyToOne
-    @JoinColumn(name = "fk_servico", nullable = false)
-    private Servico servico;
+    @JoinColumn(name = "fk_servico_contratado", nullable = false)
+    private ServicoContratado servicoContratado;
+
+    @Convert(converter = BooleanToTinyIntConverter.class)
+    @Column(name = "pago", nullable = false, columnDefinition = "TINYINT")
+    private Boolean pago = false;
 
     @Column(name = "data_sessao", nullable = false)
-    private LocalDateTime data_sessao;
+    private LocalDateTime dataSessao;
 
     @Column(name = "descricao", nullable = false, length = 255)
     private String descricao;
 
-    @Column(name = "observacao", nullable = false, length = 255)
-    private String observacao;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "tipo_sessao", nullable = false, length = 20)
+    private TipoSessaoEnum tipoSessao;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "status_sessao", nullable = false, length = 20)
+    private StatusSessaoEnum statusSessao;
+
+    @Convert(converter = BooleanToTinyIntConverter.class)
+    @Column(name = "gera_cobranca", nullable = false, columnDefinition = "TINYINT")
+    private Boolean geraCobranca;
 
     public Sessao() {}
-    public Integer getId_sessao() { return id_sessao; }
-    public void setId_sessao(Integer valor) { this.id_sessao = valor; }
+    public Integer getId() { return id; }
+    public void setId(Integer valor) { this.id = valor; }
     public Agendamento getAgendamento() { return agendamento; }
     public void setAgendamento(Agendamento valor) { this.agendamento = valor; }
-    public Servico getServico() { return servico; }
-    public void setServico(Servico valor) { this.servico = valor; }
-    public LocalDateTime getData_sessao() { return data_sessao; }
-    public void setData_sessao(LocalDateTime valor) { this.data_sessao = valor; }
+    public ServicoContratado getServicoContratado() { return servicoContratado; }
+    public void setServicoContratado(ServicoContratado valor) { this.servicoContratado = valor; }
+    public Boolean getPago() { return pago; }
+    public void setPago(Boolean valor) { this.pago = valor; }
+    public LocalDateTime getDataSessao() { return dataSessao; }
+    public void setDataSessao(LocalDateTime valor) { this.dataSessao = valor; }
     public String getDescricao() { return descricao; }
     public void setDescricao(String valor) { this.descricao = valor; }
-    public String getObservacao() { return observacao; }
-    public void setObservacao(String valor) { this.observacao = valor; }
+
+    public TipoSessaoEnum getTipoSessao() { return tipoSessao; }
+    public void setTipoSessao(TipoSessaoEnum valor) { this.tipoSessao = valor; }
+
+    public StatusSessaoEnum getStatusSessao() {
+        return statusSessao;
+    }
+
+    public void setStatusSessao(StatusSessaoEnum statusSessao) {
+        this.statusSessao = statusSessao;
+    }
+
+    public Boolean getGeraCobranca() {
+        return geraCobranca;
+    }
+
+    public void setGeraCobranca(Boolean geraCobranca) {
+        this.geraCobranca = geraCobranca;
+    }
 }

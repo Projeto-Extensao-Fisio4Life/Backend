@@ -1,5 +1,8 @@
 package projeto.fisio4life.fenix.Dto.agendamentoDto;
 
+import projeto.fisio4life.fenix.Enum.RegraStatusEnum;
+import projeto.fisio4life.fenix.Enum.StatusSessaoEnum;
+
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -15,13 +18,15 @@ public class AgendamentoResponseDto {
 
     private Integer idPaciente;
 
+    private Integer idServicoContratado;
+
     private LocalDate dataAgendamento;
 
     private LocalTime horaInicio;
 
     private LocalTime horaFim;
 
-    private Integer statusAgendamento;
+    private RegraStatusEnum statusAgendamento;
 
     private String observacao;
 
@@ -39,6 +44,9 @@ public class AgendamentoResponseDto {
     public Integer getIdPaciente() { return idPaciente; }
     public void setIdPaciente(Integer valor) { this.idPaciente = valor; }
 
+    public Integer getIdServicoContratado() { return idServicoContratado; }
+    public void setIdServicoContratado(Integer idServicoContratado) { this.idServicoContratado = idServicoContratado; }
+
     public LocalDate getDataAgendamento() { return dataAgendamento; }
     public void setDataAgendamento(LocalDate valor) { this.dataAgendamento = valor; }
 
@@ -48,8 +56,8 @@ public class AgendamentoResponseDto {
     public LocalTime getHoraFim() { return horaFim; }
     public void setHoraFim(LocalTime valor) { this.horaFim = valor; }
 
-    public Integer getStatusAgendamento() { return statusAgendamento; }
-    public void setStatusAgendamento(Integer valor) { this.statusAgendamento = valor; }
+    public RegraStatusEnum getStatusAgendamento() { return statusAgendamento; }
+    public void setStatusAgendamento(RegraStatusEnum valor) { this.statusAgendamento = valor; }
 
     public String getObservacao() { return observacao; }
     public void setObservacao(String valor) { this.observacao = valor; }

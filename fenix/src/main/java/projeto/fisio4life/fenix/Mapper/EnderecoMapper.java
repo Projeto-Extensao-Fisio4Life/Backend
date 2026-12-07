@@ -29,7 +29,7 @@ public final class EnderecoMapper {
         if (entity == null) return null;
 
         EnderecoResponseDto dto = new EnderecoResponseDto();
-        dto.setIdEndereco(entity.getId_endereco());
+        dto.setIdEndereco(entity.getId());
         dto.setLogradouro(entity.getLogradouro());
         dto.setNumero(entity.getNumero());
         dto.setBairro(entity.getBairro());

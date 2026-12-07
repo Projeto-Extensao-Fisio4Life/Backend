@@ -1,11 +1,14 @@
 package projeto.fisio4life.fenix.Dto.fisioterapeutaDto;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
+import projeto.fisio4life.fenix.Dto.usuarioDto.UsuarioRequestDto;
 
 public class FisioterapeutaRequestDto {
 
+    @Valid
     @NotNull
-    private Integer idUsuario;
+    private UsuarioRequestDto usuario;
 
     @NotBlank
     @Size(max = 10)
@@ -22,8 +25,13 @@ public class FisioterapeutaRequestDto {
 
     public FisioterapeutaRequestDto() {}
 
-    public Integer getIdUsuario() { return idUsuario; }
-    public void setIdUsuario(Integer valor) { this.idUsuario = valor; }
+    public UsuarioRequestDto getUsuario() {
+        return usuario;
+    }
+
+    public void setUsuario(UsuarioRequestDto usuario) {
+        this.usuario = usuario;
+    }
 
     public String getCrefito() { return crefito; }
     public void setCrefito(String valor) { this.crefito = valor; }

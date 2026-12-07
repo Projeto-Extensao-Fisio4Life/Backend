@@ -14,13 +14,13 @@ import projeto.fisio4life.fenix.Repository.ProntuarioRepository;
 public class EscalaProntuarioService {
 
     private final EscalaProntuarioRepository escalaProntuarioRepository;
-private final EscalaRepository escalaRepository;
-private final ProntuarioRepository prontuarioRepository;
+    private final EscalaRepository escalaRepository;
+    private final ProntuarioRepository prontuarioRepository;
 
     public EscalaProntuarioService(EscalaProntuarioRepository escalaProntuarioRepository, EscalaRepository escalaRepository, ProntuarioRepository prontuarioRepository) {
         this.escalaProntuarioRepository = escalaProntuarioRepository;
-this.escalaRepository = escalaRepository;
-this.prontuarioRepository = prontuarioRepository;
+        this.escalaRepository = escalaRepository;
+        this.prontuarioRepository = prontuarioRepository;
     }
 
     @Transactional
@@ -45,7 +45,7 @@ this.prontuarioRepository = prontuarioRepository;
     public EscalaProntuario atualizar(Integer id, EscalaProntuario entity) {
         EscalaProntuario existente = buscarPorId(id);
         validar(entity, id);
-        existente.setData_resposta(entity.getData_resposta());
+        existente.setDataResposta(entity.getDataResposta());
 existente.setProntuario(entity.getProntuario());
 existente.setEscala(entity.getEscala());
         return escalaProntuarioRepository.save(existente);
@@ -66,21 +66,23 @@ existente.setEscala(entity.getEscala());
     private void validar(EscalaProntuario entity, Integer idAtual) {
         if (entity == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "EscalaProntuario não pode ser nulo.");
-        if (entity.getProntuario() == null || entity.getProntuario().getId_prontuario() == null)
+        if (entity.getProntuario() == null || entity.getProntuario().getId() == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "idProntuario é obrigatório.");
-        if (entity.getEscala() == null || entity.getEscala().getId_escala() == null)
+        if (entity.getEscala() == null || entity.getEscala().getId() == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "idEscala é obrigatório.");
-        entity.setProntuario(prontuarioRepository.findById(entity.getProntuario().getId_prontuario()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Prontuário não encontrado.")));
-        entity.setEscala(escalaRepository.findById(entity.getEscala().getId_escala()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Escala não encontrada.")));
-        if (entity.getData_resposta() == null)
+        entity.setProntuario(prontuarioRepository.findById(entity.getProntuario().getId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Prontuário não encontrado.")));
+        entity.setEscala(escalaRepository.findById(entity.getEscala().getId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Escala não encontrada.")));
+        if (entity.getDataResposta() == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Data da resposta é obrigatória.");
     }
-
+/*
     private void validarTexto(String valor, String campo, int max) {
         if (valor == null || valor.isBlank() || valor.length() > max)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
                     campo + " é obrigatório e deve ter até " + max + " caracteres.");
     }
+
+ */
 
     @Transactional(readOnly = true)
     public List<EscalaProntuario> listarPorProntuario(Integer idProntuario) {

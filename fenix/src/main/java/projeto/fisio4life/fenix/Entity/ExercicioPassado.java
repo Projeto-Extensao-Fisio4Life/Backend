@@ -10,7 +10,7 @@ public class ExercicioPassado {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_exercicio_passado", nullable = false)
-    private Integer id_exercicio_passado;
+    private Integer id;
 
     @ManyToOne
     @JoinColumn(name = "fk_exercicio", nullable = false)
@@ -24,10 +24,10 @@ public class ExercicioPassado {
     private String segmento;
 
     @Column(name = "quantidade_series", nullable = false)
-    private Integer quantidade_series;
+    private Integer quantidadeSeries;
 
     @Column(name = "quantidade_repeticoes", nullable = false)
-    private Integer quantidade_repeticoes;
+    private Integer quantidadeRepeticoes;
 
     @Column(name = "carga", nullable = false)
     private Integer carga;
@@ -39,18 +39,18 @@ public class ExercicioPassado {
     private String local;
 
     public ExercicioPassado() {}
-    public Integer getId_exercicio_passado() { return id_exercicio_passado; }
-    public void setId_exercicio_passado(Integer valor) { this.id_exercicio_passado = valor; }
+    public Integer getId() { return id; }
+    public void setId(Integer valor) { this.id = valor; }
     public Exercicio getExercicio() { return exercicio; }
     public void setExercicio(Exercicio valor) { this.exercicio = valor; }
     public Evolucao getEvolucao() { return evolucao; }
     public void setEvolucao(Evolucao valor) { this.evolucao = valor; }
     public String getSegmento() { return segmento; }
     public void setSegmento(String valor) { this.segmento = valor; }
-    public Integer getQuantidade_series() { return quantidade_series; }
-    public void setQuantidade_series(Integer valor) { this.quantidade_series = valor; }
-    public Integer getQuantidade_repeticoes() { return quantidade_repeticoes; }
-    public void setQuantidade_repeticoes(Integer valor) { this.quantidade_repeticoes = valor; }
+    public Integer getQuantidadeSeries() { return quantidadeSeries; }
+    public void setQuantidadeSeries(Integer valor) { this.quantidadeSeries = valor; }
+    public Integer getQuantidadeRepeticoes() { return quantidadeRepeticoes; }
+    public void setQuantidadeRepeticoes(Integer valor) { this.quantidadeRepeticoes = valor; }
     public Integer getCarga() { return carga; }
     public void setCarga(Integer valor) { this.carga = valor; }
     public LocalTime getTempo() { return tempo; }

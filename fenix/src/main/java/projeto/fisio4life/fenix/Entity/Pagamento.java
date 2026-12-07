@@ -2,6 +2,7 @@ package projeto.fisio4life.fenix.Entity;
 
 import jakarta.persistence.*;
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "pagamento")
@@ -10,7 +11,7 @@ public class Pagamento {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_pagamento", nullable = false)
-    private Integer id_pagamento;
+    private Integer id;
 
     @ManyToOne
     @JoinColumn(name = "fk_paciente", nullable = true)
@@ -24,27 +25,27 @@ public class Pagamento {
     private BigDecimal valor;
 
     @Column(name = "forma_pagamento", nullable = true, length = 45)
-    private String forma_pagamento;
+    private String formaPagamento;
 
     @Column(name = "status_pagamento", nullable = true, columnDefinition = "TINYINT")
-    private Byte status_pagamento;
+    private Byte statusPagamento;
 
-    @Column(name = "data_concluida", nullable = true, length = 45)
-    private String data_concluida;
+    @Column(name = "data_concluida", nullable = true)
+    private LocalDateTime dataConcluida;
 
     public Pagamento() {}
-    public Integer getId_pagamento() { return id_pagamento; }
-    public void setId_pagamento(Integer valor) { this.id_pagamento = valor; }
+    public Integer getId() { return id; }
+    public void setId(Integer valor) { this.id = valor; }
     public Paciente getPaciente() { return paciente; }
     public void setPaciente(Paciente valor) { this.paciente = valor; }
     public Servico getServico() { return servico; }
     public void setServico(Servico valor) { this.servico = valor; }
     public BigDecimal getValor() { return valor; }
     public void setValor(BigDecimal valor) { this.valor = valor; }
-    public String getForma_pagamento() { return forma_pagamento; }
-    public void setForma_pagamento(String valor) { this.forma_pagamento = valor; }
-    public Byte getStatus_pagamento() { return status_pagamento; }
-    public void setStatus_pagamento(Byte valor) { this.status_pagamento = valor; }
-    public String getData_concluida() { return data_concluida; }
-    public void setData_concluida(String valor) { this.data_concluida = valor; }
+    public String getFormaPagamento() { return formaPagamento; }
+    public void setFormaPagamento(String valor) { this.formaPagamento = valor; }
+    public Byte getStatusPagamento() { return statusPagamento; }
+    public void setStatusPagamento(Byte valor) { this.statusPagamento = valor; }
+    public LocalDateTime getDataConcluida() { return dataConcluida; }
+    public void setDataConcluida(LocalDateTime valor) { this.dataConcluida = valor; }
 }

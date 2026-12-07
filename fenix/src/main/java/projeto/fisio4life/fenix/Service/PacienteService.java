@@ -45,9 +45,9 @@ public class PacienteService {
         Paciente existente = buscarPorId(id);
         validar(entity, id);
 
-        usuarioService.atualizar(existente.getUsuario().getId_usuario(), entity.getUsuario());
+        usuarioService.atualizar(existente.getUsuario().getId(), entity.getUsuario());
         existente.setCpf(entity.getCpf());
-        existente.setPermite_atendimento_grupo(entity.getPermite_atendimento_grupo());
+        existente.setPermiteAtendimentoGrupo(entity.getPermiteAtendimentoGrupo());
 
         return pacienteRepository.save(existente);
     }
@@ -55,7 +55,7 @@ public class PacienteService {
     @Transactional
     public void excluir(Integer id) {
         Paciente existente = buscarPorId(id);
-        usuarioService.excluir(existente.getUsuario().getId_usuario());
+        usuarioService.excluir(existente.getUsuario().getId());
     }
 
 //    @Transactional

@@ -9,26 +9,26 @@ public class EscalaRespostas {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_escala_respostas", nullable = false)
-    private Integer id_escala_respostas;
+    private Integer id;
 
     @ManyToOne
     @JoinColumn(name = "fk_escala_prontuario", nullable = false)
-    private EscalaProntuario escala_prontuario;
+    private EscalaProntuario escalaProntuario;
 
     @ManyToOne
     @JoinColumn(name = "fk_escala_perguntas", nullable = false)
-    private EscalaPerguntas escala_perguntas;
+    private EscalaPerguntas escalaPerguntas;
 
     @Column(name = "valor_resposta", nullable = false, length = 45)
-    private String valor_resposta;
+    private String valorResposta;
 
     public EscalaRespostas() {}
-    public Integer getId_escala_respostas() { return id_escala_respostas; }
-    public void setId_escala_respostas(Integer valor) { this.id_escala_respostas = valor; }
-    public EscalaProntuario getEscala_prontuario() { return escala_prontuario; }
-    public void setEscala_prontuario(EscalaProntuario valor) { this.escala_prontuario = valor; }
-    public EscalaPerguntas getEscala_perguntas() { return escala_perguntas; }
-    public void setEscala_perguntas(EscalaPerguntas valor) { this.escala_perguntas = valor; }
-    public String getValor_resposta() { return valor_resposta; }
-    public void setValor_resposta(String valor) { this.valor_resposta = valor; }
+    public Integer getId() { return id; }
+    public void setId(Integer valor) { this.id = valor; }
+    public EscalaProntuario getEscalaProntuario() { return escalaProntuario; }
+    public void setEscalaProntuario(EscalaProntuario valor) { this.escalaProntuario = valor; }
+    public EscalaPerguntas getEscalaPerguntas() { return escalaPerguntas; }
+    public void setEscalaPerguntas(EscalaPerguntas valor) { this.escalaPerguntas = valor; }
+    public String getValorResposta() { return valorResposta; }
+    public void setValorResposta(String valor) { this.valorResposta = valor; }
 }

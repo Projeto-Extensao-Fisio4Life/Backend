@@ -18,7 +18,7 @@ public final class PacienteMapper {
 
         entity.setUsuario(UsuarioMapper.toEntity(dto.getUsuario()));
         entity.setCpf(dto.getCpf());
-        entity.setPermite_atendimento_grupo(dto.getPermiteAtendimentoGrupo());
+        entity.setPermiteAtendimentoGrupo(dto.getPermiteAtendimentoGrupo());
 
         return entity;
     }
@@ -27,10 +27,10 @@ public final class PacienteMapper {
         if (entity == null) return null;
 
         PacienteResponseDto dto = new PacienteResponseDto();
-        dto.setIdPaciente(entity.getId_paciente());
+        dto.setIdPaciente(entity.getId());
         dto.setUsuario(UsuarioMapper.toResponseDto(entity.getUsuario()));
         dto.setCpf(entity.getCpf());
-        dto.setPermiteAtendimentoGrupo(entity.getPermite_atendimento_grupo());
+        dto.setPermiteAtendimentoGrupo(entity.getPermiteAtendimentoGrupo());
 
         return dto;
     }

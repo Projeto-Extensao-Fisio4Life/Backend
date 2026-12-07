@@ -6,6 +6,6 @@ import org.springframework.data.repository.query.Param;
 import projeto.fisio4life.fenix.Entity.DocumentoProntuario;
 
 public interface DocumentoProntuarioRepository extends JpaRepository<DocumentoProntuario, Integer> {
-    @Query("SELECT d FROM DocumentoProntuario d WHERE d.prontuario.id_prontuario = :idProntuario ORDER BY d.id_documento")
+    @Query("SELECT d FROM DocumentoProntuario d WHERE d.prontuario.id = :idProntuario ORDER BY d.id")
     java.util.List<DocumentoProntuario> buscarPorProntuario(@Param("idProntuario") Integer idProntuario);
 }

@@ -13,11 +13,11 @@ import projeto.fisio4life.fenix.Repository.EscalaRepository;
 public class EscalaPerguntasService {
 
     private final EscalaPerguntasRepository escalaPerguntasRepository;
-private final EscalaRepository escalaRepository;
+    private final EscalaRepository escalaRepository;
 
     public EscalaPerguntasService(EscalaPerguntasRepository escalaPerguntasRepository, EscalaRepository escalaRepository) {
         this.escalaPerguntasRepository = escalaPerguntasRepository;
-this.escalaRepository = escalaRepository;
+        this.escalaRepository = escalaRepository;
     }
 
     @Transactional
@@ -42,9 +42,9 @@ this.escalaRepository = escalaRepository;
     public EscalaPerguntas atualizar(Integer id, EscalaPerguntas entity) {
         EscalaPerguntas existente = buscarPorId(id);
         validar(entity, id);
-        existente.setTitulo_pergunta(entity.getTitulo_pergunta());
-existente.setTipo_dado(entity.getTipo_dado());
-existente.setEscala(entity.getEscala());
+        existente.setTituloPergunta(entity.getTituloPergunta());
+        existente.setTipoDado(entity.getTipoDado());
+        existente.setEscala(entity.getEscala());
         return escalaPerguntasRepository.save(existente);
     }
 
@@ -63,11 +63,11 @@ existente.setEscala(entity.getEscala());
     private void validar(EscalaPerguntas entity, Integer idAtual) {
         if (entity == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "EscalaPerguntas não pode ser nulo.");
-        if (entity.getEscala() == null || entity.getEscala().getId_escala() == null)
+        if (entity.getEscala() == null || entity.getEscala().getId() == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "idEscala é obrigatório.");
-        entity.setEscala(escalaRepository.findById(entity.getEscala().getId_escala()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Escala não encontrada.")));
-        validarTexto(entity.getTitulo_pergunta(), "Título da pergunta", 45);
-        validarTexto(entity.getTipo_dado(), "Tipo de dado", 45);
+        entity.setEscala(escalaRepository.findById(entity.getEscala().getId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Escala não encontrada.")));
+        validarTexto(entity.getTituloPergunta(), "Título da pergunta", 45);
+        validarTexto(entity.getTipoDado(), "Tipo de dado", 45);
     }
 
     private void validarTexto(String valor, String campo, int max) {

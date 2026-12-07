@@ -9,7 +9,7 @@ public class Clinica {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_clinica", nullable = false)
-    private Integer id_clinica;
+    private Integer id;
 
     @OneToOne
     @JoinColumn(name = "fk_endereco", nullable = false, unique = true)
@@ -27,19 +27,22 @@ public class Clinica {
     @Column(name = "celular", nullable = false, length = 14)
     private String celular;
 
-    @Column(name = "email", nullable = false, length = 45)
+    @Column(name = "email", nullable = false, length = 120)
     private String email;
+
+    @Column(name = "capacidade_simultanea", nullable = false)
+    private Integer capacidadeSimultanea = 6;
 
 
     public Clinica() {}
 
 
-    public Integer getId_clinica() {
-        return id_clinica;
+    public Integer getId() {
+        return id;
     }
 
-    public void setId_clinica(Integer id_clinica) {
-        this.id_clinica = id_clinica;
+    public void setId(Integer id) {
+        this.id = id;
     }
 
     public Endereco getEndereco() {
@@ -88,5 +91,13 @@ public class Clinica {
 
     public void setEmail(String email) {
         this.email = email;
+    }
+
+    public Integer getCapacidadeSimultanea() {
+        return capacidadeSimultanea;
+    }
+
+    public void setCapacidadeSimultanea(Integer capacidadeSimultanea) {
+        this.capacidadeSimultanea = capacidadeSimultanea;
     }
 }

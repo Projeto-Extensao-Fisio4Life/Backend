@@ -16,7 +16,7 @@ public class Usuario {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_usuario", nullable = false)
-    private Integer id_usuario;
+    private Integer id;
 
     @ManyToOne
     @JoinColumn(name = "fk_endereco", nullable = false)
@@ -28,7 +28,7 @@ public class Usuario {
     @Column(name = "senha", nullable = false, length = 60)
     private String senha;
 
-    @Column(name = "email", nullable = false, unique = true, length = 45)
+    @Column(name = "email", nullable = false, unique = true, length = 120)
     private String email;
 
     @Column(name = "celular", nullable = false, length = 14)
@@ -39,41 +39,41 @@ public class Usuario {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "tipo_usuario", nullable = false, length = 45)
-    private TipoUsuarioEnum tipo_usuario;
+    private TipoUsuarioEnum tipoUsuario;
 
     @Column(name = "data_nascimento", nullable = false)
-    private LocalDate data_nascimento;
+    private LocalDate dataNascimento;
 
     @Column(name = "data_cadastro", nullable = false)
-    private LocalDateTime data_cadastro;
+    private LocalDateTime dataCadastro;
 
     @Enumerated(EnumType.ORDINAL)
     @Column(name = "status_usuario", nullable = false, columnDefinition = "TINYINT")
-    private StatusUsuarioEnum status_usuario;
+    private StatusUsuarioEnum statusUsuario;
 
     public Usuario() {
     }
 
-    public Usuario(Integer id_usuario, Endereco endereco, String nome, String senha, String email, String celular, String telefone, TipoUsuarioEnum tipo_usuario, LocalDate data_nascimento, LocalDateTime data_cadastro, StatusUsuarioEnum status_usuario) {
-        this.id_usuario = id_usuario;
+    public Usuario(Integer id, Endereco endereco, String nome, String senha, String email, String celular, String telefone, TipoUsuarioEnum tipoUsuario, LocalDate dataNascimento, LocalDateTime dataCadastro, StatusUsuarioEnum statusUsuario) {
+        this.id = id;
         this.endereco = endereco;
         this.nome = nome;
         this.senha = senha;
         this.email = email;
         this.celular = celular;
         this.telefone = telefone;
-        this.tipo_usuario = tipo_usuario;
-        this.data_nascimento = data_nascimento;
-        this.data_cadastro = data_cadastro;
-        this.status_usuario = status_usuario;
+        this.tipoUsuario = tipoUsuario;
+        this.dataNascimento = dataNascimento;
+        this.dataCadastro = dataCadastro;
+        this.statusUsuario = statusUsuario;
     }
 
-    public Integer getId_usuario() {
-        return id_usuario;
+    public Integer getId() {
+        return id;
     }
 
-    public void setId_usuario(Integer id_usuario) {
-        this.id_usuario = id_usuario;
+    public void setId(Integer id) {
+        this.id = id;
     }
 
     public Endereco getEndereco() {
@@ -124,35 +124,35 @@ public class Usuario {
         this.telefone = telefone;
     }
 
-    public TipoUsuarioEnum getTipo_usuario() {
-        return tipo_usuario;
+    public TipoUsuarioEnum getTipoUsuario() {
+        return tipoUsuario;
     }
 
-    public void setTipo_usuario(TipoUsuarioEnum tipo_usuario) {
-        this.tipo_usuario = tipo_usuario;
+    public void setTipoUsuario(TipoUsuarioEnum tipoUsuario) {
+        this.tipoUsuario = tipoUsuario;
     }
 
-    public LocalDate getData_nascimento() {
-        return data_nascimento;
+    public LocalDate getDataNascimento() {
+        return dataNascimento;
     }
 
-    public void setData_nascimento(LocalDate data_nascimento) {
-        this.data_nascimento = data_nascimento;
+    public void setDataNascimento(LocalDate dataNascimento) {
+        this.dataNascimento = dataNascimento;
     }
 
-    public LocalDateTime getData_cadastro() {
-        return data_cadastro;
+    public LocalDateTime getDataCadastro() {
+        return dataCadastro;
     }
 
-    public void setData_cadastro(LocalDateTime data_cadastro) {
-        this.data_cadastro = data_cadastro;
+    public void setDataCadastro(LocalDateTime dataCadastro) {
+        this.dataCadastro = dataCadastro;
     }
 
-    public StatusUsuarioEnum getStatus_usuario() {
-        return status_usuario;
+    public StatusUsuarioEnum getStatusUsuario() {
+        return statusUsuario;
     }
 
-    public void setStatus_usuario(StatusUsuarioEnum status_usuario) {
-        this.status_usuario = status_usuario;
+    public void setStatusUsuario(StatusUsuarioEnum statusUsuario) {
+        this.statusUsuario = statusUsuario;
     }
 }

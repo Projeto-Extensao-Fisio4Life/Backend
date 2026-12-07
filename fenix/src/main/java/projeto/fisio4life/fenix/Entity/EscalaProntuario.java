@@ -10,7 +10,7 @@ public class EscalaProntuario {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id_escala_prontuario", nullable = false)
-    private Integer id_escala_prontuario;
+    private Integer id;
 
     @ManyToOne
     @JoinColumn(name = "fk_prontuario", nullable = false)
@@ -21,15 +21,15 @@ public class EscalaProntuario {
     private Escala escala;
 
     @Column(name = "data_resposta", nullable = false)
-    private LocalDateTime data_resposta;
+    private LocalDateTime dataResposta;
 
     public EscalaProntuario() {}
-    public Integer getId_escala_prontuario() { return id_escala_prontuario; }
-    public void setId_escala_prontuario(Integer valor) { this.id_escala_prontuario = valor; }
+    public Integer getId() { return id; }
+    public void setId(Integer valor) { this.id = valor; }
     public Prontuario getProntuario() { return prontuario; }
     public void setProntuario(Prontuario valor) { this.prontuario = valor; }
     public Escala getEscala() { return escala; }
     public void setEscala(Escala valor) { this.escala = valor; }
-    public LocalDateTime getData_resposta() { return data_resposta; }
-    public void setData_resposta(LocalDateTime valor) { this.data_resposta = valor; }
+    public LocalDateTime getDataResposta() { return dataResposta; }
+    public void setDataResposta(LocalDateTime valor) { this.dataResposta = valor; }
 }

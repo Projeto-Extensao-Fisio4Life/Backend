@@ -1,12 +1,17 @@
 package projeto.fisio4life.fenix.Controller;
 
 import jakarta.validation.Valid;
+
+import java.time.LocalDate;
 import java.util.List;
+
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import projeto.fisio4life.fenix.Dto.agendamentoDto.AgendamentoRequestDto;
 import projeto.fisio4life.fenix.Dto.agendamentoDto.AgendamentoResponseDto;
+import projeto.fisio4life.fenix.Dto.agendamentoDto.DisponibilidadeSlotDto;
 import projeto.fisio4life.fenix.Entity.Agendamento;
 import projeto.fisio4life.fenix.Mapper.AgendamentoMapper;
 import projeto.fisio4life.fenix.Service.AgendamentoService;
@@ -23,7 +28,8 @@ public class AgendamentoController {
 
     @PostMapping
     public ResponseEntity<AgendamentoResponseDto> salvar(@Valid @RequestBody AgendamentoRequestDto dto) {
-        Agendamento salvo = service.salvar(AgendamentoMapper.toEntity(dto));
+        Agendamento entity = AgendamentoMapper.toEntity(dto);
+        Agendamento salvo = service.salvar(entity);
         return ResponseEntity.status(HttpStatus.CREATED).body(AgendamentoMapper.toResponseDto(salvo));
     }
 
@@ -49,6 +55,19 @@ public class AgendamentoController {
     public ResponseEntity<Void> cancelar(@PathVariable Integer id) {
         service.cancelar(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @GetMapping("/disponibilidade")
+    public ResponseEntity<List<DisponibilidadeSlotDto>> disponibilidade(
+            @RequestParam Integer idClinica,
+            @RequestParam Integer idFisioterapeuta,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataInicio,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataFim,
+            @RequestParam(required = false) Integer idPaciente
+    ) {
+        List<DisponibilidadeSlotDto> lista = service.disponibilidade(idClinica, idFisioterapeuta, dataInicio, dataFim, idPaciente);
+        if (lista.isEmpty()) return ResponseEntity.noContent().build();
+        return ResponseEntity.ok(lista);
     }
 
 }
