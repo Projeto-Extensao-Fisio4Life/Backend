@@ -1,14 +1,25 @@
-[
-  {
-    "idUsuario": 2,
-    "crefito": "123456-F",
-    "especialidade": "Fisioterapia Ortopédica",
-    "cnpj": "12345678000190"
+{
+  "usuario": {
+    "endereco": {
+      "logradouro": "Rua das Flores",
+      "numero": 123,
+      "bairro": "Centro",
+      "cidade": "São Paulo",
+      "estado": "SP",
+      "cep": "01001-000"
+    },
+    "nome": "Ana Maria Souza",
+    "dataNascimento": "1985-07-20",
+    "senha": "SenhaFisio@2026",
+    "email": "ana.souza@exemplo.com",
+    "celular": "(11)98888-7777",
+    "telefone": "(11)3333-4444",
+    "tipoUsuario": "FISIOTERAPEUTA",
+    "statusUsuario": "ATIVO"
   },
-  {
-    "idUsuario": 3,
-    "crefito": "654321-F",
-    "especialidade": "Fisioterapia Esportiva",
-    "cnpj": "98765432000110"
-  }
-]
+  "cpf": "12345678901",
+  "cnpj": "12345678000199",
+  "crefito": "123456-SP",
+  "especialidade": "Ortopedia",
+  "registroAtivo": true
+}
