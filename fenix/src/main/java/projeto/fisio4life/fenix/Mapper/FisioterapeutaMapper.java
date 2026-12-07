@@ -49,7 +49,11 @@ public final class FisioterapeutaMapper {
             usuario.setSenha(usuarioRequestDto.getSenha());
             usuario.setStatusUsuario(usuarioRequestDto.getStatusUsuario());
 
-            usuario.setTipoUsuario(TipoUsuarioEnum.FISIOTERAPEUTA);
+            if (usuarioRequestDto.getTipoUsuario() == TipoUsuarioEnum.DONO_CLINICA) {
+                usuario.setTipoUsuario(TipoUsuarioEnum.DONO_CLINICA);
+            } else {
+                usuario.setTipoUsuario(TipoUsuarioEnum.FISIOTERAPEUTA);
+            }
 
             entity.setUsuario(usuario);
         }
