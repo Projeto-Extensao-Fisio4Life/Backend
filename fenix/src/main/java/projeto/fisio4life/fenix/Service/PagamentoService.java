@@ -47,9 +47,9 @@ this.servicoRepository = servicoRepository;
         validar(entity, id);
         existente.setValor(entity.getValor());
 
-        existente.setForma_pagamento(entity.getForma_pagamento());
-        existente.setStatus_pagamento(entity.getStatus_pagamento());
-        existente.setData_concluida(entity.getData_concluida());
+        existente.setFormaPagamento(entity.getFormaPagamento());
+        existente.setStatusPagamento(entity.getStatusPagamento());
+        existente.setDataConcluida(entity.getDataConcluida());
         existente.setPaciente(entity.getPaciente());
         existente.setServico(entity.getServico());
         return pagamentoRepository.save(existente);
@@ -80,7 +80,7 @@ this.servicoRepository = servicoRepository;
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Valor do pagamento não pode ser negativo.");
         if (entity.getFormaPagamento() != null && entity.getFormaPagamento().length() > 45)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Forma de pagamento deve ter até 45 caracteres.");
-        // data_concluida is LocalDateTime; no length validation required
+        // dataConcluida is LocalDateTime; no length validation required
     }
 
     private void validarTexto(String valor, String campo, int max) {

@@ -1,4 +1,3 @@
-
 package projeto.fisio4life.fenix.Service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -8,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -62,9 +62,9 @@ class PagamentoServiceTest {
         pagamento.setPaciente(null);
         pagamento.setServico(null);
         pagamento.setValor(BigDecimal.ZERO);
-        pagamento.setForma_pagamento("PIX");
-        pagamento.setStatus_pagamento((byte) 1);
-        pagamento.setData_concluida("2026-11-29");
+        pagamento.setFormaPagamento("PIX");
+        pagamento.setStatusPagamento((byte) 1);
+        pagamento.setDataConcluida(LocalDateTime.of(2026, 11, 29, 0, 0));
 
         return pagamento;
     }
@@ -130,7 +130,7 @@ class PagamentoServiceTest {
         // Arrange
         Paciente paciente = mock(Paciente.class);
 
-        when(paciente.getId_paciente()).thenReturn(1);
+        when(paciente.getId()).thenReturn(1);
         pagamento.setPaciente(paciente);
 
         when(pacienteRepository.findById(1))
@@ -159,7 +159,7 @@ class PagamentoServiceTest {
         // Arrange
         Paciente paciente = mock(Paciente.class);
 
-        when(paciente.getId_paciente()).thenReturn(1);
+        when(paciente.getId()).thenReturn(1);
         pagamento.setPaciente(paciente);
 
         when(pacienteRepository.findById(1))
@@ -187,7 +187,7 @@ class PagamentoServiceTest {
         // Arrange
         Paciente paciente = mock(Paciente.class);
 
-        when(paciente.getId_paciente()).thenReturn(null);
+        when(paciente.getId()).thenReturn(null);
         pagamento.setPaciente(paciente);
 
         when(pagamentoRepository.save(pagamento))
@@ -213,7 +213,7 @@ class PagamentoServiceTest {
         // Arrange
         Servico servico = mock(Servico.class);
 
-        when(servico.getId_servico()).thenReturn(1);
+        when(servico.getId()).thenReturn(1);
         pagamento.setServico(servico);
 
         when(servicoRepository.findById(1))
@@ -242,7 +242,7 @@ class PagamentoServiceTest {
         // Arrange
         Servico servico = mock(Servico.class);
 
-        when(servico.getId_servico()).thenReturn(1);
+        when(servico.getId()).thenReturn(1);
         pagamento.setServico(servico);
 
         when(servicoRepository.findById(1))
@@ -269,7 +269,7 @@ class PagamentoServiceTest {
         // Arrange
         Servico servico = mock(Servico.class);
 
-        when(servico.getId_servico()).thenReturn(null);
+        when(servico.getId()).thenReturn(null);
         pagamento.setServico(servico);
 
         when(pagamentoRepository.save(pagamento))
@@ -336,7 +336,7 @@ class PagamentoServiceTest {
     void naoDeveSalvarFormaPagamentoComMaisDe45Caracteres() {
 
         // Arrange
-        pagamento.setForma_pagamento("A".repeat(46));
+        pagamento.setFormaPagamento("A".repeat(46));
 
         // Act
         ResponseStatusException exception = assertThrows(
@@ -357,7 +357,7 @@ class PagamentoServiceTest {
     void devePermitirFormaPagamentoCom45Caracteres() {
 
         // Arrange
-        pagamento.setForma_pagamento("A".repeat(45));
+        pagamento.setFormaPagamento("A".repeat(45));
 
         when(pagamentoRepository.save(pagamento))
                 .thenReturn(pagamento);
@@ -367,7 +367,7 @@ class PagamentoServiceTest {
 
         // Assert
         assertNotNull(resultado);
-        assertEquals(45, resultado.getForma_pagamento().length());
+        assertEquals(45, resultado.getFormaPagamento().length());
 
         verify(pagamentoRepository).save(pagamento);
 
@@ -375,24 +375,26 @@ class PagamentoServiceTest {
     }
 
     @Test
-    @DisplayName("Não deve salvar data concluída com mais de 45 caracteres")
-    void naoDeveSalvarDataConcluidaComMaisDe45Caracteres() {
+    @DisplayName("Deve salvar pagamento com data concluída em LocalDateTime")
+    void deveSalvarPagamentoComDataConcluidaLocalDateTime() {
 
         // Arrange
-        pagamento.setData_concluida("A".repeat(46));
+        LocalDateTime dataConcluida = LocalDateTime.of(2026, 12, 6, 22, 15, 30);
+        pagamento.setDataConcluida(dataConcluida);
+
+        when(pagamentoRepository.save(pagamento))
+                .thenReturn(pagamento);
 
         // Act
-        ResponseStatusException exception = assertThrows(
-                ResponseStatusException.class,
-                () -> pagamentoService.salvar(pagamento)
-        );
+        Pagamento resultado = pagamentoService.salvar(pagamento);
 
         // Assert
-        verificarStatus(exception, HttpStatus.BAD_REQUEST);
+        assertNotNull(resultado);
+        assertEquals(dataConcluida, resultado.getDataConcluida());
 
-        verify(pagamentoRepository, never()).save(any());
+        verify(pagamentoRepository).save(pagamento);
 
-        System.out.println("Data concluída acima de 45 caracteres rejeitada.");
+        System.out.println("Data concluída em LocalDateTime salva corretamente.");
     }
 
     // =====================================================
@@ -503,11 +505,12 @@ class PagamentoServiceTest {
         // Arrange
         Pagamento existente = criarPagamentoSemAssociacoes();
         Pagamento novosDados = criarPagamentoSemAssociacoes();
+        LocalDateTime novaData = LocalDateTime.of(2026, 11, 29, 0, 0);
 
         novosDados.setValor(new BigDecimal("150.00"));
-        novosDados.setForma_pagamento("PIX");
-        novosDados.setStatus_pagamento((byte) 2);
-        novosDados.setData_concluida("2026-11-29");
+        novosDados.setFormaPagamento("PIX");
+        novosDados.setStatusPagamento((byte) 2);
+        novosDados.setDataConcluida(novaData);
 
         when(pagamentoRepository.findById(1))
                 .thenReturn(Optional.of(existente));
@@ -523,9 +526,9 @@ class PagamentoServiceTest {
         assertSame(existente, resultado);
 
         assertEquals(new BigDecimal("150.00"), resultado.getValor());
-        assertEquals("PIX", resultado.getForma_pagamento());
-        assertEquals(Byte.valueOf((byte) 2), resultado.getStatus_pagamento());
-        assertEquals("2026-11-29", resultado.getData_concluida());
+        assertEquals("PIX", resultado.getFormaPagamento());
+        assertEquals(Byte.valueOf((byte) 2), resultado.getStatusPagamento());
+        assertEquals(novaData, resultado.getDataConcluida());
         assertEquals(null, resultado.getPaciente());
         assertEquals(null, resultado.getServico());
 

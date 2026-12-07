@@ -24,7 +24,7 @@ public final class ExercicioPassadoMapper {
         }
         if (dto.getIdEvolucao() != null) {
             Evolucao ref = new Evolucao();
-            ref.setIdEvolucao(dto.getIdEvolucao());
+            ref.setId(dto.getIdEvolucao());
             entity.setEvolucao(ref);
         }
         entity.setSegmento(dto.getSegmento());
@@ -43,7 +43,7 @@ public final class ExercicioPassadoMapper {
         ExercicioPassadoResponseDto dto = new ExercicioPassadoResponseDto();
         dto.setIdExercicioPassado(entity.getId());
         if (entity.getExercicio() != null) dto.setIdExercicio(entity.getExercicio().getId());
-        if (entity.getEvolucao() != null) dto.setIdEvolucao(entity.getEvolucao().getIdEvolucao());
+        if (entity.getEvolucao() != null) dto.setIdEvolucao(entity.getEvolucao().getId());
         dto.setSegmento(entity.getSegmento());
         dto.setQuantidadeSeries(entity.getQuantidadeSeries());
         dto.setQuantidadeRepeticoes(entity.getQuantidadeRepeticoes());

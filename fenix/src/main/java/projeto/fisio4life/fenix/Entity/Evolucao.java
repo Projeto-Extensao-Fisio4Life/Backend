@@ -33,8 +33,13 @@ public class Evolucao {
     private String observacao;
 
     public Evolucao() {}
-    public Integer getIdEvolucao() { return id; }
-    public void setIdEvolucao(Integer valor) { this.id = valor; }
+
+    public Integer getId() {
+        return id;
+    }
+    public void setId(Integer id) {
+        this.id = id;
+    }
     public Sessao getSessao() { return sessao; }
     public void setSessao(Sessao valor) { this.sessao = valor; }
     public Prontuario getProntuario() { return prontuario; }

@@ -43,26 +43,26 @@
     "cpf": "23456789012",
     "permiteAtendimentoGrupo": false
   },
-  {
-    "usuario": {
-      "endereco": {
-        "logradouro": "Rua Cardoso de Almeida",
-        "numero": 30,
-        "bairro": "Perdizes",
-        "cidade": "São Paulo",
-        "estado": "SP",
-        "cep": "05011-000"
-      },
-      "nome": "Lucas Martins",
-      "dataNascimento": "1979-04-18",
-      "senha": "Senha@123",
-      "email": "lucas.martins@email.com",
-      "celular": "(11)97777-0005",
-      "telefone": "(11)3555-0003",
-      "tipoUsuario": "PACIENTE",
-      "statusUsuario": "ATIVO"
+{
+  "usuario": {
+    "endereco": {
+      "logradouro": "Rua Cardoso de Almeida",
+      "numero": 30,
+      "bairro": "Perdizes",
+      "cidade": "São Paulo",
+      "estado": "SP",
+      "cep": "05011-000"
     },
-    "cpf": "34567890123",
-    "permiteAtendimentoGrupo": true
-  }
+    "nome": "Lucas Martins",
+    "dataNascimento": "1979-04-18",
+    "senha": "Senha@123",
+    "email": "lucas.martins@email.com",
+    "celular": "(11)97777-0005",
+    "telefone": "(11)3555-0003",
+    "tipoUsuario": "PACIENTE",
+    "statusUsuario": "ATIVO"
+  },
+  "cpf": "34567890123",
+  "permiteAtendimentoGrupo": true
+}
 ]

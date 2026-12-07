@@ -73,10 +73,10 @@ existente.setEvolucao(entity.getEvolucao());
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "ExercicioPassado não pode ser nulo.");
         if (entity.getExercicio() == null || entity.getExercicio().getId() == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "idExercicio é obrigatório.");
-        if (entity.getEvolucao() == null || entity.getEvolucao().getIdEvolucao() == null)
+        if (entity.getEvolucao() == null || entity.getEvolucao().getId() == null)
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "idEvolucao é obrigatório.");
         entity.setExercicio(exercicioRepository.findById(entity.getExercicio().getId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Exercício não encontrado.")));
-        entity.setEvolucao(evolucaoRepository.findById(entity.getEvolucao().getIdEvolucao()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Evolução não encontrada.")));
+        entity.setEvolucao(evolucaoRepository.findById(entity.getEvolucao().getId()).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Evolução não encontrada.")));
         validarTexto(entity.getSegmento(), "Segmento", 45);
         validarTexto(entity.getLocal(), "Local", 45);
         if (entity.getQuantidadeSeries() == null || entity.getQuantidadeSeries() < 0)
