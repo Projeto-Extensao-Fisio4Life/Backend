@@ -45,12 +45,12 @@ public class ExercicioPassadoServiceTest {
     void setUp() {
 
         exercicio = new Exercicio();
-        exercicio.setId_exercicio(1);
+        exercicio.setId(1);
         exercicio.setNome("Agachamento");
         exercicio.setCategoria("Fortalecimento");
 
         evolucao = new Evolucao();
-        evolucao.setId_evolucao(1);
+        evolucao.setId(1);
 
         exercicioPassado = criarExercicioPassadoValido();
     }
@@ -61,17 +61,17 @@ public class ExercicioPassadoServiceTest {
         ExercicioPassado entity = new ExercicioPassado();
 
         Exercicio exercicioReferencia = new Exercicio();
-        exercicioReferencia.setId_exercicio(1);
+        exercicioReferencia.setId(1);
 
         Evolucao evolucaoReferencia = new Evolucao();
-        evolucaoReferencia.setId_evolucao(1);
+        evolucaoReferencia.setId(1);
 
-        entity.setId_exercicio_passado(10);
+        entity.setId(10);
         entity.setExercicio(exercicioReferencia);
         entity.setEvolucao(evolucaoReferencia);
         entity.setSegmento("Membros inferiores");
-        entity.setQuantidade_series(3);
-        entity.setQuantidade_repeticoes(12);
+        entity.setQuantidadeSeries(3);
+        entity.setQuantidadeRepeticoes(12);
         entity.setCarga(20);
         entity.setTempo(LocalTime.of(0, 2, 30));
         entity.setLocal("Clínica");
@@ -164,7 +164,7 @@ public class ExercicioPassadoServiceTest {
     @DisplayName("Não deve salvar quando o ID do exercício for nulo")
     void naoDeveSalvarQuandoIdExercicioForNulo() {
 
-        exercicioPassado.getExercicio().setId_exercicio(null);
+        exercicioPassado.getExercicio().setId(null);
 
         ResponseStatusException excecao = assertThrows(
                 ResponseStatusException.class,
@@ -202,7 +202,7 @@ public class ExercicioPassadoServiceTest {
     @DisplayName("Não deve salvar quando o ID da evolução for nulo")
     void naoDeveSalvarQuandoIdEvolucaoForNulo() {
 
-        exercicioPassado.getEvolucao().setId_evolucao(null);
+        exercicioPassado.getEvolucao().setId(null);
 
         ResponseStatusException excecao = assertThrows(
                 ResponseStatusException.class,
@@ -375,7 +375,7 @@ public class ExercicioPassadoServiceTest {
     void naoDeveSalvarQuandoQuantidadeSeriesForNula() {
 
         configurarReferenciasValidas();
-        exercicioPassado.setQuantidade_series(null);
+        exercicioPassado.setQuantidadeSeries(null);
 
         ResponseStatusException excecao = assertThrows(
                 ResponseStatusException.class,
@@ -393,7 +393,7 @@ public class ExercicioPassadoServiceTest {
     void naoDeveSalvarQuandoQuantidadeSeriesForNegativa() {
 
         configurarReferenciasValidas();
-        exercicioPassado.setQuantidade_series(-1);
+        exercicioPassado.setQuantidadeSeries(-1);
 
         ResponseStatusException excecao = assertThrows(
                 ResponseStatusException.class,
@@ -411,7 +411,7 @@ public class ExercicioPassadoServiceTest {
     void naoDeveSalvarQuandoQuantidadeRepeticoesForNula() {
 
         configurarReferenciasValidas();
-        exercicioPassado.setQuantidade_repeticoes(null);
+        exercicioPassado.setQuantidadeRepeticoes(null);
 
         ResponseStatusException excecao = assertThrows(
                 ResponseStatusException.class,
@@ -429,7 +429,7 @@ public class ExercicioPassadoServiceTest {
     void naoDeveSalvarQuandoQuantidadeRepeticoesForNegativa() {
 
         configurarReferenciasValidas();
-        exercicioPassado.setQuantidade_repeticoes(-1);
+        exercicioPassado.setQuantidadeRepeticoes(-1);
 
         ResponseStatusException excecao = assertThrows(
                 ResponseStatusException.class,
@@ -502,8 +502,8 @@ public class ExercicioPassadoServiceTest {
 
         configurarReferenciasValidas();
 
-        exercicioPassado.setQuantidade_series(0);
-        exercicioPassado.setQuantidade_repeticoes(0);
+        exercicioPassado.setQuantidadeSeries(0);
+        exercicioPassado.setQuantidadeRepeticoes(0);
         exercicioPassado.setCarga(0);
 
         when(exercicioPassadoRepository.save(exercicioPassado))
@@ -513,8 +513,8 @@ public class ExercicioPassadoServiceTest {
                 exercicioPassadoService.salvar(exercicioPassado);
 
         assertNotNull(resultado);
-        assertEquals(0, resultado.getQuantidade_series());
-        assertEquals(0, resultado.getQuantidade_repeticoes());
+        assertEquals(0, resultado.getQuantidadeSeries());
+        assertEquals(0, resultado.getQuantidadeRepeticoes());
         assertEquals(0, resultado.getCarga());
 
         verify(exercicioPassadoRepository).save(exercicioPassado);
@@ -534,7 +534,7 @@ public class ExercicioPassadoServiceTest {
                 exercicioPassadoService.buscarPorId(10);
 
         assertNotNull(resultado);
-        assertEquals(10, resultado.getId_exercicio_passado());
+        assertEquals(10, resultado.getId());
 
         verify(exercicioPassadoRepository).findById(10);
 
@@ -566,7 +566,7 @@ public class ExercicioPassadoServiceTest {
     void deveListarTodosCorretamente() {
 
         ExercicioPassado segundo = criarExercicioPassadoValido();
-        segundo.setId_exercicio_passado(11);
+        segundo.setId(11);
 
         List<ExercicioPassado> lista =
                 List.of(exercicioPassado, segundo);
@@ -579,8 +579,8 @@ public class ExercicioPassadoServiceTest {
 
         assertNotNull(resultado);
         assertEquals(2, resultado.size());
-        assertEquals(10, resultado.get(0).getId_exercicio_passado());
-        assertEquals(11, resultado.get(1).getId_exercicio_passado());
+        assertEquals(10, resultado.get(0).getId());
+        assertEquals(11, resultado.get(1).getId());
 
         verify(exercicioPassadoRepository).findAll();
 
@@ -615,8 +615,8 @@ public class ExercicioPassadoServiceTest {
         ExercicioPassado novosDados = criarExercicioPassadoValido();
 
         novosDados.setSegmento("Membros superiores");
-        novosDados.setQuantidade_series(4);
-        novosDados.setQuantidade_repeticoes(15);
+        novosDados.setQuantidadeSeries(4);
+        novosDados.setQuantidadeRepeticoes(15);
         novosDados.setCarga(30);
         novosDados.setTempo(LocalTime.of(0, 3, 0));
         novosDados.setLocal("Domicílio");
@@ -631,10 +631,10 @@ public class ExercicioPassadoServiceTest {
                 exercicioPassadoService.atualizar(10, novosDados);
 
         assertNotNull(resultado);
-        assertEquals(10, resultado.getId_exercicio_passado());
+        assertEquals(10, resultado.getId());
         assertEquals("Membros superiores", resultado.getSegmento());
-        assertEquals(4, resultado.getQuantidade_series());
-        assertEquals(15, resultado.getQuantidade_repeticoes());
+        assertEquals(4, resultado.getQuantidadeSeries());
+        assertEquals(15, resultado.getQuantidadeRepeticoes());
         assertEquals(30, resultado.getCarga());
         assertEquals(LocalTime.of(0, 3, 0), resultado.getTempo());
         assertEquals("Domicílio", resultado.getLocal());
@@ -798,7 +798,7 @@ public class ExercicioPassadoServiceTest {
 
         assertNotNull(resultado);
         assertEquals(1, resultado.size());
-        assertEquals(10, resultado.get(0).getId_exercicio_passado());
+        assertEquals(10, resultado.get(0).getId());
 
         verify(evolucaoRepository).existsById(1);
         verify(exercicioPassadoRepository).buscarPorEvolucao(1);

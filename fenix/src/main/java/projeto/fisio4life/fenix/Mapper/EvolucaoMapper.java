@@ -39,7 +39,7 @@ public final class EvolucaoMapper {
         if (entity == null) return null;
 
         EvolucaoResponseDto dto = new EvolucaoResponseDto();
-        dto.setIdEvolucao(entity.getIdEvolucao());
+        dto.setIdEvolucao(entity.getId());
         if (entity.getSessao() != null) dto.setIdSessao(entity.getSessao().getId());
         if (entity.getProntuario() != null) dto.setIdProntuario(entity.getProntuario().getId());
         dto.setDataEvolucao(entity.getDataEvolucao());

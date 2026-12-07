@@ -57,7 +57,7 @@ class EvolucaoServiceTest {
         prontuario.setPaciente(paciente);
 
         Evolucao evolucao = new Evolucao();
-        evolucao.setIdEvolucao(1);
+        evolucao.setId(1);
         evolucao.setSessao(sessao);
         evolucao.setProntuario(prontuario);
         evolucao.setDataEvolucao(LocalDateTime.now());
@@ -93,7 +93,7 @@ class EvolucaoServiceTest {
             Evolucao resultado = evolucaoService.salvar(entity);
 
             Mockito.verify(evolucaoRepository, Mockito.times(1)).save(entity);
-            Assertions.assertEquals(1, resultado.getIdEvolucao());
+            Assertions.assertEquals(1, resultado.getId());
         }
 
         @Test
@@ -293,7 +293,7 @@ class EvolucaoServiceTest {
 
             Evolucao resultado = evolucaoService.buscarPorId(1);
 
-            Assertions.assertEquals(1, resultado.getIdEvolucao());
+            Assertions.assertEquals(1, resultado.getId());
         }
 
         @Test
@@ -354,7 +354,7 @@ class EvolucaoServiceTest {
             Evolucao resultado = evolucaoService.atualizar(1, novosDados);
 
             Mockito.verify(evolucaoRepository, Mockito.times(1)).save(existente);
-            Assertions.assertEquals(1, resultado.getIdEvolucao());
+            Assertions.assertEquals(1, resultado.getId());
             Assertions.assertEquals(novaData, resultado.getDataEvolucao());
             Assertions.assertEquals("Nova conduta", resultado.getConduta());
             Assertions.assertEquals("Nova avaliação", resultado.getAvaliacao());
