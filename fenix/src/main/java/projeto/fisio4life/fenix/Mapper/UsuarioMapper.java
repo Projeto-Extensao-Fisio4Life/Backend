@@ -1,15 +1,10 @@
 package projeto.fisio4life.fenix.Mapper;
 
 import java.util.List;
-import java.util.Objects;
 import java.util.stream.Collectors;
 import projeto.fisio4life.fenix.Dto.usuarioDto.UsuarioRequestDto;
 import projeto.fisio4life.fenix.Dto.usuarioDto.UsuarioResponseDto;
-import projeto.fisio4life.fenix.Entity.Endereco;
 import projeto.fisio4life.fenix.Entity.Usuario;
-import projeto.fisio4life.fenix.Enum.StatusUsuarioEnum;
-import projeto.fisio4life.fenix.Enum.TipoUsuarioEnum;
-import projeto.fisio4life.fenix.Exception.TipoUsuarioNaoEncontrado;
 
 public final class UsuarioMapper {
 
@@ -19,7 +14,6 @@ public final class UsuarioMapper {
         if (dto == null) return null;
 
         Usuario entity = new Usuario();
-
         entity.setEndereco(EnderecoMapper.toEntity(dto.getEndereco()));
         entity.setNome(dto.getNome());
         entity.setDataNascimento(dto.getDataNascimento());
@@ -27,21 +21,7 @@ public final class UsuarioMapper {
         entity.setCelular(dto.getCelular());
         entity.setTelefone(dto.getTelefone());
         entity.setSenha(dto.getSenha());
-
-        TipoUsuarioEnum tipoUsuario;
-
-        try {
-            tipoUsuario = TipoUsuarioEnum.valueOf(dto.getTipoUsuario().toString());
-        } catch (IllegalArgumentException | NullPointerException e) {
-            throw new TipoUsuarioNaoEncontrado(
-                    "Tipo de usuário não encontrado: " + dto.getTipoUsuario()
-            );
-        }
-
-        if (tipoUsuario == null) {
-            throw new TipoUsuarioNaoEncontrado("Tipo de usuário não encontrado: " + dto.getTipoUsuario());
-        }
-        entity.setTipoUsuario(tipoUsuario);
+        entity.setTipoUsuario(dto.getTipoUsuario());
         entity.setStatusUsuario(dto.getStatusUsuario());
 
         return entity;
