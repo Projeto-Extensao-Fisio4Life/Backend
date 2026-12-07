@@ -1,32 +1,40 @@
+
 package projeto.fisio4life.fenix.Exception;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<Map<String, Object>> handleValidation(
+    public ResponseEntity<?> tratarValidacao(
             MethodArgumentNotValidException ex) {
 
-        Map<String, Object> response = new LinkedHashMap<>();
-        Map<String, String> erros = new LinkedHashMap<>();
+        Map<String, String> erros = ex.getBindingResult()
+                .getFieldErrors()
+                .stream()
+                .collect(Collectors.toMap(
+                        erro -> erro.getField(),
+                        erro -> erro.getDefaultMessage(),
+                        (erro1, erro2) -> erro1
+                ));
 
-        ex.getBindingResult().getFieldErrors().forEach(erro ->
-                erros.put(erro.getField(), erro.getDefaultMessage())
+        return ResponseEntity.badRequest().body(erros);
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<?> tratarJsonInvalido(
+            HttpMessageNotReadableException ex) {
+
+        return ResponseEntity.badRequest().body(
+                Map.of("erro", "Não foi possível interpretar o JSON enviado.")
         );
-
-        response.put("status", HttpStatus.BAD_REQUEST.value());
-        response.put("mensagem", "Erro de validação dos campos.");
-        response.put("erros", erros);
-
-        return ResponseEntity.badRequest().body(response);
     }
 }
