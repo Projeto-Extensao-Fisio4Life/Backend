@@ -22,8 +22,6 @@ import projeto.fisio4life.fenix.Repository.PacienteRepository;
 import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
-
 @ExtendWith(MockitoExtension.class)
 class PacienteServiceTest {
 

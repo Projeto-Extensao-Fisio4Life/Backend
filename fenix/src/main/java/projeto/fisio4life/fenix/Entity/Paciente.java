@@ -16,7 +16,7 @@ public class Paciente {
     private Usuario usuario;
 
     @ManyToOne
-    @JoinColumn(name = "fk_fisioterapeuta_responsavel", nullable = true)
+    @JoinColumn(name = "fk_fisioterapeuta_responsavel")
     private Fisioterapeuta fisioterapeutaResponsavel;
 
     @Column(name = "cpf", nullable = false, length = 11)

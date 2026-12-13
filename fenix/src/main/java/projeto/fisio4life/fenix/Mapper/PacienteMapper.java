@@ -5,7 +5,6 @@ import java.util.stream.Collectors;
 import projeto.fisio4life.fenix.Dto.pacienteDto.PacienteRequestDto;
 import projeto.fisio4life.fenix.Dto.pacienteDto.PacienteResponseDto;
 import projeto.fisio4life.fenix.Entity.Paciente;
-import projeto.fisio4life.fenix.Entity.Usuario;
 
 public final class PacienteMapper {
 

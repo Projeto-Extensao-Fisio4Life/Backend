@@ -2,11 +2,6 @@ package projeto.fisio4life.fenix.Dto.pacienteDto;
 
 import projeto.fisio4life.fenix.Dto.usuarioDto.UsuarioResponseDto;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
-
 public class PacienteResponseDto {
 
     private Integer idPaciente;
