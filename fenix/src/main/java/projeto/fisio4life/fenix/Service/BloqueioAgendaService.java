@@ -13,7 +13,9 @@ import projeto.fisio4life.fenix.Repository.BloqueioAgendaRepository;
 import projeto.fisio4life.fenix.Repository.ClinicaRepository;
 import projeto.fisio4life.fenix.Repository.FisioterapeutaRepository;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -38,9 +40,32 @@ public class BloqueioAgendaService {
         return bloqueioAgendaRepository.findAll();
     }
 
+    private static final LocalDate DATA_MINIMA = LocalDate.of(1900, 1, 1);
+    private static final LocalDate DATA_MAXIMA = LocalDate.of(2999, 12, 31);
+    private static final LocalTime FIM_DO_DIA = LocalTime.of(23, 59, 59);
+
     @Transactional(readOnly = true)
     public List<BloqueioAgenda> listarPorFisioterapeuta(Integer idFisioterapeuta) {
-        return bloqueioAgendaRepository.findByFisioterapeutaId(idFisioterapeuta);
+        return listarPorFisioterapeuta(idFisioterapeuta, null, null);
+    }
+
+    @Transactional(readOnly = true)
+    public List<BloqueioAgenda> listarPorFisioterapeuta(Integer idFisioterapeuta,
+                                                        LocalDate dataInicio,
+                                                        LocalDate dataFim) {
+        if (dataInicio == null && dataFim == null) {
+            return bloqueioAgendaRepository.findByFisioterapeutaId(idFisioterapeuta);
+        }
+        LocalDate inicio = dataInicio != null ? dataInicio : DATA_MINIMA;
+        LocalDate fim = dataFim != null ? dataFim : DATA_MAXIMA;
+        if (fim.isBefore(inicio)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "A data final não pode ser anterior à data inicial.");
+        }
+        return bloqueioAgendaRepository.findByFisioterapeutaIdAndPeriodo(
+                idFisioterapeuta,
+                inicio.atStartOfDay(),
+                fim.atTime(FIM_DO_DIA));
     }
 
     @Transactional(readOnly = true)
@@ -50,6 +75,9 @@ public class BloqueioAgendaService {
     }
 
     private void validarFisioterapeutaEClinica(BloqueioAgenda entidade) {
+        if (entidade.getFisioterapeuta() == null || entidade.getFisioterapeuta().getId() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "fisioterapeuta é obrigatório");
+        }
         Integer idFisio = entidade.getFisioterapeuta().getId();
         if (fisioterapeutaRepository.findById(idFisio).isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Fisioterapeuta não encontrado");
@@ -64,13 +92,30 @@ public class BloqueioAgendaService {
     }
 
     private void prepararEValidar(BloqueioAgenda entidade, Integer idAtual) {
+        if (entidade.getTipoBloqueio() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "tipoBloqueio é obrigatório");
+        }
+        if (entidade.getDataInicio() == null || entidade.getDataFim() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "dataInicio e dataFim são obrigatórias");
+        }
+
         if (entidade.getTipoBloqueio() == TipoBloqueioEnum.FERIAS) {
             entidade.setClinica(null);
+        }
+
+        // FOLGA e FERIAS são sempre de dia inteiro; COMPROMISSO pode ser parcial.
+        if (entidade.getTipoBloqueio() == TipoBloqueioEnum.FOLGA
+                || entidade.getTipoBloqueio() == TipoBloqueioEnum.FERIAS) {
+            entidade.setDiaInteiro(true);
         }
 
         if (Boolean.TRUE.equals(entidade.getDiaInteiro())) {
             entidade.setDataInicio(entidade.getDataInicio().toLocalDate().atStartOfDay());
             entidade.setDataFim(entidade.getDataFim().toLocalDate().atTime(23, 59, 59));
+        } else if (!entidade.getDataInicio().isBefore(entidade.getDataFim())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Para bloqueio parcial (diaInteiro = false), dataInicio deve ser anterior a dataFim");
         }
 
         validarFisioterapeutaEClinica(entidade);

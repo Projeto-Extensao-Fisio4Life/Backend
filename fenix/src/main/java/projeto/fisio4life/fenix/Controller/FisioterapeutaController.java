@@ -28,8 +28,10 @@ public class FisioterapeutaController {
     }
 
     @GetMapping
-    public ResponseEntity<List<FisioterapeutaResponseDto>> listarTodos() {
-        List<Fisioterapeuta> entities = service.listarTodos();
+    public ResponseEntity<List<FisioterapeutaResponseDto>> listarTodos(
+            @RequestParam(required = false) Integer idClinica,
+            @RequestParam(required = false) String nome) {
+        List<Fisioterapeuta> entities = service.listarTodos(idClinica, nome);
         if (entities.isEmpty()) return ResponseEntity.noContent().build();
         return ResponseEntity.ok(FisioterapeutaMapper.toResponseDto(entities));
     }

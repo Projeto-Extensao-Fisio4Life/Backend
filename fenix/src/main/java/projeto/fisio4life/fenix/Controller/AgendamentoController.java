@@ -11,7 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import projeto.fisio4life.fenix.Dto.agendamentoDto.AgendamentoRequestDto;
 import projeto.fisio4life.fenix.Dto.agendamentoDto.AgendamentoResponseDto;
-import projeto.fisio4life.fenix.Dto.agendamentoDto.DisponibilidadeSlotDto;
+import projeto.fisio4life.fenix.Dto.agendamentoDto.DisponibilidadeDiaDto;
 import projeto.fisio4life.fenix.Entity.Agendamento;
 import projeto.fisio4life.fenix.Mapper.AgendamentoMapper;
 import projeto.fisio4life.fenix.Service.AgendamentoService;
@@ -34,8 +34,14 @@ public class AgendamentoController {
     }
 
     @GetMapping
-    public ResponseEntity<List<AgendamentoResponseDto>> listarTodos() {
-        List<Agendamento> entities = service.listarTodos();
+    public ResponseEntity<List<AgendamentoResponseDto>> listarTodos(
+            @RequestParam(required = false) Integer idClinica,
+            @RequestParam(required = false) Integer idFisioterapeuta,
+            @RequestParam(required = false) Integer idPaciente,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataInicio,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataFim) {
+        List<Agendamento> entities = service.listarTodos(
+                idClinica, idFisioterapeuta, idPaciente, dataInicio, dataFim);
         if (entities.isEmpty()) return ResponseEntity.noContent().build();
         return ResponseEntity.ok(AgendamentoMapper.toResponseDto(entities));
     }
@@ -58,14 +64,15 @@ public class AgendamentoController {
     }
 
     @GetMapping("/disponibilidade")
-    public ResponseEntity<List<DisponibilidadeSlotDto>> disponibilidade(
+    public ResponseEntity<List<DisponibilidadeDiaDto>> disponibilidade(
             @RequestParam Integer idClinica,
-            @RequestParam Integer idFisioterapeuta,
+            @RequestParam(required = false) Integer idFisioterapeuta,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataInicio,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataFim,
             @RequestParam(required = false) Integer idPaciente
     ) {
-        List<DisponibilidadeSlotDto> lista = service.disponibilidade(idClinica, idFisioterapeuta, dataInicio, dataFim, idPaciente);
+        List<DisponibilidadeDiaDto> lista =
+                service.disponibilidade(idClinica, idFisioterapeuta, dataInicio, dataFim, idPaciente);
         if (lista.isEmpty()) return ResponseEntity.noContent().build();
         return ResponseEntity.ok(lista);
     }

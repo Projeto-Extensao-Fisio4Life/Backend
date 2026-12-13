@@ -5,7 +5,6 @@ import java.util.stream.Collectors;
 import projeto.fisio4life.fenix.Dto.pacienteDto.PacienteRequestDto;
 import projeto.fisio4life.fenix.Dto.pacienteDto.PacienteResponseDto;
 import projeto.fisio4life.fenix.Entity.Paciente;
-import projeto.fisio4life.fenix.Entity.Usuario;
 
 public final class PacienteMapper {
 
@@ -29,6 +28,13 @@ public final class PacienteMapper {
         PacienteResponseDto dto = new PacienteResponseDto();
         dto.setIdPaciente(entity.getId());
         dto.setUsuario(UsuarioMapper.toResponseDto(entity.getUsuario()));
+        if (entity.getFisioterapeutaResponsavel() != null) {
+            dto.setIdFisioterapeutaResponsavel(entity.getFisioterapeutaResponsavel().getId());
+            if (entity.getFisioterapeutaResponsavel().getUsuario() != null) {
+                dto.setNomeFisioterapeutaResponsavel(
+                        entity.getFisioterapeutaResponsavel().getUsuario().getNome());
+            }
+        }
         dto.setCpf(entity.getCpf());
         dto.setPermiteAtendimentoGrupo(entity.getPermiteAtendimentoGrupo());
 

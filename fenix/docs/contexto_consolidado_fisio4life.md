@@ -88,7 +88,7 @@ Possui visão gerencial completa e acesso às funcionalidades clínicas (quando 
 
 * **Avaliação Clínica (3 Etapas em PDF) e Prontuário:** Preencher a ficha de **Avaliação Inicial** (1. História, 2. Exame e 3. Resumo), gerar e salvar o PDF diretamente nos documentos do prontuário (`DocumentoProntuario` com `tipo_documento = 'AVALIACAO'`), registrar evoluções por sessão, prescrever exercícios, enviar/aplicar escalas clínicas e anexar exames/laudos.
 
-* **Sessões e Pagamentos:** Iniciar/finalizar sessões, registrar desfecho (`REALIZADA`, `FALTA`, `CANCELADA`), definir cobrança (`gera_cobranca`) e baixar pagamento (`pago = 1`).
+* **Sessões e Pagamentos:** Registrar o desfecho da sessão em um único `POST` (one-shot) com `status_sessao` (`REALIZADA`, `FALTA` ou `CANCELADA`), cobrança (`gera_cobranca`) e baixa de pagamento (`pago = 1`).
 
 ### 2.3. Paciente (`PACIENTE`)
 
@@ -96,9 +96,9 @@ Possui visão gerencial completa e acesso às funcionalidades clínicas (quando 
 
 * **Agendamento:**
 
-  * **Primeira sessão (sem fisioterapeuta responsável definido):** Pode consultar horários disponíveis de **todos os fisioterapeutas** filtrando por clínica e data, escolhendo livremente o profissional desejado.
+  * **Primeira sessão (sem fisioterapeuta responsável definido):** Pode consultar horários disponíveis de **todos os fisioterapeutas** filtrando por clínica e data, escolhendo livremente o profissional desejado. A disponibilidade é consultada **sem** `idFisioterapeuta`, e cada horário retorna a lista de `profissionais` disponíveis naquele momento.
 
-  * **Sessões seguintes:** Visualiza prioritariamente a agenda do seu fisioterapeuta responsável. Se o profissional titular estiver com bloqueio de `FERIAS` ativo no período, recebe um aviso e pode opcionalmente agendar com outro fisioterapeuta disponível na mesma unidade sem alterar o titular.
+  * **Sessões seguintes:** Visualiza prioritariamente a agenda do seu fisioterapeuta responsável (consulta com `idFisioterapeuta`). Se o profissional titular estiver com bloqueio de `FERIAS`/`FOLGA` ativo no período, o front consulta `GET /api/bloqueio-agenda/fisioterapeuta/{id}?dataInicio=&dataFim=` para avisar o paciente e, opcionalmente, consulta a disponibilidade **sem** `idFisioterapeuta` para oferecer outro profissional da mesma unidade. O `fisioterapeuta_responsavel` do paciente **não é alterado automaticamente**: o substituto fica registrado apenas no `agendamento` da sessão.
 
   * **Escolha de serviço/pacote:** O contrato é criado antes do agendamento (`POST /api/servicos-contratados`). No agendamento o paciente apenas seleciona um `servico_contratado` ativo com saldo; o backend não cria contrato automaticamente.
 
@@ -134,17 +134,29 @@ Possui visão gerencial completa e acesso às funcionalidades clínicas (quando 
 
 ### 3.3. Cancelamento, Antecedência de 3 Horas e Cobrança
 
-* **Cancelamento antes de iniciar a sessão:** Atualiza apenas `agendamento` (`status_agendamento = 0`), **sem criar registro em `sessao`**.
+* **Cancelamento antes da sessão (sem registro de sessão):** Atualiza apenas `agendamento` (`status_agendamento = 0`) via `DELETE /api/agendamentos/{id}`, **sem criar registro em `sessao`**.
 
   * Antecedência $\ge 3$ horas: cancelamento sem pendência de cobrança.
 
-  * Antecedência $< 3$ horas: sinalizado para o fisioterapeuta decidir se gera cobrança ou isenta.
+  * Antecedência $< 3$ horas: o encaminhamento pode ser registrado como `sessao` do tipo `CANCELADA`, que gera cobrança por padrão.
 
-* **Ocorrência na sessão (após abertura):** Registra em `sessao` com `status_sessao` (`'REALIZADA'`, `'FALTA'` ou `'CANCELADA'`), `gera_cobranca` (`1` ou `0`) e `pago` (`1` ou `0`).
+* **Registro da sessão (one-shot, no fechamento do atendimento):** Toda sessão nasce de um `POST /api/sessoes` sobre um `agendamento` existente. `data_sessao` e `fk_servico_contratado` são **derivados do agendamento** (o payload não os define) e o `status_sessao` (`REALIZADA`, `FALTA` ou `CANCELADA`) pode ser registrado em qualquer momento — não há janela temporal.
+
+  * `REALIZADA`: exige `tipoSessao` e `descricao` e **sempre** gera cobrança (`gera_cobranca = 1`).
+
+  * `FALTA`: `tipoSessao` padrão `TRATAMENTO`, `descricao` padrão `"Paciente não compareceu"` e `gera_cobranca = 1` por padrão (o fisioterapeuta pode isentar enviando `geraCobranca: false`).
+
+  * `CANCELADA`: `tipoSessao` padrão `TRATAMENTO`, `descricao` padrão `"Cancelada com Xh de antecedência"` e `gera_cobranca` calculado pela antecedência — `0` quando $\ge 3$ horas e `1` quando $< 3$ horas (sobrescrevível no payload).
+
+  * `pago = 1` só é aceito quando `gera_cobranca = 1`. O saldo do contrato é consumido sempre que `gera_cobranca = 1`; `DELETE /api/sessoes/{id}` devolve a sessão ao saldo.
+
+  * `FALTA`/`CANCELADA` podem ser registradas mesmo com `agendamento.status_agendamento = 0` (é assim que o cancelamento tardio vira cobrança). `REALIZADA` não é aceita para agendamento cancelado.
 
 ### 3.4. Motor de Agenda, Deslocamento e Bloqueios
 
-* **Duração e Slots:** Sessões têm duração fixa de **60 minutos**, ofertadas em intervalos de **30 minutos** (`08:00`, `08:30`, `09:00`, ...). Só são exibidos horários com **60 minutos contínuos livres**.
+* **Duração e Slots:** Sessões têm duração fixa de **60 minutos**, ofertadas em intervalos de **30 minutos** (`08:00`, `08:30`, `09:00`, ...). Só são exibidos horários com **60 minutos contínuos livres** e **integralmente contidos** em uma janela de `agenda_fisioterapeuta`. Não existe corte global de horário: a API devolve apenas horários **futuros** (`data + hora_inicio > agora`), e um slot que cruzaria a meia-noite nunca é gerado.
+
+* **Disponibilidade agrupada:** `GET /api/agendamentos/disponibilidade` recebe um intervalo de datas e devolve uma lista agrupada por dia (`data` + `horarios`), cada horário com a lista de `profissionais` nele disponíveis. Dias sem nenhum horário válido não aparecem; horários bloqueados, lotados, fora da grade ou passados simplesmente não são retornados. `idFisioterapeuta` é opcional (omitido = todos os profissionais com grade na clínica). O intervalo máximo consultado é de **42 dias**.
 
 * **Deslocamento entre Unidades:** Se o fisioterapeuta tiver atendimento em uma clínica (ex.: Moema) e outro agendamento no mesmo dia em **outra clínica** (ex.: Paraíso), o sistema exige um intervalo mínimo de **60 minutos (1 hora)** entre o fim de um e o início do outro. Na mesma clínica, não há janela de deslocamento.
 
@@ -152,9 +164,13 @@ Possui visão gerencial completa e acesso às funcionalidades clínicas (quando 
 
 * **Bloqueios:**
 
-  * `FOLGA` e `FERIAS`: sempre `dia_inteiro = 1` (`00:00:00` às `23:59:59`).
+  * Tipos válidos: `COMPROMISSO`, `FOLGA` e `FERIAS` (não existe `ALMOCO`).
 
-  * `COMPROMISSO`: `dia_inteiro = 0` por padrão (exige `hora_inicio` e `hora_fim`), podendo ser marcado como dia inteiro opcionalmente.
+  * `FOLGA` e `FERIAS`: o backend força `dia_inteiro = 1` (`00:00:00` às `23:59:59`), independentemente do payload.
+
+  * `COMPROMISSO`: `dia_inteiro = 0` por padrão e, nesse caso, exige `data_inicio < data_fim`; pode ser marcado como dia inteiro opcionalmente.
+
+  * `FERIAS` sempre tem `fk_clinica = NULL` (férias valem para todas as unidades).
 
 * **Capacidade Simultânea:** Valida simultaneamente o limite do fisioterapeuta (`limite_simultaneo`, padrão `2`), o limite da clínica (`capacidade_simultanea`) e a flag do paciente (`permite_atendimento_grupo`).
 
@@ -529,47 +545,61 @@ CREATE TABLE IF NOT EXISTS bloqueio_agenda (
 
 * `POST /api/auth/login` — Autentica usuário e retorna token JWT + perfil.
 
-* `POST /api/usuarios` — Cadastra usuário/paciente (autocadastro público quando `tipoUsuario = 'PACIENTE'`, criando `endereco`, `usuario`, `paciente` e `prontuario`).
+* `POST /api/usuarios` — Cadastra um usuário base (sem o perfil de paciente/fisioterapeuta).
 
-* `GET /api/usuarios?nome={opcional}` | `GET /api/usuarios/{id}` | `PUT /api/usuarios/{id}` | `PATCH /api/usuarios/{id}/status`
+* `GET /api/usuarios` | `GET /api/usuarios/{id}` | `PUT /api/usuarios/{id}` | `DELETE /api/usuarios/{id}`
 
-* `GET /api/clinicas?nome={opcional}&ativa={opcional}` | `POST /api/clinicas` | `PUT /api/clinicas/{id}` | `PATCH /api/clinicas/{id}/status`
+* `GET /api/clinicas` | `GET /api/clinicas/{id}` | `POST /api/clinicas` | `PUT /api/clinicas/{id}`
 
-* `GET /api/fisioterapeutas?nome={opcional}&idClinica={opcional}` | `POST /api/fisioterapeutas` | `PUT /api/fisioterapeutas/{id}` | `PATCH /api/fisioterapeutas/{id}/status`
+* `GET /api/fisioterapeutas?nome={opcional}&idClinica={opcional}` | `GET /api/fisioterapeutas/{id}` | `POST /api/fisioterapeutas` | `PUT /api/fisioterapeutas/{id}` | `DELETE /api/fisioterapeutas/{id}`
 
-* `GET /api/pacientes?nome={opcional}&cpf={opcional}` | `GET /api/pacientes/{id}` | `PUT /api/pacientes/{id}` | `PATCH /api/pacientes/{id}/responsavel`
+  * `GET /api/fisioterapeutas?idClinica=1` retorna apenas profissionais com grade (`agenda_fisioterapeuta`) naquela unidade; sem `idClinica`, retorna todos. `nome` filtra por nome do usuário.
+
+* `GET /api/pacientes` | `GET /api/pacientes/{id}` | `POST /api/pacientes` | `PUT /api/pacientes/{id}` | `DELETE /api/pacientes/{id}` | `PATCH /api/pacientes/{id}/responsavel`
+
+  * O autocadastro do paciente no frontend deve usar `POST /api/pacientes` (payload com `usuario`, `cpf` e `permiteAtendimentoGrupo`), que cria `endereco`, `usuario`, `paciente` e `prontuario`.
+
+  * `PATCH /api/pacientes/{id}/responsavel` recebe `{ "idFisioterapeutaResponsavel": 4 }` (ou `null` para desvincular) e **não** reprocessa o usuário/senha do paciente. O fisioterapeuta informado precisa existir e estar com `status_usuario = ATIVO`.
 
 ### 5.2. Disponibilidade, Bloqueios e Agendamentos
 
 * `GET /api/agenda-fisioterapeuta` | `GET /api/agenda-fisioterapeuta/{id}` | `POST /api/agenda-fisioterapeuta` | `PUT /api/agenda-fisioterapeuta/{id}` | `DELETE /api/agenda-fisioterapeuta/{id}` — Grade `SEMANAL` ou substituição por data (`SUBSTITUIR`).
 
-* `GET /api/bloqueio-agenda` | `GET /api/bloqueio-agenda/{id}` | `GET /api/bloqueio-agenda/fisioterapeuta/{idFisioterapeuta}` | `POST /api/bloqueio-agenda` | `PUT /api/bloqueio-agenda/{id}` | `DELETE /api/bloqueio-agenda/{id}`
+* `GET /api/bloqueio-agenda` | `GET /api/bloqueio-agenda/{id}` | `GET /api/bloqueio-agenda/fisioterapeuta/{idFisioterapeuta}?dataInicio={opcional}&dataFim={opcional}` | `POST /api/bloqueio-agenda` | `PUT /api/bloqueio-agenda/{id}` | `DELETE /api/bloqueio-agenda/{id}`
 
-* `GET /api/agendamentos/disponibilidade?idClinica={id}&idFisioterapeuta={id}&dataInicio={yyyy-MM-dd}&dataFim={yyyy-MM-dd}&idPaciente={opcional}` — Retorna slots livres de 60 min (de 30 em 30 min), aplicando deslocamento de 1h, bloqueios e capacidade.
+* `GET /api/agendamentos/disponibilidade?idClinica={id}&dataInicio={yyyy-MM-dd}&dataFim={yyyy-MM-dd}&idFisioterapeuta={opcional}&idPaciente={opcional}` — Retorna a disponibilidade **agrupada por dia** (dias sem horário válido não aparecem; cada horário traz os `profissionais` disponíveis), aplicando grade, deslocamento de 1h, bloqueios, capacidade e descartando horários passados. Período máximo de 42 dias.
 
-* `GET /api/agendamentos` | `GET /api/agendamentos/{id}`
+* `GET /api/agendamentos?idClinica={opcional}&idFisioterapeuta={opcional}&idPaciente={opcional}&dataInicio={opcional}&dataFim={opcional}` — Lista agendamentos ordenados por data/hora. Todos os filtros são opcionais e combináveis:
+  * Paciente: `?idPaciente=27` (da sessão) ou `?idPaciente=27&dataInicio=2026-07-01&dataFim=2026-07-31`.
+  * Fisioterapeuta: `?idFisioterapeuta=4&dataInicio=2026-07-10&dataFim=2026-07-10` (agenda do dia).
+  * Dono: `?idClinica=1&dataInicio=2026-07-10&dataFim=2026-07-10` e, se quiser, `&idFisioterapeuta=4`.
+  * A resposta inclui `nomeClinica`, `nomeFisioterapeuta` e `nomePaciente` para renderização direta.
 
-* `POST /api/agendamentos` — Cria agendamento consumindo um `ServicoContratado` existente (obrigatório).
+* `GET /api/agendamentos/{id}`
 
-* `PUT /api/agendamentos/{id}` — Reagenda/edita horário, clínica ou observação.
+* `POST /api/agendamentos` — Cria agendamento consumindo um `ServicoContratado` existente (obrigatório). Valida que o horário é futuro.
+
+* `PUT /api/agendamentos/{id}` — Reagenda/edita horário, clínica, fisioterapeuta ou observação. A validação de horário futuro só é aplicada quando `dataAgendamento` ou `horaInicio` mudam, permitindo editar observação de atendimentos passados.
 
 * `DELETE /api/agendamentos/{id}` — Cancela antes da sessão (`status_agendamento = 0`).
 
 ### 5.3. Serviços, Pacotes Contratados, Sessões e Pagamentos
 
-* `GET /api/servicos?nome={opcional}&status={opcional}` | `POST /api/servicos` | `PUT /api/servicos/{id}` | `PATCH /api/servicos/{id}/status`
+* `GET /api/servicos` | `GET /api/servicos/{id}` | `POST /api/servicos` | `PUT /api/servicos/{id}` | `DELETE /api/servicos/{id}`
 
 * `GET /api/servicos-contratados?pacienteId={id}` | `GET /api/servicos-contratados/{id}` | `POST /api/servicos-contratados` | `PATCH /api/servicos-contratados/{id}`
 
 * `GET /api/sessoes` | `GET /api/sessoes/{id}`
 
-* `POST /api/sessoes` — Abre sessão vinculada a um agendamento e seu `servico_contratado`.
+* `POST /api/sessoes` — Registra o desfecho do agendamento (one-shot). Só `idAgendamento` e `statusSessao` são obrigatórios: `dataSessao` e `idServicoContratado` são derivados do agendamento e os campos de falta/cancelamento recebem default no backend.
 
-* `PUT /api/sessoes/{id}` | `DELETE /api/sessoes/{id}` — Atualiza desfecho (`REALIZADA`, `FALTA`, `CANCELADA`), `geraCobranca` e `pago`.
+* `PUT /api/sessoes/{id}` | `DELETE /api/sessoes/{id}` — Atualiza o desfecho (`REALIZADA`, `FALTA`, `CANCELADA`), `geraCobranca` e `pago`; a exclusão devolve a sessão ao saldo do contrato quando `gera_cobranca = 1`.
 
-* `GET /api/pagamentos?idPaciente={id}&idClinica={id}&dataInicio={iso}&dataFim={iso}` | `POST /api/pagamentos`
+* `GET /api/pagamentos` | `GET /api/pagamentos/{id}` | `GET /api/pagamentos/paciente/{idPaciente}` | `GET /api/pagamentos/servico/{idServico}` | `POST /api/pagamentos` | `PUT /api/pagamentos/{id}` | `DELETE /api/pagamentos/{id}`
 
 ### 5.4. Documentos e Avaliação em PDF (`DocumentoProntuario`), Evolução, Exercícios, Escalas e Dashboard
+
+> **Rotas de status:** as rotas `PATCH .../status` citadas nesta subseção ainda não existem no backend atual (o CRUD disponível é `POST`/`GET`/`PUT`/`DELETE`). Trate-as como planejadas até que sejam implementadas.
 
 * **Documentos e Avaliação Clínica em PDF (`Entity` `DocumentoProntuario`):**
 
@@ -609,7 +639,10 @@ CREATE TABLE IF NOT EXISTS bloqueio_agenda (
 
 ## 6. Contratos de Dados (Como o Frontend Envia e Recebe Dados)
 
-### 6.1. Login (`POST /api/auth/login`)
+### 6.1. Login (`POST /auth/login/{tipo}`)
+
+* `tipo` na URL é o perfil que está logando: `PACIENTE`, `FISIOTERAPEUTA` ou `DONO_CLINICA` (o backend resolve por `LoginStrategy`).
+* Observação: a rota de login **não** usa o prefixo `/api`.
 
 **Request (React** $\rightarrow$ **Spring):**
 
@@ -621,62 +654,104 @@ CREATE TABLE IF NOT EXISTS bloqueio_agenda (
 
 ```
 
-**Response (`200 OK` — Spring** $\rightarrow$ **React):**
+**Response (`200 OK` — Spring** $\rightarrow$ **React), exemplo de paciente:**
 
 ```
 {
-  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-  "tipoUsuario": "FISIOTERAPEUTA",
-  "idUsuario": 12,
-  "nome": "Alice",
-  "idFisioterapeuta": 4,
-  "idPaciente": null
+  "idUsuario": 41,
+  "idEndereco": 12,
+  "nome": "Carlos Lima",
+  "dataNascimento": "1999-03-14",
+  "email": "carlos@email.com",
+  "celular": "11999998888",
+  "telefone": null,
+  "tipoUsuario": "PACIENTE",
+  "dataCadastro": "2026-02-01T10:00:00",
+  "statusUsuario": "ATIVO",
+  "tokenJwt": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "idPaciente": 27,
+  "cpf": "12345678901",
+  "permiteAtendimentoGrupo": false
 }
 
 ```
 
-### 6.2. Busca por Nome, Seleção do `ID` e Atualização (`GET` $\rightarrow$ `PUT` / `PATCH`)
+* **Fisioterapeuta:** a resposta acrescenta `idFisioterapeuta`, `crefito`, `especialidade` e `cnpj`.
+* **Dono:** a resposta é o payload base (sem `idPaciente`/`idFisioterapeuta`).
+* O React deve guardar `tokenJwt`, `tipoUsuario`, `idUsuario` e, quando existir, `idPaciente`/`idFisioterapeuta` na sessão. Esses IDs evitam consultas extras nas telas de agenda.
 
-1. **Busca no React (`GET /api/pacientes?nome=Carlos`):**
+### 6.2. Seleção por Nome e Atualização de Paciente (`GET` $\rightarrow$ `PUT` / `PATCH`)
+
+1. **Listar pacientes no React (`GET /api/pacientes`):** o endpoint retorna todos os pacientes e o front filtra localmente por `usuario.nome`/`cpf` (ainda não há filtro por nome no backend).
 
 ```
 [
   {
     "idPaciente": 27,
-    "idUsuario": 41,
-    "nome": "Carlos Lima",
+    "usuario": {
+      "idUsuario": 41,
+      "nome": "Carlos Lima",
+      "email": "carlos@email.com",
+      "celular": "11999998888",
+      "tipoUsuario": "PACIENTE",
+      "statusUsuario": "ATIVO"
+    },
     "cpf": "12345678901",
-    "permiteAtendimentoGrupo": false,
-    "statusUsuario": 1
+    "idFisioterapeutaResponsavel": 4,
+    "nomeFisioterapeutaResponsavel": "Alice",
+    "permiteAtendimentoGrupo": false
   }
 ]
 
 ```
 
-2. **Atualização via `PUT /api/pacientes/{idPaciente}` (usando o `idPaciente` selecionado na UI):**
+2. **Atualização via `PUT /api/pacientes/{idPaciente}` (usando o `idPaciente` selecionado na UI):** envia o paciente completo, incluindo `usuario` e `cpf`.
 
 ```
 {
+  "cpf": "12345678901",
   "permiteAtendimentoGrupo": true,
+  "usuario": {
+    "nome": "Carlos Lima",
+    "dataNascimento": "1999-03-14",
+    "email": "carlos@email.com",
+    "celular": "11999998888",
+    "senha": "********",
+    "tipoUsuario": "PACIENTE",
+    "statusUsuario": "ATIVO",
+    "endereco": {
+      "logradouro": "Rua das Flores",
+      "numero": "100",
+      "bairro": "Moema",
+      "cidade": "São Paulo",
+      "estado": "SP",
+      "cep": "04000000"
+    }
+  }
+}
+
+```
+
+3. **Troca/remoção do fisioterapeuta responsável via `PATCH /api/pacientes/{idPaciente}/responsavel`:**
+
+```
+{
   "idFisioterapeutaResponsavel": 4
 }
 
 ```
 
-3. **Alteração de status via `PATCH /api/usuarios/{idUsuario}/status` (usando o `idUsuario` selecionado na UI):**
+* Enviar `{ "idFisioterapeutaResponsavel": null }` desvincula o responsável. A rota é `PATCH` (e não `PUT`) porque o `PUT` de paciente reaproveita o fluxo de usuário e re-hasharia a senha.
 
-```
-{
-  "statusUsuario": 0
-}
-
-```
+4. **Alteração de status (`ATIVO`/`INATIVO`):** não existe rota dedicada `PATCH /api/usuarios/{id}/status` no backend atual. O status é alterado pelo `PUT /api/usuarios/{idUsuario}` com o payload completo do usuário (incluindo `endereco`, `senha` e `statusUsuario`). Se a tela exigir apenas o toggle de status, planejar uma rota `PATCH` específica antes de integrar.
 
 ### 6.3. Consulta de Horários Disponíveis (`GET /api/agendamentos/disponibilidade`)
 
-* **Exemplo:** `GET /api/agendamentos/disponibilidade?idClinica=1&idFisioterapeuta=4&dataInicio=2026-07-10&dataFim=2026-07-10&idPaciente=27`
+* **Exemplo (fisioterapeuta definido):** `GET /api/agendamentos/disponibilidade?idClinica=1&idFisioterapeuta=4&dataInicio=2026-07-10&dataFim=2026-07-12&idPaciente=27`
 
-* `idClinica`, `idFisioterapeuta`, `dataInicio` e `dataFim` são obrigatórios; `idPaciente` é opcional.
+* **Exemplo (qualquer profissional):** `GET /api/agendamentos/disponibilidade?idClinica=1&dataInicio=2026-07-10&dataFim=2026-07-12`
+
+* `idClinica`, `dataInicio` e `dataFim` são obrigatórios; `idFisioterapeuta` e `idPaciente` são opcionais. O período máximo é de 42 dias e a resposta vem ordenada por data e horário.
 
 **Response (`200 OK` — Spring** $\rightarrow$ **React):**
 
@@ -684,21 +759,38 @@ CREATE TABLE IF NOT EXISTS bloqueio_agenda (
 [
   {
     "data": "2026-07-10",
-    "horaInicio": "08:00:00",
-    "disponivel": true,
-    "emFerias": false,
-    "substitutos": []
+    "horarios": [
+      {
+        "horaInicio": "08:00:00",
+        "profissionais": [
+          { "idFisioterapeuta": 4, "nome": "Alice" },
+          { "idFisioterapeuta": 7, "nome": "Bruno" }
+        ]
+      },
+      {
+        "horaInicio": "08:30:00",
+        "profissionais": [
+          { "idFisioterapeuta": 4, "nome": "Alice" }
+        ]
+      }
+    ]
   },
   {
-    "data": "2026-07-10",
-    "horaInicio": "08:30:00",
-    "disponivel": true,
-    "emFerias": false,
-    "substitutos": []
+    "data": "2026-07-12",
+    "horarios": [
+      {
+        "horaInicio": "14:00:00",
+        "profissionais": [
+          { "idFisioterapeuta": 7, "nome": "Bruno" }
+        ]
+      }
+    ]
   }
 ]
 
 ```
+
+> **Como ler a resposta:** dias sem horário válido não aparecem e horários passados, bloqueados, lotados ou fora da grade são omitidos. O front deve renderizar apenas o que veio na resposta — não existe mais `disponivel`, `emFerias` nem `substitutos`. Para avisar férias do titular, usar `GET /api/bloqueio-agenda/fisioterapeuta/{id}?dataInicio=&dataFim=` e a disponibilidade sem `idFisioterapeuta` para listar substitutos.
 
 ### 6.4. Criação de Agendamento (`POST /api/agendamentos`)
 
@@ -727,8 +819,11 @@ CREATE TABLE IF NOT EXISTS bloqueio_agenda (
 {
   "idAgendamento": 105,
   "idClinica": 1,
+  "nomeClinica": "Moema",
   "idFisioterapeuta": 4,
+  "nomeFisioterapeuta": "Alice",
   "idPaciente": 27,
+  "nomePaciente": "Carlos Lima",
   "idServicoContratado": 48,
   "dataAgendamento": "2026-07-10",
   "horaInicio": "10:00:00",
@@ -738,6 +833,8 @@ CREATE TABLE IF NOT EXISTS bloqueio_agenda (
 }
 
 ```
+
+* **Regras de validação do `POST`:** `horaFim` deve ser exatamente `horaInicio + 60 min`; `horaInicio` deve terminar em `:00` ou `:30`; o horário deve ser futuro; o contrato deve estar `EM_ANDAMENTO` e com saldo; a clínica/fisioterapeuta precisam ter grade e capacidade livres. Erros: `400` (payload/regra de horário), `404` (referência inexistente), `409` (horário indisponível, contrato sem saldo ou não em andamento).
 
 ### 6.5. Salvar Avaliação Clínica em 3 Etapas como PDF (`POST /api/documentos-prontuario`)
 
@@ -771,6 +868,8 @@ Na Etapa 3 (**Resumo**), ao clicar em **"Salvar avaliação"**, o React compila 
 > **Nota de Evolução Futura (AWS S3):** No Spring Boot, a interface `StorageService` possui a implementação `LocalStorageService` (ativa localmente usando `app.storage.local-dir=uploads/documentos`). No deploy em produção na AWS, basta ativar `S3StorageService` via `@Profile("prod")` para gravar o mesmo PDF no bucket S3 sem alterar o frontend nem a `Entity` `DocumentoProntuario`.
 
 ### 6.6. Bloqueio de Agenda (`POST /api/bloqueio-agenda`)
+
+* **Tipos válidos:** `COMPROMISSO`, `FOLGA` e `FERIAS`. `FOLGA`/`FERIAS` são sempre normalizados para `diaInteiro = true` (`00:00:00`–`23:59:59`) e `FERIAS` ignora `idClinica`.
 
 **Request (React** $\rightarrow$ **Spring):**
 
@@ -809,19 +908,413 @@ Na Etapa 3 (**Resumo**), ao clicar em **"Salvar avaliação"**, o React compila 
 
 ```
 
-## 7. Roteiro de Implementação Incremental com IA
+## 7. Guia de Integração do Frontend (Agenda, Bloqueios e Agendamentos)
+
+> Esta seção é o roteiro de chamadas para ligar as telas React ao backend. A ordem indicada em cada fluxo é a ordem das requisições; chamadas marcadas como "paralelas" podem ser disparadas juntas.
+
+### 7.1. Bootstrap da sessão e dados de referência
+
+**Ordem recomendada:**
+
+1. **Login** — `POST /auth/login/{tipo}` com `{ "email", "senha" }` (`tipo` = `PACIENTE`, `FISIOTERAPEUTA` ou `DONO_CLINICA`).
+2. **Guardar a sessão** — `tokenJwt`, `tipoUsuario`, `idUsuario` e, quando vierem, `idPaciente` ou `idFisioterapeuta`.
+3. **Carregar clínicas** — `GET /api/clinicas` (paralelo com o item 4).
+4. **Carregar fisioterapeutas** — `GET /api/fisioterapeutas` (paralelo com o item 3). Para reduzir a lista por unidade, usar `GET /api/fisioterapeutas?idClinica=1`; a busca por nome usa `GET /api/fisioterapeutas?nome=Alice`.
+5. **Dono/Fisioterapeuta:** carregar pacientes `GET /api/pacientes` e montar um mapa `idPaciente → nome` para as listagens e formulários.
+6. **Paciente:** não precisa listar pacientes; usa `idPaciente` retornado no login.
+
+**Regras de sessão:**
+
+* Todas as chamadas abaixo (exceto o login) devem enviar `Authorization: Bearer <tokenJwt>` e `Content-Type: application/json`.
+* O backend atual está com `SecurityConfig` em `permitAll()`; a restrição por perfil ainda **não** é imposta no servidor. O front deve esconder ações por perfil e nunca confiar apenas na URL.
+* Enums são enviados/recebidos pelo **nome**: `ATIVO`/`INATIVO` (agendamento), `SEMANAL`/`SUBSTITUIR` (grade), `COMPROMISSO`/`FOLGA`/`FERIAS` (bloqueio), `REALIZADA`/`FALTA`/`CANCELADA` (sessão), `AVALIACAO`/`TRATAMENTO`/`RECOVERY` (tipo de sessão).
+* Horários (`LocalTime`) trafegam como `"08:00:00"` e datas (`LocalDate`) como `"2026-07-10"`. Datas/horas de bloqueio (`LocalDateTime`) usam `"2026-07-10T08:00:00"`.
+
+### 7.2. `AgendaFisioterapeuta` — cadastro e edição da disponibilidade
+
+**Quem usa:** fisioterapeuta (a própria grade) e dono (grade de qualquer profissional da clínica).
+
+**Ordem recomendada:**
+
+1. Selecionar clínica e fisioterapeuta (dados do bootstrap). Na tela de **cadastro** da primeira grade, liste os fisioterapeutas **sem** `idClinica` (o filtro por clínica só retorna quem já tem grade naquela unidade); a clínica é escolhida no formulário.
+2. **Listar as regras existentes:** `GET /api/agenda-fisioterapeuta`.
+3. **Filtrar no front** por `idFisioterapeuta` e `idClinica` (o endpoint ainda não aceita filtros de servidor).
+4. **Criar** uma regra com `POST /api/agenda-fisioterapeuta`.
+5. **Editar** com `PUT /api/agenda-fisioterapeuta/{id}` (payload completo).
+6. **Excluir** com `DELETE /api/agenda-fisioterapeuta/{id}`.
+7. Após criar/editar/excluir, recarregar a lista (item 2) e, se quiser pré-visualizar, chamar a disponibilidade (Seção 7.4).
+
+**Grade semanal (`SEMANAL`):**
+
+```
+POST /api/agenda-fisioterapeuta
+{
+  "idFisioterapeuta": 4,
+  "idClinica": 1,
+  "tipoRegra": "SEMANAL",
+  "diaSemana": 2,
+  "dataAgenda": null,
+  "horaInicio": "08:00:00",
+  "horaFim": "12:00:00"
+}
+
+```
+
+* `diaSemana` segue **1 = Domingo, 2 = Segunda, ..., 7 = Sábado**.
+* `dataAgenda` deve ser `null` em `SEMANAL`.
+* `horaInicio` e `horaFim` devem terminar em `:00` ou `:30` e `horaInicio < horaFim`.
+
+**Substituição de um dia específico (`SUBSTITUIR`):**
+
+```
+POST /api/agenda-fisioterapeuta
+{
+  "idFisioterapeuta": 4,
+  "idClinica": 1,
+  "tipoRegra": "SUBSTITUIR",
+  "diaSemana": null,
+  "dataAgenda": "2026-07-15",
+  "horaInicio": "14:00:00",
+  "horaFim": "18:00:00"
+}
+
+```
+
+* `dataAgenda` deve ser **hoje ou futura** e `diaSemana` deve ser `null`.
+* Quando existe pelo menos uma regra `SUBSTITUIR` para a data, ela **substitui integralmente** a grade `SEMANAL` daquele dia.
+
+**Resposta (POST/PUT):**
+
+```
+{
+  "idAgendaFisioterapeuta": 31,
+  "idFisioterapeuta": 4,
+  "idClinica": 1,
+  "diaSemana": 2,
+  "tipoRegra": "SEMANAL",
+  "dataAgenda": null,
+  "horaInicio": "08:00:00",
+  "horaFim": "12:00:00",
+  "alertasAgendamento": [
+    {
+      "idAgendamento": 105,
+      "data": "2026-07-13",
+      "horaInicio": "11:30:00",
+      "horaFim": "12:30:00",
+      "nomePaciente": "Carlos Lima"
+    }
+  ]
+}
+
+```
+
+* `alertasAgendamento` lista agendamentos futuros que ficaram **fora** da nova janela. O backend **não cancela** nada: o front deve exibir um aviso e oferecer reagendamento (Seção 7.5).
+* Erros: `400` (regra inconsistente/horário inválido), `404` (fisioterapeuta/clínica/regra inexistente), `409` (sobreposição na mesma clínica ou menos de 60 min entre clínicas diferentes).
+
+### 7.3. `BloqueioAgenda` — férias, folga e compromisso
+
+**Quem usa:** fisioterapeuta (próprios bloqueios) e dono (qualquer profissional).
+
+**Ordem recomendada:**
+
+1. **Listar por profissional e período:** `GET /api/bloqueio-agenda/fisioterapeuta/{idFisioterapeuta}?dataInicio=2026-07-01&dataFim=2026-07-31` (os dois parâmetros de data são opcionais).
+2. **Criar:** `POST /api/bloqueio-agenda`.
+3. **Editar:** `PUT /api/bloqueio-agenda/{id}` (payload completo).
+4. **Excluir:** `DELETE /api/bloqueio-agenda/{id}`.
+5. Recarregar a lista (item 1) e a disponibilidade (Seção 7.4).
+
+**Férias (`FERIAS`) — dia inteiro, todas as unidades:**
+
+```
+POST /api/bloqueio-agenda
+{
+  "idFisioterapeuta": 4,
+  "idClinica": null,
+  "tipoBloqueio": "FERIAS",
+  "diaInteiro": true,
+  "dataInicio": "2026-08-01T00:00:00",
+  "dataFim": "2026-08-15T23:59:59"
+}
+
+```
+
+**Folga (`FOLGA`) — dia inteiro:**
+
+```
+POST /api/bloqueio-agenda
+{
+  "idFisioterapeuta": 4,
+  "idClinica": 1,
+  "tipoBloqueio": "FOLGA",
+  "diaInteiro": true,
+  "dataInicio": "2026-07-20T00:00:00",
+  "dataFim": "2026-07-20T23:59:59"
+}
+
+```
+
+**Compromisso parcial (`COMPROMISSO`) — exige início < fim:**
+
+```
+POST /api/bloqueio-agenda
+{
+  "idFisioterapeuta": 4,
+  "idClinica": 1,
+  "tipoBloqueio": "COMPROMISSO",
+  "diaInteiro": false,
+  "dataInicio": "2026-07-18T14:00:00",
+  "dataFim": "2026-07-18T16:00:00"
+}
+
+```
+
+**Regras aplicadas pelo backend:**
+
+* `FOLGA` e `FERIAS` são **sempre** normalizados para `diaInteiro = true` (`00:00:00`–`23:59:59`), mesmo que o front envie `false`.
+* `FERIAS` ignora `idClinica` e grava `fk_clinica = NULL` (vale para todas as unidades).
+* `FOLGA`/`COMPROMISSO` com `idClinica` definido valem só para aquela unidade; com `idClinica: null`, valem para todas.
+* `COMPROMISSO` com `diaInteiro = false` exige `dataInicio < dataFim`.
+* A resposta (`POST`/`PUT`) traz `alertasAgendamento` com os agendamentos futuros impactados; mostre o aviso e permita reagendar (não há cancelamento automático).
+* Erros: `400` (datas/tipo inválidos), `404` (fisioterapeuta/clínica/bloqueio inexistente), `409` (bloqueio sobreposto no mesmo escopo).
+
+**Fluxo de férias do titular (sem trocar o responsável):**
+
+1. Ao abrir a agenda de um paciente com fisioterapeuta responsável, consultar `GET /api/bloqueio-agenda/fisioterapeuta/{idTitular}?dataInicio={inicio}&dataFim={fim}`.
+2. Se houver `FERIAS` no período, exibir o aviso ao paciente.
+3. Consultar a disponibilidade **sem** `idFisioterapeuta` (`GET /api/agendamentos/disponibilidade?idClinica=...`) para listar os profissionais substitutos em cada horário.
+4. Ao confirmar com um substituto, o `POST /api/agendamentos` usa o `idFisioterapeuta` do substituto; `paciente.fk_fisioterapeuta_responsavel` **não** é alterado.
+5. Só trocar o titular se o paciente/dono pedir explicitamente, via `PATCH /api/pacientes/{id}/responsavel`.
+
+### 7.4. Disponibilidade — visão do paciente e seleção de horário
+
+**Ordem recomendada:**
+
+1. Definir a clínica (`idClinica` do bootstrap).
+2. **Paciente:** obter os contratos com saldo: `GET /api/servicos-contratados?pacienteId={idPaciente}` e manter os que estão `EM_ANDAMENTO` com `sessoesUtilizadas < sessoesContratadas`.
+3. **Escolher o profissional:**
+   * Paciente com fisioterapeuta responsável: chamar com `idFisioterapeuta={idTitular}`.
+   * Primeira sessão ou troca de profissional: chamar **sem** `idFisioterapeuta` para receber todos os profissionais disponíveis por horário.
+4. **Consultar a disponibilidade agrupada:**
+
+```
+GET /api/agendamentos/disponibilidade?idClinica=1&dataInicio=2026-07-10&dataFim=2026-07-24&idPaciente=27
+
+```
+
+```
+GET /api/agendamentos/disponibilidade?idClinica=1&idFisioterapeuta=4&dataInicio=2026-07-10&dataFim=2026-07-24&idPaciente=27
+
+```
+
+* `idClinica`, `dataInicio` e `dataFim` são obrigatórios; `idFisioterapeuta` e `idPaciente` são opcionais.
+* O período máximo é de **42 dias**; a resposta vem ordenada por data/hora.
+* A resposta é uma lista de dias; **dias sem horário válido não aparecem**. O front não deve gerar horários localmente.
+
+5. Renderizar `data` → `horarios[]` → `horaInicio` + `profissionais[]` (id + nome).
+6. Ao selecionar um horário, calcular `horaFim = horaInicio + 60 min` e criar o agendamento (Seção 7.5).
+7. Se o `POST` retornar `409`, recarregar a disponibilidade e pedir nova escolha.
+
+**Resposta (`200 OK`) — igual à Seção 6.3. Quando não há nenhum horário, o backend responde `204 No Content`; trate como "sem disponibilidade".**
+
+### 7.5. `Agendamento` — criação, remarcação e cancelamento
+
+**Quem usa:** paciente (próprios agendamentos), fisioterapeuta e dono (agendam para pacientes).
+
+**Criação — ordem recomendada:**
+
+1. Selecionar paciente (`idPaciente` da sessão ou da lista).
+2. Selecionar contrato: `GET /api/servicos-contratados?pacienteId={idPaciente}` (obrigatório ter `statusServico = EM_ANDAMENTO` e saldo).
+3. Consultar disponibilidade (Seção 7.4) e escolher `data`, `horaInicio` e `idFisioterapeuta`.
+4. Enviar `POST /api/agendamentos`.
+5. Em sucesso (`201`), atualizar a lista de agendamentos do perfil (Seção 7.6).
+6. Em `409`, voltar ao passo 3.
+
+```
+POST /api/agendamentos
+{
+  "idClinica": 1,
+  "idFisioterapeuta": 4,
+  "idPaciente": 27,
+  "idServicoContratado": 48,
+  "dataAgendamento": "2026-07-10",
+  "horaInicio": "10:00:00",
+  "horaFim": "11:00:00",
+  "statusAgendamento": "ATIVO",
+  "observacao": "Primeira avaliação - dor lombar"
+}
+
+```
+
+**Remarcação/edição:**
+
+* `PUT /api/agendamentos/{id}` recebe o **payload completo** (mesmos campos do POST).
+* O backend só exige horário futuro quando `dataAgendamento` ou `horaInicio` mudam; assim é possível editar `observacao` de atendimentos passados.
+* Para remarcar, consulte a disponibilidade novamente e envie a nova data/hora; em `409`, escolha outro slot.
+
+**Cancelamento:**
+
+* `DELETE /api/agendamentos/{id}` marca `statusAgendamento = INATIVO` (não apaga o registro).
+* O front deve atualizar a lista local ou recarregar a listagem.
+* O cancelamento **não** cria sessão. Para cobrar cancelamento tardio, registre depois uma sessão `CANCELADA` (Seção 7.7).
+
+### 7.6. Listagem de agendamentos por perfil (com filtros)
+
+**Endpoint único:** `GET /api/agendamentos` com filtros opcionais e combináveis. A resposta é ordenada por data/hora e traz `nomeClinica`, `nomeFisioterapeuta` e `nomePaciente`.
+
+**Paciente — "Meus agendamentos":**
+
+```
+GET /api/agendamentos?idPaciente=27
+GET /api/agendamentos?idPaciente=27&dataInicio=2026-07-01&dataFim=2026-07-31
+```
+
+**Fisioterapeuta — agenda do dia/todos:**
+
+```
+GET /api/agendamentos?idFisioterapeuta=4&dataInicio=2026-07-10&dataFim=2026-07-10
+GET /api/agendamentos?idFisioterapeuta=4&idClinica=1&dataInicio=2026-07-01&dataFim=2026-07-31
+```
+
+**Dono — todos os agendamentos com filtros de clínica/dia/profissional:**
+
+```
+GET /api/agendamentos?idClinica=1&dataInicio=2026-07-10&dataFim=2026-07-10
+GET /api/agendamentos?idClinica=1&idFisioterapeuta=4&dataInicio=2026-07-10&dataFim=2026-07-10
+GET /api/agendamentos?dataInicio=2026-07-10&dataFim=2026-07-10
+```
+
+* Para "um dia específico", envie `dataInicio = dataFim = yyyy-MM-dd`.
+* Sem nenhum filtro, retorna todos (útil apenas para o dono).
+* Se não houver resultados, o backend responde `204 No Content` (e não `[]`).
+* Se `dataFim < dataInicio`, o backend responde `400`.
+
+**Resposta (`200 OK`):**
+
+```
+[
+  {
+    "idAgendamento": 105,
+    "idClinica": 1,
+    "nomeClinica": "Moema",
+    "idFisioterapeuta": 4,
+    "nomeFisioterapeuta": "Alice",
+    "idPaciente": 27,
+    "nomePaciente": "Carlos Lima",
+    "idServicoContratado": 48,
+    "dataAgendamento": "2026-07-10",
+    "horaInicio": "10:00:00",
+    "horaFim": "11:00:00",
+    "statusAgendamento": "ATIVO",
+    "observacao": "Primeira avaliação - dor lombar"
+  }
+]
+
+```
+
+**Sugestão de UI:**
+
+* Exibir apenas `ATIVO` por padrão; oferecer um filtro "mostrar cancelados" para ver `INATIVO`.
+* Agrupar por dia e ordenar por `horaInicio` (o backend já envia ordenado).
+* Para detalhes, `GET /api/agendamentos/{id}`.
+
+### 7.7. Fechamento da sessão pelo fisioterapeuta
+
+**Ordem recomendada:**
+
+1. Abrir a agenda do dia (Seção 7.6) e localizar o `idAgendamento`.
+2. No fim do atendimento, enviar **um único** `POST /api/sessoes` com o desfecho.
+3. Atualizar a lista/indicadores; se necessário, consultar `GET /api/sessoes` ou `GET /api/sessoes/{id}`.
+
+**Sessão realizada:**
+
+```
+POST /api/sessoes
+{
+  "idAgendamento": 105,
+  "statusSessao": "REALIZADA",
+  "tipoSessao": "TRATAMENTO",
+  "descricao": "Sessão de fisioterapia motora, boa evolução.",
+  "geraCobranca": true,
+  "pago": false
+}
+
+```
+
+**Falta (defaults do backend):**
+
+```
+POST /api/sessoes
+{
+  "idAgendamento": 105,
+  "statusSessao": "FALTA"
+}
+
+```
+
+**Cancelamento tardio (gera cobrança se faltar menos de 3h):**
+
+```
+POST /api/sessoes
+{
+  "idAgendamento": 105,
+  "statusSessao": "CANCELADA",
+  "geraCobranca": true
+}
+
+```
+
+**Regras que o front precisa refletir:**
+
+* `dataSessao` e `idServicoContratado` são **derivados do agendamento**; não envie esses campos.
+* `REALIZADA` exige `tipoSessao` e `descricao`, e **sempre** gera cobrança (`geraCobranca = true`).
+* `FALTA` usa `tipoSessao = TRATAMENTO`, `descricao = "Paciente não compareceu"` e `geraCobranca = true` por padrão; o fisioterapeuta pode isentar com `"geraCobranca": false`.
+* `CANCELADA` usa `tipoSessao = TRATAMENTO`, `descricao = "Cancelada com Xh de antecedência"` e calcula `geraCobranca` pela antecedência (0 se ≥ 3h, 1 se < 3h), permitindo sobrescrever.
+* `pago = true` só é aceito com `geraCobranca = true`.
+* `FALTA`/`CANCELADA` são aceitas mesmo com `agendamento.statusAgendamento = INATIVO`; `REALIZADA` não.
+* `DELETE /api/sessoes/{id}` remove a sessão e devolve a sessão ao saldo do contrato quando havia cobrança.
+
+### 7.8. Checklist resumido por tela
+
+| Tela / ação | Ordem de chamadas |
+| --- | --- |
+| Login | `POST /auth/login/{tipo}` → guardar sessão |
+| Home do paciente | `GET /api/agendamentos?idPaciente=` → `GET /api/servicos-contratados?pacienteId=` |
+| Agendar (paciente) | `GET /api/servicos-contratados?pacienteId=` → `GET /api/agendamentos/disponibilidade` → `POST /api/agendamentos` |
+| Meus agendamentos (paciente) | `GET /api/agendamentos?idPaciente=&dataInicio=&dataFim=` |
+| Agenda do fisioterapeuta | `GET /api/agenda-fisioterapeuta` → filtrar por `idFisioterapeuta` → `GET /api/agendamentos?idFisioterapeuta=&dataInicio=&dataFim=` |
+| Cadastrar disponibilidade | `GET /api/agenda-fisioterapeuta` → `POST /api/agenda-fisioterapeuta` (ou `PUT`) → ler `alertasAgendamento` → recarregar |
+| Bloquear agenda | `GET /api/bloqueio-agenda/fisioterapeuta/{id}?dataInicio=&dataFim=` → `POST /api/bloqueio-agenda` → ler `alertasAgendamento` → recarregar |
+| Férias do titular | `GET /api/bloqueio-agenda/fisioterapeuta/{id}?dataInicio=&dataFim=` → aviso → `GET /api/agendamentos/disponibilidade` sem `idFisioterapeuta` |
+| Dono — agenda geral | `GET /api/clinicas` → `GET /api/fisioterapeutas?idClinica=` → `GET /api/agendamentos?idClinica=&idFisioterapeuta=&dataInicio=&dataFim=` |
+| Fechar sessão | `GET /api/agendamentos?idFisioterapeuta=&dataInicio=&dataFim=` → `POST /api/sessoes` |
+| Cancelar agendamento | `DELETE /api/agendamentos/{id}` → recarregar lista; opcional `POST /api/sessoes` (`CANCELADA`) |
+
+### 7.9. Tratamento de erros e estados de UI
+
+| Status | Quando acontece | Ação sugerida no front |
+| --- | --- | --- |
+| `204` | Lista vazia (agendamentos, grade `agenda-fisioterapeuta`, bloqueios e disponibilidade) | Renderizar estado vazio, não erro |
+| `400` | Payload inválido, data final antes da inicial, horário fora de `:00`/`:30`, período > 42 dias | Mostrar mensagem do backend e destacar o campo |
+| `404` | Clínica, fisioterapeuta, paciente, contrato, regra ou bloqueio inexistente | Recarregar dados de referência |
+| `409` | Horário indisponível, sobreposição, bloqueio conflitante, contrato sem saldo/não em andamento | Recarregar disponibilidade e pedir nova escolha |
+| `401` | Token inválido/expirado | Redirecionar para login |
+| `403` | Restrição de perfil (quando o RBAC for ativado) | Esconder a ação e avisar o usuário |
+
+> **Observação de implementação:** o endpoint de disponibilidade já retorna somente o que é agendável. Não recalcular grade/bloqueios no React; use a resposta como fonte da verdade e trate `204` como ausência de horários.
+
+## 8. Roteiro de Implementação Incremental com IA
 
 1. **Alinhamento de Entidades, Storage Local e JaCoCo:** Conferir as entidades JPA no backend contra o DDL da Seção 4 (incluindo `DocumentoProntuario`), garantir `@Enumerated(EnumType.STRING)` nos enums, configurar `StorageService` + `LocalStorageService` para PDFs em disco local e configurar o **JaCoCo** para exigir **no mínimo 50% de cobertura** nas classes `Service`.
 
-2. **Padronização de Rotas e Segurança:** Unificar prefixos em `/api/...`, garantir que `PUT` e `PATCH` operem sempre por `ID` na URL, configurar JWT + Strategy por perfil e habilitar CORS para o React.
+2. **Padronização de Rotas e Segurança:** Unificar prefixos em `/api/...`, garantir que `PUT` e `PATCH` operem sempre por `ID` na URL, configurar JWT + Strategy por perfil e habilitar CORS para o React. **Status:** as rotas estão sob `/api/...` (exceto o login, em `/auth/login/{tipo}`) e o `LoginStrategy` já resolve o perfil; o filtro JWT e o RBAC por endpoint ainda estão pendentes (`SecurityConfig` em `permitAll()`).
 
-3. **Motor de Agenda e Contratos:** Implementar `/api/agendamentos/disponibilidade` (com suporte à 1ª sessão aberta para todos os fisioterapeutas, deslocamento de 1h entre unidades e bloqueios `FOLGA`/`FERIAS`/`COMPROMISSO`) e `ServicoContratadoService` para vínculo obrigatório no agendamento, acompanhando com testes unitários (`>= 50%` nos `Service`).
+3. **Motor de Agenda e Contratos (concluído):** `/api/agendamentos/disponibilidade` agrupada por dia (horários futuros, sessões de 60 min de 30 em 30 min sem cruzar a meia-noite, deslocamento de 1h entre unidades, bloqueios `FOLGA`/`FERIAS`/`COMPROMISSO` e capacidade por fisioterapeuta/clínica) e vínculo obrigatório com `ServicoContratado` implementados, com testes unitários (`>= 50%` nos `Service`). O passo pendente é ligar as telas do React conforme a Seção 7.
 
 4. **Fluxo Clínico (Avaliação PDF, Sessão, Evolução, Exercícios e Escalas):** Conectar a tela de Avaliação em 3 etapas à geração de PDF + `POST /api/documentos-prontuario` (`tipoDocumento = "AVALIACAO"`), abertura/fechamento de sessão com controle de saldo e prontuário consolidado.
 
 5. **Financeiro e Dashboard:** Conectar baixas de pagamento, KPIs filtrados por unidade (`Moema`, `Paraíso`, `Consolidado`) e janela temporal (`Semana`, `Mês`, `Ano`) com o frontend React e validar o relatório do JaCoCo.
 
-## 8. Prompt Pronto para Análise do Repositório no OpenCode
+## 9. Prompt Pronto para Análise do Repositório no OpenCode
 
 Cole o bloco abaixo no **OpenCode** apontando para a pasta do projeto (e anexando este `contexto_fisio4life.md`):
 

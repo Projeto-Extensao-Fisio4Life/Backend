@@ -6,6 +6,7 @@ import org.springframework.data.repository.query.Param;
 import projeto.fisio4life.fenix.Entity.BloqueioAgenda;
 
 import java.time.LocalDateTime;
+import java.util.Collection;
 import java.util.List;
 
 import projeto.fisio4life.fenix.Enum.TipoBloqueioEnum;
@@ -42,5 +43,25 @@ public interface BloqueioAgendaRepository extends JpaRepository<BloqueioAgenda, 
 
     @Query("SELECT b FROM BloqueioAgenda b WHERE b.fisioterapeuta.id = :idFisioterapeuta")
     List<BloqueioAgenda> findByFisioterapeutaId(@Param("idFisioterapeuta") Integer idFisioterapeuta);
+
+    @Query("""
+        SELECT b FROM BloqueioAgenda b
+        WHERE b.fisioterapeuta.id IN :ids
+          AND b.dataInicio < :dataFim
+          AND b.dataFim > :dataInicio
+        """)
+    List<BloqueioAgenda> findConflitantesNoPeriodo(@Param("ids") Collection<Integer> ids,
+                                                   @Param("dataInicio") LocalDateTime dataInicio,
+                                                   @Param("dataFim") LocalDateTime dataFim);
+
+    @Query("""
+        SELECT b FROM BloqueioAgenda b
+        WHERE b.fisioterapeuta.id = :idFisioterapeuta
+          AND b.dataInicio < :dataFim
+          AND b.dataFim > :dataInicio
+        """)
+    List<BloqueioAgenda> findByFisioterapeutaIdAndPeriodo(@Param("idFisioterapeuta") Integer idFisioterapeuta,
+                                                          @Param("dataInicio") LocalDateTime dataInicio,
+                                                          @Param("dataFim") LocalDateTime dataFim);
 
 }

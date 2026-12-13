@@ -14,6 +14,7 @@ import org.springframework.web.server.ResponseStatusException;
 import projeto.fisio4life.fenix.Entity.Endereco;
 import projeto.fisio4life.fenix.Entity.Fisioterapeuta;
 import projeto.fisio4life.fenix.Entity.Usuario;
+import projeto.fisio4life.fenix.Repository.AgendaFisioterapeutaRepository;
 import projeto.fisio4life.fenix.Repository.EnderecoRepository;
 import projeto.fisio4life.fenix.Repository.FisioterapeutaRepository;
 import projeto.fisio4life.fenix.Repository.UsuarioRepository;
@@ -22,12 +23,18 @@ import projeto.fisio4life.fenix.Repository.UsuarioRepository;
 public class FisioterapeutaService {
 
     private final FisioterapeutaRepository fisioterapeutaRepository;
+    private final AgendaFisioterapeutaRepository agendaFisioterapeutaRepository;
     private final UsuarioRepository usuarioRepository;
     private final EnderecoRepository enderecoRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public FisioterapeutaService(FisioterapeutaRepository fisioterapeutaRepository, UsuarioRepository usuarioRepository, EnderecoRepository enderecoRepository, PasswordEncoder passwordEncoder) {
+    public FisioterapeutaService(FisioterapeutaRepository fisioterapeutaRepository,
+                                 AgendaFisioterapeutaRepository agendaFisioterapeutaRepository,
+                                 UsuarioRepository usuarioRepository,
+                                 EnderecoRepository enderecoRepository,
+                                 PasswordEncoder passwordEncoder) {
         this.fisioterapeutaRepository = fisioterapeutaRepository;
+        this.agendaFisioterapeutaRepository = agendaFisioterapeutaRepository;
         this.usuarioRepository = usuarioRepository;
         this.enderecoRepository = enderecoRepository;
         this.passwordEncoder = passwordEncoder;
@@ -84,6 +91,25 @@ public class FisioterapeutaService {
     public List<Fisioterapeuta> listarTodos() {
 
         return fisioterapeutaRepository.findAll();
+    }
+
+    // LISTAR COM FILTROS OPCIONAIS (clínica e nome)
+    @Transactional(readOnly = true)
+    public List<Fisioterapeuta> listarTodos(Integer idClinica, String nome) {
+        List<Fisioterapeuta> base = idClinica == null
+                ? fisioterapeutaRepository.findAll()
+                : agendaFisioterapeutaRepository.findFisioterapeutasByClinicaId(idClinica);
+
+        if (nome == null || nome.isBlank()) {
+            return base;
+        }
+
+        String termo = nome.trim().toLowerCase();
+        return base.stream()
+                .filter(f -> f.getUsuario() != null
+                        && f.getUsuario().getNome() != null
+                        && f.getUsuario().getNome().toLowerCase().contains(termo))
+                .toList();
     }
 
     // ATUALIZAR

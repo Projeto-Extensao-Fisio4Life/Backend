@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import projeto.fisio4life.fenix.Dto.pacienteDto.PacienteRequestDto;
+import projeto.fisio4life.fenix.Dto.pacienteDto.PacienteResponsavelRequestDto;
 import projeto.fisio4life.fenix.Dto.pacienteDto.PacienteResponseDto;
 import projeto.fisio4life.fenix.Entity.Paciente;
 import projeto.fisio4life.fenix.Mapper.PacienteMapper;
@@ -42,6 +43,14 @@ public class PacienteController {
     @PutMapping("/{id}")
     public ResponseEntity<PacienteResponseDto> atualizar(@PathVariable Integer id, @Valid @RequestBody PacienteRequestDto dto) {
         Paciente atualizado = service.atualizar(id, PacienteMapper.toEntity(dto));
+        return ResponseEntity.ok(PacienteMapper.toResponseDto(atualizado));
+    }
+
+    @PatchMapping("/{id}/responsavel")
+    public ResponseEntity<PacienteResponseDto> atualizarResponsavel(
+            @PathVariable Integer id,
+            @RequestBody PacienteResponsavelRequestDto dto) {
+        Paciente atualizado = service.atualizarResponsavel(id, dto.getIdFisioterapeutaResponsavel());
         return ResponseEntity.ok(PacienteMapper.toResponseDto(atualizado));
     }
 

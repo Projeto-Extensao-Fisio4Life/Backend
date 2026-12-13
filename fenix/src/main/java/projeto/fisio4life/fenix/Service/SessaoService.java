@@ -11,6 +11,7 @@ import projeto.fisio4life.fenix.Entity.Sessao;
 import projeto.fisio4life.fenix.Enum.RegraStatusEnum;
 import projeto.fisio4life.fenix.Enum.StatusServicoContratadoEnum;
 import projeto.fisio4life.fenix.Enum.StatusSessaoEnum;
+import projeto.fisio4life.fenix.Enum.TipoSessaoEnum;
 import projeto.fisio4life.fenix.Repository.AgendamentoRepository;
 import projeto.fisio4life.fenix.Repository.ServicoContratadoRepository;
 import projeto.fisio4life.fenix.Repository.ServicoRepository;
@@ -22,6 +23,9 @@ import java.util.List;
 
 @Service
 public class SessaoService {
+
+    private static final int HORAS_ANTECEDENCIA_CANCELAMENTO = 3;
+    private static final String DESCRICAO_FALTA = "Paciente não compareceu";
 
     private final SessaoRepository sessaoRepository;
     private final AgendamentoRepository agendamentoRepository;
@@ -38,7 +42,7 @@ public class SessaoService {
 
     @Transactional
     public Sessao salvar(Sessao entity) {
-        validar(entity, null);
+        prepararEValidar(entity, null);
         if (deveConsumirSessao(entity)) {
             consumirSessao(entity.getServicoContratado());
         }
@@ -60,7 +64,7 @@ public class SessaoService {
     public Sessao atualizar(Integer id, Sessao entity) {
         Sessao existente = buscarPorId(id);
         boolean consumiaAntes = Boolean.TRUE.equals(existente.getGeraCobranca());
-        validar(entity, id);
+        prepararEValidar(entity, id);
 
         existente.setDataSessao(entity.getDataSessao());
         existente.setDescricao(entity.getDescricao());
@@ -84,6 +88,14 @@ public class SessaoService {
     @Transactional
     public void excluir(Integer id) {
         Sessao existente = buscarPorId(id);
+
+        if (Boolean.TRUE.equals(existente.getGeraCobranca()) && existente.getServicoContratado() != null) {
+            ServicoContratado sc = servicoContratadoRepository
+                    .findByIdForUpdate(existente.getServicoContratado().getId())
+                    .orElse(existente.getServicoContratado());
+            devolverSessao(sc);
+        }
+
         try {
             sessaoRepository.delete(existente);
             sessaoRepository.flush();
@@ -93,7 +105,11 @@ public class SessaoService {
         }
     }
 
-    private void validar(Sessao entity, Integer idAtual) {
+    private void prepararEValidar(Sessao entity, Integer idAtual) {
+        if (entity.getStatusSessao() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "O status da sessão é obrigatório.");
+        }
+
         Agendamento agendamento = agendamentoRepository.findById(entity.getAgendamento().getId())
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Agendamento não encontrado."));
         entity.setAgendamento(agendamento);
@@ -102,8 +118,12 @@ public class SessaoService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Serviço Contratado não encontrado."));
         entity.setServicoContratado(sc);
 
-        if (agendamento.getStatusAgendamento().equals(RegraStatusEnum.INATIVO)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Não é possível registrar sessão para agendamento cancelado.");
+        // Cancelamento/falta tardios podem ser registrados mesmo com o agendamento já cancelado,
+        // porque é justamente isso que permite cobrar o cancelamento tardio. Sessão realizada não.
+        if (agendamento.getStatusAgendamento() == RegraStatusEnum.INATIVO
+                && entity.getStatusSessao() == StatusSessaoEnum.REALIZADA) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Não é possível registrar sessão realizada para agendamento cancelado.");
         }
 
         if (sc.getStatusServico() != StatusServicoContratadoEnum.EM_ANDAMENTO) {
@@ -115,50 +135,104 @@ public class SessaoService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "O serviço não está ativo.");
         }
 
-        if (entity.getDataSessao() == null
-                || !agendamento.getDataAgendamento().equals(entity.getDataSessao().toLocalDate())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "A data da sessão deve corresponder à data do agendamento.");
-        }
+        // data_sessao e fk_servico_contratado são derivados do agendamento; o payload não os define.
+        entity.setDataSessao(LocalDateTime.of(agendamento.getDataAgendamento(), agendamento.getHoraInicio()));
 
         if (sessaoRepository.existeSessaoDoAgendamento(agendamento.getId(), idAtual)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Este agendamento já possui uma sessão.");
         }
 
-        if (idAtual == null && sc.getSessoesUtilizadas() >= sc.getSessoesContratadas()) {
+        aplicarDefaults(entity);
+
+        if (idAtual == null && deveConsumirSessao(entity)
+                && sc.getSessoesUtilizadas() >= sc.getSessoesContratadas()) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "O serviço contratado não possui saldo de sessões.");
         }
     }
 
-    private boolean deveConsumirSessao(Sessao sessao) {
-        StatusSessaoEnum status = sessao.getStatusSessao();
-        if (status == null) return false;
-
-        boolean cobrar = Boolean.TRUE.equals(sessao.getGeraCobranca());
+    /**
+     * Completa os campos que o fisioterapeuta não precisa digitar, garantindo que todas as
+     * colunas NOT NULL de {@code sessao} sejam persistidas.
+     */
+    private void aplicarDefaults(Sessao entity) {
+        StatusSessaoEnum status = entity.getStatusSessao();
 
         if (status == StatusSessaoEnum.REALIZADA) {
-            sessao.setGeraCobranca(true);
-            return true;
-        }
-        if (status == StatusSessaoEnum.FALTA) {
-            return cobrar;
-        }
-        if (status == StatusSessaoEnum.CANCELADA) {
-            if (cancelamentoComAntecedencia(sessao)) {
-                sessao.setGeraCobranca(false);
-                return false;
+            if (entity.getTipoSessao() == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "O tipo da sessão é obrigatório para sessões realizadas.");
             }
-            return cobrar;
+            if (textoVazio(entity.getDescricao())) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                        "A descrição é obrigatória para sessões realizadas.");
+            }
+            entity.setGeraCobranca(true);
+        } else if (status == StatusSessaoEnum.FALTA) {
+            if (entity.getTipoSessao() == null) {
+                entity.setTipoSessao(TipoSessaoEnum.TRATAMENTO);
+            }
+            if (textoVazio(entity.getDescricao())) {
+                entity.setDescricao(DESCRICAO_FALTA);
+            }
+            if (entity.getGeraCobranca() == null) {
+                entity.setGeraCobranca(true);
+            }
+        } else if (status == StatusSessaoEnum.CANCELADA) {
+            if (entity.getTipoSessao() == null) {
+                entity.setTipoSessao(TipoSessaoEnum.TRATAMENTO);
+            }
+            if (entity.getGeraCobranca() == null) {
+                entity.setGeraCobranca(!cancelamentoComAntecedencia(entity));
+            }
+            if (textoVazio(entity.getDescricao())) {
+                entity.setDescricao(descricaoCancelamento(entity));
+            }
         }
-        return false;
+
+        if (Boolean.TRUE.equals(entity.getPago()) && !Boolean.TRUE.equals(entity.getGeraCobranca())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Uma sessão sem cobrança não pode estar paga.");
+        }
+        if (entity.getPago() == null) {
+            entity.setPago(false);
+        }
+    }
+
+    private boolean textoVazio(String texto) {
+        return texto == null || texto.isBlank();
+    }
+
+    private boolean deveConsumirSessao(Sessao sessao) {
+        return Boolean.TRUE.equals(sessao.getGeraCobranca());
+    }
+
+    private LocalDateTime inicioDoAgendamento(Sessao sessao) {
+        Agendamento agendamento = sessao.getAgendamento();
+        if (agendamento == null || agendamento.getDataAgendamento() == null || agendamento.getHoraInicio() == null) {
+            return null;
+        }
+        return LocalDateTime.of(agendamento.getDataAgendamento(), agendamento.getHoraInicio());
     }
 
     private boolean cancelamentoComAntecedencia(Sessao sessao) {
-        Agendamento agendamento = sessao.getAgendamento();
-        if (agendamento == null || agendamento.getDataAgendamento() == null || agendamento.getHoraInicio() == null) {
+        LocalDateTime inicio = inicioDoAgendamento(sessao);
+        if (inicio == null) {
             return false;
         }
-        LocalDateTime inicio = LocalDateTime.of(agendamento.getDataAgendamento(), agendamento.getHoraInicio());
-        return Duration.between(LocalDateTime.now(), inicio).toHours() >= 3;
+        Duration antecedencia = Duration.between(LocalDateTime.now(), inicio);
+        return antecedencia.compareTo(Duration.ofHours(HORAS_ANTECEDENCIA_CANCELAMENTO)) >= 0;
+    }
+
+    private String descricaoCancelamento(Sessao sessao) {
+        LocalDateTime inicio = inicioDoAgendamento(sessao);
+        if (inicio == null) {
+            return "Sessão cancelada";
+        }
+        long horas = Duration.between(LocalDateTime.now(), inicio).toHours();
+        if (horas < 0) {
+            return "Sessão cancelada após o horário marcado";
+        }
+        return "Cancelada com " + horas + "h de antecedência";
     }
 
     private void consumirSessao(ServicoContratado sc) {

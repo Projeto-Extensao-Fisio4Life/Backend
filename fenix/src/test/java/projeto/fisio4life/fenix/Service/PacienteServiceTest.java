@@ -11,22 +11,25 @@ import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.server.ResponseStatusException;
+import projeto.fisio4life.fenix.Entity.Fisioterapeuta;
 import projeto.fisio4life.fenix.Entity.Paciente;
 import projeto.fisio4life.fenix.Entity.Usuario;
 import projeto.fisio4life.fenix.Enum.StatusUsuarioEnum;
 import projeto.fisio4life.fenix.Enum.TipoUsuarioEnum;
+import projeto.fisio4life.fenix.Repository.FisioterapeutaRepository;
 import projeto.fisio4life.fenix.Repository.PacienteRepository;
 
 import java.util.List;
 import java.util.Optional;
-
-import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(MockitoExtension.class)
 class PacienteServiceTest {
 
     @Mock
     private PacienteRepository pacienteRepository;
+
+    @Mock
+    private FisioterapeutaRepository fisioterapeutaRepository;
 
     @Mock
     private UsuarioService usuarioService;
@@ -316,6 +319,91 @@ class PacienteServiceTest {
         }
     }
 
+    @Nested
+    @DisplayName("Testes do método atualizarResponsavel")
+    class AtualizarResponsavel {
 
+        private Fisioterapeuta fisioterapeutaAtivo() {
+            Usuario usuario = new Usuario();
+            usuario.setId(10);
+            usuario.setNome("Dra. Responsável");
+            usuario.setStatusUsuario(StatusUsuarioEnum.ATIVO);
+
+            Fisioterapeuta fisioterapeuta = new Fisioterapeuta();
+            fisioterapeuta.setId(10);
+            fisioterapeuta.setUsuario(usuario);
+            return fisioterapeuta;
+        }
+
+        @Test
+        @DisplayName("Deve vincular fisioterapeuta responsável ativo")
+        void deveVincularResponsavel() {
+            Paciente existente = criarPacienteTeste();
+            Fisioterapeuta fisioterapeuta = fisioterapeutaAtivo();
+
+            Mockito.when(pacienteRepository.findById(1)).thenReturn(Optional.of(existente));
+            Mockito.when(fisioterapeutaRepository.findById(10)).thenReturn(Optional.of(fisioterapeuta));
+            Mockito.when(pacienteRepository.save(existente)).thenReturn(existente);
+
+            Paciente resultado = pacienteService.atualizarResponsavel(1, 10);
+
+            Assertions.assertEquals(10, resultado.getFisioterapeutaResponsavel().getId());
+        }
+
+        @Test
+        @DisplayName("Deve remover vínculo quando o id é nulo")
+        void deveRemoverVinculo() {
+            Paciente existente = criarPacienteTeste();
+            existente.setFisioterapeutaResponsavel(fisioterapeutaAtivo());
+
+            Mockito.when(pacienteRepository.findById(1)).thenReturn(Optional.of(existente));
+            Mockito.when(pacienteRepository.save(existente)).thenReturn(existente);
+
+            Paciente resultado = pacienteService.atualizarResponsavel(1, null);
+
+            Assertions.assertNull(resultado.getFisioterapeutaResponsavel());
+        }
+
+        @Test
+        @DisplayName("Deve lançar NOT_FOUND quando o fisioterapeuta não existe")
+        void deveLancarNotFoundQuandoFisioterapeutaInexistente() {
+            Mockito.when(pacienteRepository.findById(1)).thenReturn(Optional.of(criarPacienteTeste()));
+            Mockito.when(fisioterapeutaRepository.findById(99)).thenReturn(Optional.empty());
+
+            ResponseStatusException exception = Assertions.assertThrows(
+                    ResponseStatusException.class,
+                    () -> pacienteService.atualizarResponsavel(1, 99));
+
+            Assertions.assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
+        }
+
+        @Test
+        @DisplayName("Deve lançar CONFLICT quando o fisioterapeuta está inativo")
+        void deveLancarConflictQuandoFisioterapeutaInativo() {
+            Fisioterapeuta inativo = fisioterapeutaAtivo();
+            inativo.getUsuario().setStatusUsuario(StatusUsuarioEnum.INATIVO);
+
+            Mockito.when(pacienteRepository.findById(1)).thenReturn(Optional.of(criarPacienteTeste()));
+            Mockito.when(fisioterapeutaRepository.findById(10)).thenReturn(Optional.of(inativo));
+
+            ResponseStatusException exception = Assertions.assertThrows(
+                    ResponseStatusException.class,
+                    () -> pacienteService.atualizarResponsavel(1, 10));
+
+            Assertions.assertEquals(HttpStatus.CONFLICT, exception.getStatusCode());
+        }
+
+        @Test
+        @DisplayName("Deve lançar NOT_FOUND quando o paciente não existe")
+        void deveLancarNotFoundQuandoPacienteInexistente() {
+            Mockito.when(pacienteRepository.findById(99)).thenReturn(Optional.empty());
+
+            ResponseStatusException exception = Assertions.assertThrows(
+                    ResponseStatusException.class,
+                    () -> pacienteService.atualizarResponsavel(99, null));
+
+            Assertions.assertEquals(HttpStatus.NOT_FOUND, exception.getStatusCode());
+        }
+    }
 
 }

@@ -129,6 +129,28 @@ class BloqueioAgendaServiceTest {
             Assertions.assertFalse(resultado.isEmpty());
         }
 
+        @Test
+        @DisplayName("Deve filtrar bloqueios do fisioterapeuta por período")
+        void deveFiltrarBloqueiosPorPeriodo() {
+            // Given
+            Integer id = 1;
+            LocalDate inicio = LocalDate.of(2026, 12, 1);
+            LocalDate fim = LocalDate.of(2026, 12, 31);
+
+            Mockito.when(bloqueioAgendaRepository.findByFisioterapeutaIdAndPeriodo(
+                            Mockito.eq(id), Mockito.any(), Mockito.any()))
+                    .thenReturn(List.of(new BloqueioAgenda()));
+
+            // When
+            List<BloqueioAgenda> resultado =
+                    bloqueioAgendaService.listarPorFisioterapeuta(id, inicio, fim);
+
+            // Then
+            Assertions.assertEquals(1, resultado.size());
+            Mockito.verify(bloqueioAgendaRepository).findByFisioterapeutaIdAndPeriodo(
+                    id, inicio.atStartOfDay(), fim.atTime(LocalTime.of(23, 59, 59)));
+        }
+
     }
 
     @Nested
@@ -225,7 +247,7 @@ class BloqueioAgendaServiceTest {
             Mockito.when(fisioterapeutaRepository.findById(1))
                     .thenReturn(Optional.of(bloqueioFerias.getFisioterapeuta()));
             Mockito.when(bloqueioAgendaRepository.existeConflito(
-                            1, null, bloqueioFerias.getDataInicio(), bloqueioFerias.getDataFim(), null))
+                            Mockito.eq(1), Mockito.isNull(), Mockito.any(), Mockito.any(), Mockito.isNull()))
                     .thenReturn(false);
             Mockito.when(bloqueioAgendaRepository.save(Mockito.any(BloqueioAgenda.class)))
                     .thenAnswer(invocation -> invocation.getArgument(0));
@@ -236,6 +258,36 @@ class BloqueioAgendaServiceTest {
             // Then
             Assertions.assertNull(resultado.getClinica());
             Assertions.assertEquals(TipoBloqueioEnum.FERIAS, resultado.getTipoBloqueio());
+            Assertions.assertTrue(resultado.getDiaInteiro());
+            Assertions.assertEquals(LocalDateTime.of(2026, 12, 10, 0, 0, 0), resultado.getDataInicio());
+            Assertions.assertEquals(LocalDateTime.of(2026, 12, 10, 23, 59, 59), resultado.getDataFim());
+        }
+
+        @Test
+        @DisplayName("Deve forçar dia inteiro ao salvar bloqueio do tipo FOLGA")
+        void deveForcarDiaInteiroQuandoTipoForFolga() {
+            // Given
+            BloqueioAgenda bloqueioFolga = criarBloqueioTeste();
+            bloqueioFolga.setTipoBloqueio(TipoBloqueioEnum.FOLGA);
+            bloqueioFolga.setDiaInteiro(false);
+
+            Mockito.when(fisioterapeutaRepository.findById(1))
+                    .thenReturn(Optional.of(bloqueioFolga.getFisioterapeuta()));
+            Mockito.when(clinicaRepository.findById(1))
+                    .thenReturn(Optional.of(bloqueioFolga.getClinica()));
+            Mockito.when(bloqueioAgendaRepository.existeConflito(
+                            Mockito.eq(1), Mockito.eq(1), Mockito.any(), Mockito.any(), Mockito.isNull()))
+                    .thenReturn(false);
+            Mockito.when(bloqueioAgendaRepository.save(Mockito.any(BloqueioAgenda.class)))
+                    .thenAnswer(invocation -> invocation.getArgument(0));
+
+            // When
+            BloqueioAgenda resultado = bloqueioAgendaService.salvar(bloqueioFolga);
+
+            // Then
+            Assertions.assertTrue(resultado.getDiaInteiro());
+            Assertions.assertEquals(LocalDateTime.of(2026, 12, 10, 0, 0, 0), resultado.getDataInicio());
+            Assertions.assertEquals(LocalDateTime.of(2026, 12, 10, 23, 59, 59), resultado.getDataFim());
         }
 
         @Test
@@ -306,14 +358,11 @@ class BloqueioAgendaServiceTest {
         }
 
         @Test
-        @DisplayName("Deve lançar BAD_REQUEST quando dataFim for anterior ou igual a dataInicio")
+        @DisplayName("Deve lançar BAD_REQUEST quando dataFim não for posterior a dataInicio em bloqueio parcial")
         void deveLancarExceptionQuandoDataFimAnteriorOuIgualDataInicio() {
             // Given
             BloqueioAgenda bloqueio = criarBloqueioTeste();
             bloqueio.setDataFim(bloqueio.getDataInicio());
-
-            Mockito.when(fisioterapeutaRepository.findById(1)).thenReturn(Optional.of(bloqueio.getFisioterapeuta()));
-            Mockito.when(clinicaRepository.findById(1)).thenReturn(Optional.of(bloqueio.getClinica()));
 
             // When
             ResponseStatusException exception = Assertions.assertThrows(
@@ -323,7 +372,45 @@ class BloqueioAgendaServiceTest {
 
             // Then
             Assertions.assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
-            Assertions.assertEquals("dataFim deve ser posterior a dataInicio", exception.getReason());
+            Assertions.assertEquals(
+                    "Para bloqueio parcial (diaInteiro = false), dataInicio deve ser anterior a dataFim",
+                    exception.getReason());
+        }
+
+        @Test
+        @DisplayName("Deve lançar BAD_REQUEST quando o tipo de bloqueio não for informado")
+        void deveLancarExceptionQuandoTipoBloqueioNulo() {
+            // Given
+            BloqueioAgenda bloqueio = criarBloqueioTeste();
+            bloqueio.setTipoBloqueio(null);
+
+            // When
+            ResponseStatusException exception = Assertions.assertThrows(
+                    ResponseStatusException.class,
+                    () -> bloqueioAgendaService.salvar(bloqueio)
+            );
+
+            // Then
+            Assertions.assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+            Assertions.assertEquals("tipoBloqueio é obrigatório", exception.getReason());
+        }
+
+        @Test
+        @DisplayName("Deve lançar BAD_REQUEST quando as datas do bloqueio não forem informadas")
+        void deveLancarExceptionQuandoDatasNulas() {
+            // Given
+            BloqueioAgenda bloqueio = criarBloqueioTeste();
+            bloqueio.setDataInicio(null);
+
+            // When
+            ResponseStatusException exception = Assertions.assertThrows(
+                    ResponseStatusException.class,
+                    () -> bloqueioAgendaService.salvar(bloqueio)
+            );
+
+            // Then
+            Assertions.assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
+            Assertions.assertEquals("dataInicio e dataFim são obrigatórias", exception.getReason());
         }
 
         @Test
@@ -365,7 +452,7 @@ class BloqueioAgendaServiceTest {
             Mockito.when(fisioterapeutaRepository.findById(1)).thenReturn(Optional.of(atualizado.getFisioterapeuta()));
             Mockito.when(clinicaRepository.findById(1)).thenReturn(Optional.of(atualizado.getClinica()));
             Mockito.when(bloqueioAgendaRepository.existeConflito(
-                            1, 1, atualizado.getDataInicio(), atualizado.getDataFim(), 1))
+                            Mockito.eq(1), Mockito.eq(1), Mockito.any(), Mockito.any(), Mockito.eq(1)))
                     .thenReturn(false);
             Mockito.when(bloqueioAgendaRepository.save(atualizado)).thenReturn(atualizado);
 
@@ -374,6 +461,7 @@ class BloqueioAgendaServiceTest {
 
             // Then
             Assertions.assertEquals(TipoBloqueioEnum.FOLGA, resultado.getTipoBloqueio());
+            Assertions.assertTrue(resultado.getDiaInteiro());
             Mockito.verify(bloqueioAgendaRepository, Mockito.times(1)).save(atualizado);
         }
 

@@ -4,8 +4,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import projeto.fisio4life.fenix.Entity.Fisioterapeuta;
 import projeto.fisio4life.fenix.Entity.Paciente;
 import projeto.fisio4life.fenix.Entity.Usuario;
+import projeto.fisio4life.fenix.Enum.StatusUsuarioEnum;
+import projeto.fisio4life.fenix.Repository.FisioterapeutaRepository;
 import projeto.fisio4life.fenix.Repository.PacienteRepository;
 
 import java.util.List;
@@ -14,10 +17,14 @@ import java.util.List;
 public class PacienteService {
 
     private final PacienteRepository pacienteRepository;
+    private final FisioterapeutaRepository fisioterapeutaRepository;
     private final UsuarioService usuarioService;
 
-    public PacienteService(PacienteRepository pacienteRepository, UsuarioService usuarioService) {
+    public PacienteService(PacienteRepository pacienteRepository,
+                           FisioterapeutaRepository fisioterapeutaRepository,
+                           UsuarioService usuarioService) {
         this.pacienteRepository = pacienteRepository;
+        this.fisioterapeutaRepository = fisioterapeutaRepository;
         this.usuarioService = usuarioService;
     }
 
@@ -49,6 +56,29 @@ public class PacienteService {
         existente.setCpf(entity.getCpf());
         existente.setPermiteAtendimentoGrupo(entity.getPermiteAtendimentoGrupo());
 
+        return pacienteRepository.save(existente);
+    }
+
+    @Transactional
+    public Paciente atualizarResponsavel(Integer id, Integer idFisioterapeutaResponsavel) {
+        Paciente existente = buscarPorId(id);
+
+        if (idFisioterapeutaResponsavel == null) {
+            existente.setFisioterapeutaResponsavel(null);
+            return pacienteRepository.save(existente);
+        }
+
+        Fisioterapeuta fisioterapeuta = fisioterapeutaRepository.findById(idFisioterapeutaResponsavel)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Fisioterapeuta responsável não encontrado."));
+
+        if (fisioterapeuta.getUsuario() == null
+                || fisioterapeuta.getUsuario().getStatusUsuario() != StatusUsuarioEnum.ATIVO) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "O fisioterapeuta responsável não está ativo.");
+        }
+
+        existente.setFisioterapeutaResponsavel(fisioterapeuta);
         return pacienteRepository.save(existente);
     }
 

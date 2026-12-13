@@ -20,6 +20,12 @@ public class AgendamentoResponseDto {
 
     private Integer idServicoContratado;
 
+    private String nomeClinica;
+
+    private String nomeFisioterapeuta;
+
+    private String nomePaciente;
+
     private LocalDate dataAgendamento;
 
     private LocalTime horaInicio;
@@ -46,6 +52,15 @@ public class AgendamentoResponseDto {
 
     public Integer getIdServicoContratado() { return idServicoContratado; }
     public void setIdServicoContratado(Integer idServicoContratado) { this.idServicoContratado = idServicoContratado; }
+
+    public String getNomeClinica() { return nomeClinica; }
+    public void setNomeClinica(String valor) { this.nomeClinica = valor; }
+
+    public String getNomeFisioterapeuta() { return nomeFisioterapeuta; }
+    public void setNomeFisioterapeuta(String valor) { this.nomeFisioterapeuta = valor; }
+
+    public String getNomePaciente() { return nomePaciente; }
+    public void setNomePaciente(String valor) { this.nomePaciente = valor; }
 
     public LocalDate getDataAgendamento() { return dataAgendamento; }
     public void setDataAgendamento(LocalDate valor) { this.dataAgendamento = valor; }
