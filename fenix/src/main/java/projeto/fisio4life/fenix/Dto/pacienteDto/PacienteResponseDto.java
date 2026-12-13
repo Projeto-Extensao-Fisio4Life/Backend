@@ -13,6 +13,10 @@ public class PacienteResponseDto {
 
     private UsuarioResponseDto usuario;
 
+    private Integer idFisioterapeutaResponsavel;
+
+    private String nomeFisioterapeutaResponsavel;
+
     private String cpf;
 
     private Boolean permiteAtendimentoGrupo;
@@ -28,6 +32,12 @@ public class PacienteResponseDto {
     public void setUsuario(UsuarioResponseDto usuario) {
         this.usuario = usuario;
     }
+
+    public Integer getIdFisioterapeutaResponsavel() { return idFisioterapeutaResponsavel; }
+    public void setIdFisioterapeutaResponsavel(Integer valor) { this.idFisioterapeutaResponsavel = valor; }
+
+    public String getNomeFisioterapeutaResponsavel() { return nomeFisioterapeutaResponsavel; }
+    public void setNomeFisioterapeutaResponsavel(String valor) { this.nomeFisioterapeutaResponsavel = valor; }
 
     public String getCpf() { return cpf; }
     public void setCpf(String valor) { this.cpf = valor; }
