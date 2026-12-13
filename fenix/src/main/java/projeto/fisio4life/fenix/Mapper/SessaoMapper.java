@@ -28,9 +28,9 @@ public final class SessaoMapper {
 
         entity.setDescricao(dto.getDescricao());
         entity.setDataSessao(dto.getDataSessao());
-        entity.setStatusSessao(dto.getStatus_sessao());
-        entity.setTipoSessao(dto.getTipo_sessao());
-        entity.setGeraCobranca(dto.getGera_cobranca());
+        entity.setStatusSessao(dto.getStatusSessao());
+        entity.setTipoSessao(dto.getTipoSessao());
+        entity.setGeraCobranca(dto.getGeraCobranca());
 
         entity.setPago(dto.getPago() != null ? dto.getPago() : false);
 

@@ -57,6 +57,15 @@ public final class AgendamentoMapper {
         if (entity.getFisioterapeuta() != null) dto.setIdFisioterapeuta(entity.getFisioterapeuta().getId());
         if (entity.getPaciente() != null) dto.setIdPaciente(entity.getPaciente().getId());
         if (entity.getServicoContratado() != null) dto.setIdServicoContratado(entity.getServicoContratado().getId());
+
+        if (entity.getClinica() != null) dto.setNomeClinica(entity.getClinica().getNome());
+        if (entity.getFisioterapeuta() != null && entity.getFisioterapeuta().getUsuario() != null) {
+            dto.setNomeFisioterapeuta(entity.getFisioterapeuta().getUsuario().getNome());
+        }
+        if (entity.getPaciente() != null && entity.getPaciente().getUsuario() != null) {
+            dto.setNomePaciente(entity.getPaciente().getUsuario().getNome());
+        }
+
         dto.setDataAgendamento(entity.getDataAgendamento());
         dto.setHoraInicio(entity.getHoraInicio());
         dto.setHoraFim(entity.getHoraFim());

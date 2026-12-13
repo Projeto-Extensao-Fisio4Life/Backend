@@ -3,6 +3,7 @@ package projeto.fisio4life.fenix.Controller;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.web.bind.annotation.*;
 import projeto.fisio4life.fenix.Dto.bloqueioAgenda.BloqueioAgendaRequestDto;
 import projeto.fisio4life.fenix.Dto.bloqueioAgenda.BloqueioAgendaResponseDto;
@@ -10,6 +11,7 @@ import projeto.fisio4life.fenix.Entity.BloqueioAgenda;
 import projeto.fisio4life.fenix.Mapper.BloqueioAgendaMapper;
 import projeto.fisio4life.fenix.Service.BloqueioAgendaService;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -41,8 +43,11 @@ public class BloqueioAgendaController {
     }
 
     @GetMapping("/fisioterapeuta/{idFisioterapeuta}")
-    public ResponseEntity<List<BloqueioAgendaResponseDto>> listarPorFisioterapeuta(@PathVariable Integer idFisioterapeuta) {
-        List<BloqueioAgenda> lista = service.listarPorFisioterapeuta(idFisioterapeuta);
+    public ResponseEntity<List<BloqueioAgendaResponseDto>> listarPorFisioterapeuta(
+            @PathVariable Integer idFisioterapeuta,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataInicio,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate dataFim) {
+        List<BloqueioAgenda> lista = service.listarPorFisioterapeuta(idFisioterapeuta, dataInicio, dataFim);
         if (lista.isEmpty()) return ResponseEntity.noContent().build();
         return ResponseEntity.ok(BloqueioAgendaMapper.toResponseDto(lista));
     }

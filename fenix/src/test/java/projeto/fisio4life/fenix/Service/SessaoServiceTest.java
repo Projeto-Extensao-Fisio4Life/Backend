@@ -25,6 +25,7 @@ import projeto.fisio4life.fenix.Repository.SessaoRepository;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -74,6 +75,8 @@ class SessaoServiceTest {
         agendamentoPadrao.setServicoContratado(contratoPadrao);
         agendamentoPadrao.setStatusAgendamento(RegraStatusEnum.ATIVO);
         agendamentoPadrao.setDataAgendamento(LocalDate.of(2026, 11, 25));
+        agendamentoPadrao.setHoraInicio(LocalTime.of(14, 0));
+        agendamentoPadrao.setHoraFim(LocalTime.of(15, 0));
 
         Mockito.lenient().when(agendamentoRepository.findById(1)).thenReturn(Optional.of(agendamentoPadrao));
         Mockito.lenient().when(servicoContratadoRepository.findByIdForUpdate(1)).thenReturn(Optional.of(contratoPadrao));
@@ -156,7 +159,7 @@ class SessaoServiceTest {
         }
 
         @Test
-        @DisplayName("Deve lançar BAD_REQUEST quando agendamento estiver cancelado")
+        @DisplayName("Deve lançar BAD_REQUEST ao registrar sessão realizada para agendamento cancelado")
         void deveLancarBadRequestQuandoAgendamentoCancelado() {
             Sessao sessao = criarSessaoTeste();
             agendamentoPadrao.setStatusAgendamento(RegraStatusEnum.INATIVO);
@@ -165,7 +168,26 @@ class SessaoServiceTest {
                     () -> sessaoService.salvar(sessao));
 
             Assertions.assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
-            Assertions.assertEquals("Não é possível registrar sessão para agendamento cancelado.", ex.getReason());
+            Assertions.assertEquals("Não é possível registrar sessão realizada para agendamento cancelado.", ex.getReason());
+        }
+
+        @Test
+        @DisplayName("Deve permitir registrar falta em agendamento cancelado (cancelamento tardio)")
+        void devePermitirFaltaEmAgendamentoCancelado() {
+            Sessao sessao = criarSessaoTeste();
+            sessao.setStatusSessao(StatusSessaoEnum.FALTA);
+            sessao.setTipoSessao(null);
+            sessao.setDescricao(null);
+            sessao.setGeraCobranca(null);
+            agendamentoPadrao.setStatusAgendamento(RegraStatusEnum.INATIVO);
+            Mockito.when(sessaoRepository.save(sessao)).thenReturn(sessao);
+
+            Sessao resultado = sessaoService.salvar(sessao);
+
+            Assertions.assertEquals(StatusSessaoEnum.FALTA, resultado.getStatusSessao());
+            Assertions.assertEquals(TipoSessaoEnum.TRATAMENTO, resultado.getTipoSessao());
+            Assertions.assertEquals("Paciente não compareceu", resultado.getDescricao());
+            Assertions.assertTrue(resultado.getGeraCobranca());
         }
 
         @Test
@@ -195,16 +217,17 @@ class SessaoServiceTest {
         }
 
         @Test
-        @DisplayName("Deve lançar BAD_REQUEST quando data da sessão divergir da data do agendamento")
-        void deveLancarBadRequestQuandoDataDiferenteDoAgendamento() {
+        @DisplayName("Deve derivar data da sessão a partir do agendamento")
+        void deveDerivarDataSessaoDoAgendamento() {
             Sessao sessao = criarSessaoTeste();
-            sessao.setDataSessao(LocalDateTime.of(2026, 11, 26, 14, 0));
+            sessao.setDataSessao(LocalDateTime.of(2030, 1, 1, 8, 0));
+            Mockito.when(sessaoRepository.save(sessao)).thenReturn(sessao);
 
-            ResponseStatusException ex = Assertions.assertThrows(ResponseStatusException.class,
-                    () -> sessaoService.salvar(sessao));
+            Sessao resultado = sessaoService.salvar(sessao);
 
-            Assertions.assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
-            Assertions.assertEquals("A data da sessão deve corresponder à data do agendamento.", ex.getReason());
+            Assertions.assertEquals(
+                    LocalDateTime.of(2026, 11, 25, 14, 0),
+                    resultado.getDataSessao());
         }
 
         @Test
@@ -257,6 +280,106 @@ class SessaoServiceTest {
             sessaoService.salvar(sessao);
 
             Assertions.assertEquals(0, contratoPadrao.getSessoesUtilizadas());
+        }
+
+        @Test
+        @DisplayName("Falta sem dados preenche tipo, descrição e cobrança padrão")
+        void devePreencherDefaultsDeFalta() {
+            Sessao sessao = criarSessaoTeste();
+            sessao.setStatusSessao(StatusSessaoEnum.FALTA);
+            sessao.setTipoSessao(null);
+            sessao.setDescricao(null);
+            sessao.setGeraCobranca(null);
+            Mockito.when(sessaoRepository.save(sessao)).thenReturn(sessao);
+
+            Sessao resultado = sessaoService.salvar(sessao);
+
+            Assertions.assertAll(
+                    () -> Assertions.assertEquals(TipoSessaoEnum.TRATAMENTO, resultado.getTipoSessao()),
+                    () -> Assertions.assertEquals("Paciente não compareceu", resultado.getDescricao()),
+                    () -> Assertions.assertTrue(resultado.getGeraCobranca()),
+                    () -> Assertions.assertEquals(1, contratoPadrao.getSessoesUtilizadas())
+            );
+        }
+
+        @Test
+        @DisplayName("Cancelamento com pelo menos 3h de antecedência não gera cobrança")
+        void deveIsentarCancelamentoComAntecedencia() {
+            agendamentoPadrao.setDataAgendamento(LocalDate.now().plusDays(2));
+            agendamentoPadrao.setHoraInicio(LocalTime.of(10, 0));
+
+            Sessao sessao = criarSessaoTeste();
+            sessao.setStatusSessao(StatusSessaoEnum.CANCELADA);
+            sessao.setTipoSessao(null);
+            sessao.setDescricao(null);
+            sessao.setGeraCobranca(null);
+            Mockito.when(sessaoRepository.save(sessao)).thenReturn(sessao);
+
+            Sessao resultado = sessaoService.salvar(sessao);
+
+            Assertions.assertAll(
+                    () -> Assertions.assertFalse(resultado.getGeraCobranca()),
+                    () -> Assertions.assertFalse(resultado.getPago()),
+                    () -> Assertions.assertTrue(resultado.getDescricao().startsWith("Cancelada com")),
+                    () -> Assertions.assertEquals(0, contratoPadrao.getSessoesUtilizadas())
+            );
+        }
+
+        @Test
+        @DisplayName("Cancelamento tardio gera cobrança por padrão")
+        void deveCobrarCancelamentoTardio() {
+            agendamentoPadrao.setDataAgendamento(LocalDate.now().minusDays(1));
+            agendamentoPadrao.setHoraInicio(LocalTime.of(10, 0));
+
+            Sessao sessao = criarSessaoTeste();
+            sessao.setStatusSessao(StatusSessaoEnum.CANCELADA);
+            sessao.setTipoSessao(null);
+            sessao.setDescricao(null);
+            sessao.setGeraCobranca(null);
+            Mockito.when(sessaoRepository.save(sessao)).thenReturn(sessao);
+
+            Sessao resultado = sessaoService.salvar(sessao);
+
+            Assertions.assertTrue(resultado.getGeraCobranca());
+            Assertions.assertEquals(1, contratoPadrao.getSessoesUtilizadas());
+        }
+
+        @Test
+        @DisplayName("Deve exigir descrição para sessão realizada")
+        void deveExigirDescricaoParaSessaoRealizada() {
+            Sessao sessao = criarSessaoTeste();
+            sessao.setDescricao(null);
+
+            ResponseStatusException ex = Assertions.assertThrows(ResponseStatusException.class,
+                    () -> sessaoService.salvar(sessao));
+
+            Assertions.assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
+        }
+
+        @Test
+        @DisplayName("Deve exigir tipo para sessão realizada")
+        void deveExigirTipoParaSessaoRealizada() {
+            Sessao sessao = criarSessaoTeste();
+            sessao.setTipoSessao(null);
+
+            ResponseStatusException ex = Assertions.assertThrows(ResponseStatusException.class,
+                    () -> sessaoService.salvar(sessao));
+
+            Assertions.assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
+        }
+
+        @Test
+        @DisplayName("Não deve aceitar sessão paga sem cobrança")
+        void deveRejeitarPagoSemCobranca() {
+            Sessao sessao = criarSessaoTeste();
+            sessao.setStatusSessao(StatusSessaoEnum.FALTA);
+            sessao.setGeraCobranca(false);
+            sessao.setPago(true);
+
+            ResponseStatusException ex = Assertions.assertThrows(ResponseStatusException.class,
+                    () -> sessaoService.salvar(sessao));
+
+            Assertions.assertEquals(HttpStatus.BAD_REQUEST, ex.getStatusCode());
         }
     }
 
@@ -363,6 +486,23 @@ class SessaoServiceTest {
             Assertions.assertDoesNotThrow(() -> sessaoService.excluir(1));
 
             Mockito.verify(sessaoRepository, Mockito.times(1)).delete(existente);
+        }
+
+        @Test
+        @DisplayName("Deve devolver o saldo do contrato ao excluir sessão que gerava cobrança")
+        void deveDevolverSaldoAoExcluirSessaoCobrada() {
+            contratoPadrao.setSessoesUtilizadas(1);
+            Sessao existente = criarSessaoTeste();
+            existente.setGeraCobranca(true);
+
+            Mockito.when(sessaoRepository.findById(1)).thenReturn(Optional.of(existente));
+            Mockito.when(servicoContratadoRepository.findByIdForUpdate(1))
+                    .thenReturn(Optional.of(contratoPadrao));
+
+            sessaoService.excluir(1);
+
+            Assertions.assertEquals(0, contratoPadrao.getSessoesUtilizadas());
+            Mockito.verify(servicoContratadoRepository, Mockito.times(1)).save(contratoPadrao);
         }
 
         @Test
